@@ -5,9 +5,9 @@
     {
       "id": "club-Q9617",
       "name": "Arsenal",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
-      "inChampionsLeague": false,
+      "inChampionsLeague": true,
       "stadium": "Emirates Stadium",
       "founded": 1886,
       "wikidataId": "Q9617",
@@ -16,7 +16,7 @@
     {
       "id": "club-Q18711",
       "name": "Aston Villa",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": true,
       "stadium": "Villa Park",
@@ -27,7 +27,7 @@
     {
       "id": "club-Q19568",
       "name": "Bournemouth",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "Dean Court",
@@ -38,7 +38,7 @@
     {
       "id": "club-Q19571",
       "name": "Brentford",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "Griffin Park",
@@ -49,7 +49,7 @@
     {
       "id": "club-Q19453",
       "name": "Brighton & Hove Albion",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "Brighton Community Stadium",
@@ -60,7 +60,7 @@
     {
       "id": "club-Q9616",
       "name": "Chelsea",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "Stamford Bridge",
@@ -69,9 +69,20 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Chelsea_F.C."
     },
     {
+      "id": "club-Q19580",
+      "name": "Coventry City",
+      "country": "United Kingdom",
+      "league": "Premier League",
+      "inChampionsLeague": false,
+      "stadium": "Coventry Building Society Arena",
+      "founded": 1883,
+      "wikidataId": "Q19580",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Coventry_City_F.C."
+    },
+    {
       "id": "club-Q19467",
       "name": "Crystal Palace",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "Selhurst Park",
@@ -82,7 +93,7 @@
     {
       "id": "club-Q5794",
       "name": "Everton",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "Hill Dickinson Stadium",
@@ -93,7 +104,7 @@
     {
       "id": "club-Q18708",
       "name": "Fulham",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "Craven Cottage",
@@ -102,9 +113,20 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Fulham_F.C."
     },
     {
+      "id": "club-Q19477",
+      "name": "Hull City",
+      "country": "United Kingdom",
+      "league": "Premier League",
+      "inChampionsLeague": false,
+      "stadium": "MKM Stadium",
+      "founded": 1904,
+      "wikidataId": "Q19477",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Hull_City_A.F.C."
+    },
+    {
       "id": "club-Q9653",
       "name": "Ipswich Town",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "Portman Road",
@@ -113,20 +135,20 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Ipswich_Town_F.C."
     },
     {
-      "id": "club-Q19481",
-      "name": "Leicester City",
-      "country": "England",
+      "id": "club-Q1128631",
+      "name": "Leeds United",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
-      "stadium": "Leicester City Stadium",
-      "founded": 1884,
-      "wikidataId": "Q19481",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Leicester_City_F.C."
+      "stadium": "Elland Road",
+      "founded": 1919,
+      "wikidataId": "Q1128631",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Leeds_United_F.C."
     },
     {
       "id": "club-Q1130849",
       "name": "Liverpool",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": true,
       "stadium": "Anfield",
@@ -137,7 +159,7 @@
     {
       "id": "club-Q50602",
       "name": "Manchester City",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": true,
       "stadium": "Etihad Stadium",
@@ -148,9 +170,9 @@
     {
       "id": "club-Q18656",
       "name": "Manchester United",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
-      "inChampionsLeague": false,
+      "inChampionsLeague": true,
       "stadium": "Old Trafford",
       "founded": 1878,
       "wikidataId": "Q18656",
@@ -159,7 +181,7 @@
     {
       "id": "club-Q18716",
       "name": "Newcastle United",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "St James’ Park",
@@ -170,7 +192,7 @@
     {
       "id": "club-Q19490",
       "name": "Nottingham Forest",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "City Ground",
@@ -179,48 +201,26 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Nottingham_Forest_F.C."
     },
     {
-      "id": "club-Q18732",
-      "name": "Southampton",
-      "country": "England",
+      "id": "club-Q18739",
+      "name": "Sunderland",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
-      "stadium": "St Mary's Stadium",
-      "founded": 1885,
-      "wikidataId": "Q18732",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Southampton_F.C."
+      "stadium": "Stadium of Light",
+      "founded": 1879,
+      "wikidataId": "Q18739",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sunderland_A.F.C."
     },
     {
       "id": "club-Q18741",
       "name": "Tottenham Hotspur",
-      "country": "England",
+      "country": "United Kingdom",
       "league": "Premier League",
       "inChampionsLeague": false,
       "stadium": "Tottenham Hotspur Stadium",
       "founded": 1882,
       "wikidataId": "Q18741",
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Tottenham_Hotspur_F.C."
-    },
-    {
-      "id": "club-Q18747",
-      "name": "West Ham United",
-      "country": "England",
-      "league": "Premier League",
-      "inChampionsLeague": false,
-      "stadium": "London Stadium",
-      "founded": 1895,
-      "wikidataId": "Q18747",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/West_Ham_United_F.C."
-    },
-    {
-      "id": "club-Q19500",
-      "name": "Wolverhampton Wanderers",
-      "country": "England",
-      "league": "Premier League",
-      "inChampionsLeague": false,
-      "stadium": "Molineux Stadium",
-      "founded": 1877,
-      "wikidataId": "Q19500",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Wolverhampton_Wanderers_F.C."
     },
     {
       "id": "club-Q223620",
@@ -234,19 +234,23 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Deportivo_Alavés"
     },
     {
-      "id": "club-athletic-bilbao",
+      "id": "club-Q28403087",
       "name": "Athletic Bilbao",
       "country": "Spain",
       "league": "La Liga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Athletic_Bilbao"
+      "wikidataId": "Q28403087",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Athletic_Bilbao_Cantera"
     },
     {
-      "id": "club-atltico-madrid",
+      "id": "club-Q8701",
       "name": "Atlético Madrid",
       "country": "Spain",
       "league": "La Liga",
-      "inChampionsLeague": false,
+      "inChampionsLeague": true,
+      "stadium": "Estadio Metropolitano de Madrid",
+      "founded": 1903,
+      "wikidataId": "Q8701",
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Atlético_Madrid"
     },
     {
@@ -261,12 +265,33 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/FC_Barcelona"
     },
     {
-      "id": "club-celta-vigo",
+      "id": "club-Q8749",
       "name": "Celta Vigo",
       "country": "Spain",
       "league": "La Liga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Celta_Vigo"
+      "stadium": "Abanca Balaídos Stadium",
+      "founded": 1923,
+      "wikidataId": "Q8749",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/RC_Celta_de_Vigo"
+    },
+    {
+      "id": "club-Q8760",
+      "name": "Deportivo A Coruña",
+      "country": "Spain",
+      "league": "La Liga",
+      "inChampionsLeague": false,
+      "stadium": "Estadio Municipal de Abanca Riazor",
+      "founded": 1906,
+      "wikidataId": "Q8760",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Deportivo_de_A_Coruña"
+    },
+    {
+      "id": "club-elche",
+      "name": "Elche",
+      "country": "Spain",
+      "league": "La Liga",
+      "inChampionsLeague": false
     },
     {
       "id": "club-Q32537",
@@ -280,74 +305,76 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/RCD_Espanyol_B"
     },
     {
-      "id": "club-getafe",
+      "id": "club-Q8806",
       "name": "Getafe",
       "country": "Spain",
       "league": "La Liga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Getafe"
+      "stadium": "Estadio Coliseum",
+      "founded": 1983,
+      "wikidataId": "Q8806",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Getafe_CF"
     },
     {
-      "id": "club-girona",
-      "name": "Girona",
+      "id": "club-Q8823",
+      "name": "Levante",
       "country": "Spain",
       "league": "La Liga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Girona"
+      "stadium": "Estadi Ciutat de València",
+      "founded": 1909,
+      "wikidataId": "Q8823",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Levante_UD"
     },
     {
-      "id": "club-las-palmas",
-      "name": "Las Palmas",
+      "id": "club-Q8857",
+      "name": "Málaga",
       "country": "Spain",
       "league": "La Liga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Las_Palmas"
-    },
-    {
-      "id": "club-Q856119",
-      "name": "Leganés",
-      "country": "Spain",
-      "league": "La Liga",
-      "inChampionsLeague": false,
-      "stadium": "Estadio Municipal de Butarque",
-      "founded": 1928,
-      "wikidataId": "Q856119",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/CD_Leganés"
-    },
-    {
-      "id": "club-mallorca",
-      "name": "Mallorca",
-      "country": "Spain",
-      "league": "La Liga",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Mallorca"
+      "stadium": "La Rosaleda Stadium",
+      "founded": 1904,
+      "wikidataId": "Q8857",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Málaga_CF"
     },
     {
       "id": "club-osasuna",
       "name": "Osasuna",
       "country": "Spain",
       "league": "La Liga",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Osasuna"
+      "inChampionsLeague": false
     },
     {
-      "id": "club-rayo-vallecano",
+      "id": "club-Q12236",
+      "name": "Racing Santander",
+      "country": "Spain",
+      "league": "La Liga",
+      "inChampionsLeague": false,
+      "stadium": "Campos de Sport de El Sardinero",
+      "founded": 1913,
+      "wikidataId": "Q12236",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Racing_de_Santander"
+    },
+    {
+      "id": "club-Q1908962",
       "name": "Rayo Vallecano",
       "country": "Spain",
       "league": "La Liga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Rayo_Vallecano"
+      "founded": 1956,
+      "wikidataId": "Q1908962",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Rayo_Vallecano_B"
     },
     {
-      "id": "club-Q6101745",
+      "id": "club-Q8723",
       "name": "Real Betis",
       "country": "Spain",
       "league": "La Liga",
-      "inChampionsLeague": false,
-      "stadium": "Ciudad Deportiva Luis Del Sol",
-      "founded": 2011,
-      "wikidataId": "Q6101745",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Real_Betis_Féminas"
+      "inChampionsLeague": true,
+      "stadium": "Estadio Benito Villamarín",
+      "founded": 1907,
+      "wikidataId": "Q8723",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Real_Betis"
     },
     {
       "id": "club-Q8682",
@@ -372,39 +399,44 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Real_Sociedad"
     },
     {
-      "id": "club-sevilla",
+      "id": "club-Q10329",
       "name": "Sevilla",
       "country": "Spain",
       "league": "La Liga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sevilla"
+      "stadium": "Ramón Sánchez Pizjuán Stadium",
+      "founded": 1905,
+      "wikidataId": "Q10329",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sevilla_FC"
     },
     {
       "id": "club-valencia",
       "name": "Valencia",
       "country": "Spain",
       "league": "La Liga",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Valencia"
-    },
-    {
-      "id": "club-valladolid",
-      "name": "Valladolid",
-      "country": "Spain",
-      "league": "La Liga",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Valladolid"
+      "inChampionsLeague": false
     },
     {
       "id": "club-Q12297",
       "name": "Villarreal",
       "country": "Spain",
       "league": "La Liga",
-      "inChampionsLeague": false,
+      "inChampionsLeague": true,
       "stadium": "Estadio de la Cerámica",
       "founded": 1923,
       "wikidataId": "Q12297",
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Villarreal_CF"
+    },
+    {
+      "id": "club-Q1543",
+      "name": "AC Milan",
+      "country": "Italy",
+      "league": "Serie A",
+      "inChampionsLeague": false,
+      "stadium": "Giuseppe Meazza Stadium",
+      "founded": 1899,
+      "wikidataId": "Q1543",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/AC_Milan"
     },
     {
       "id": "club-Q1886",
@@ -418,12 +450,15 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Atalanta_BC"
     },
     {
-      "id": "club-bologna",
+      "id": "club-Q1893",
       "name": "Bologna",
       "country": "Italy",
       "league": "Serie A",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Bologna"
+      "stadium": "Stadio Renato Dall'Ara",
+      "founded": 1909,
+      "wikidataId": "Q1893",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Bologna_FC_1909"
     },
     {
       "id": "club-Q1900",
@@ -441,19 +476,11 @@
       "name": "Como",
       "country": "Italy",
       "league": "Serie A",
-      "inChampionsLeague": false,
+      "inChampionsLeague": true,
       "stadium": "Stadio Giuseppe Sinigaglia",
       "founded": 1907,
       "wikidataId": "Q1120838",
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Como_1907"
-    },
-    {
-      "id": "club-empoli",
-      "name": "Empoli",
-      "country": "Italy",
-      "league": "Serie A",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Empoli"
     },
     {
       "id": "club-Q2052",
@@ -467,6 +494,17 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/ACF_Fiorentina"
     },
     {
+      "id": "club-Q845043",
+      "name": "Frosinone",
+      "country": "Italy",
+      "league": "Serie A",
+      "inChampionsLeague": false,
+      "stadium": "Benito Stirpe Stadium",
+      "founded": 1928,
+      "wikidataId": "Q845043",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Frosinone_Calcio"
+    },
+    {
       "id": "club-Q2074",
       "name": "Genoa",
       "country": "Italy",
@@ -478,21 +516,11 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Genoa_CFC"
     },
     {
-      "id": "club-Q59374435",
-      "name": "Hellas Verona",
-      "country": "Italy",
-      "league": "Serie A",
-      "inChampionsLeague": false,
-      "founded": 2018,
-      "wikidataId": "Q59374435",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Hellas_Verona_Women"
-    },
-    {
       "id": "club-Q631",
-      "name": "Internazionale",
+      "name": "Inter Milan",
       "country": "Italy",
       "league": "Serie A",
-      "inChampionsLeague": false,
+      "inChampionsLeague": true,
       "stadium": "Giuseppe Meazza Stadium",
       "founded": 1908,
       "wikidataId": "Q631",
@@ -503,80 +531,91 @@
       "name": "Juventus",
       "country": "Italy",
       "league": "Serie A",
-      "inChampionsLeague": true,
+      "inChampionsLeague": false,
       "stadium": "Juventus Stadium",
       "founded": 1897,
       "wikidataId": "Q1422",
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Juventus_FC"
     },
     {
-      "id": "club-Q3963707",
+      "id": "club-lazio",
       "name": "Lazio",
       "country": "Italy",
       "league": "Serie A",
-      "inChampionsLeague": false,
-      "founded": 1969,
-      "wikidataId": "Q3963707",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/SS_Lazio_CF"
+      "inChampionsLeague": false
     },
     {
-      "id": "club-lecce",
+      "id": "club-Q13391",
       "name": "Lecce",
       "country": "Italy",
       "league": "Serie A",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Lecce"
+      "stadium": "Stadio Via del Mare",
+      "founded": 1908,
+      "wikidataId": "Q13391",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/US_Lecce"
     },
     {
-      "id": "club-Q1543",
-      "name": "Milan",
-      "country": "Italy",
-      "league": "Serie A",
-      "inChampionsLeague": false,
-      "stadium": "Giuseppe Meazza Stadium",
-      "founded": 1899,
-      "wikidataId": "Q1543",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/AC_Milan"
-    },
-    {
-      "id": "club-monza",
+      "id": "club-Q289482",
       "name": "Monza",
       "country": "Italy",
       "league": "Serie A",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Monza"
+      "stadium": "Stadio Brianteo",
+      "founded": 1912,
+      "wikidataId": "Q289482",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/AC_Monza"
     },
     {
-      "id": "club-napoli",
+      "id": "club-Q2641",
       "name": "Napoli",
       "country": "Italy",
       "league": "Serie A",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Napoli"
+      "inChampionsLeague": true,
+      "stadium": "Stadio Diego Armando Maradona",
+      "founded": 1926,
+      "wikidataId": "Q2641",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/SSC_Napoli"
     },
     {
-      "id": "club-parma",
+      "id": "club-Q2693",
       "name": "Parma",
       "country": "Italy",
       "league": "Serie A",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Parma"
+      "stadium": "Stadio Ennio Tardini",
+      "founded": 1913,
+      "wikidataId": "Q2693",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Parma_Calcio_1913"
     },
     {
       "id": "club-roma",
       "name": "Roma",
       "country": "Italy",
       "league": "Serie A",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Roma"
+      "inChampionsLeague": true
     },
     {
-      "id": "club-torino",
+      "id": "club-Q8603",
+      "name": "Sassuolo",
+      "country": "Italy",
+      "league": "Serie A",
+      "inChampionsLeague": false,
+      "stadium": "Mapei Stadium - Città del Tricolore",
+      "founded": 1920,
+      "wikidataId": "Q8603",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/US_Sassuolo_Calcio"
+    },
+    {
+      "id": "club-Q2768",
       "name": "Torino",
       "country": "Italy",
       "league": "Serie A",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Torino"
+      "stadium": "Stadio Olimpico Grande Torino",
+      "founded": 2005,
+      "wikidataId": "Q2768",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Torino_FC"
     },
     {
       "id": "club-Q2798",
@@ -601,50 +640,15 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Venezia_FC"
     },
     {
-      "id": "club-1-fc-heidenheim",
-      "name": "1. FC Heidenheim",
+      "id": "club-Q104770",
+      "name": "1. FC Köln",
       "country": "Germany",
       "league": "Bundesliga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/1._FC_Heidenheim"
-    },
-    {
-      "id": "club-Q141971",
-      "name": "1. FC Union Berlin",
-      "country": "Germany",
-      "league": "Bundesliga",
-      "inChampionsLeague": false,
-      "stadium": "Stadion An der Alten Försterei",
-      "founded": 1966,
-      "wikidataId": "Q141971",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/1._FC_Union_Berlin"
-    },
-    {
-      "id": "club-Q105254",
-      "name": "1. FSV Mainz 05",
-      "country": "Germany",
-      "league": "Bundesliga",
-      "inChampionsLeague": false,
-      "stadium": "Mewa Arena",
-      "founded": 1905,
-      "wikidataId": "Q105254",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/1._FSV_Mainz_05"
-    },
-    {
-      "id": "club-1899-hoffenheim",
-      "name": "1899 Hoffenheim",
-      "country": "Germany",
-      "league": "Bundesliga",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/1899_Hoffenheim"
-    },
-    {
-      "id": "club-augsburg",
-      "name": "Augsburg",
-      "country": "Germany",
-      "league": "Bundesliga",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Augsburg"
+      "stadium": "RheinEnergie Stadion",
+      "founded": 1948,
+      "wikidataId": "Q104770",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/1._FC_Köln"
     },
     {
       "id": "club-Q104761",
@@ -669,20 +673,11 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/FC_Bayern_Munich"
     },
     {
-      "id": "club-bochum",
-      "name": "Bochum",
-      "country": "Germany",
-      "league": "Bundesliga",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Bochum"
-    },
-    {
       "id": "club-borussia-dortmund",
       "name": "Borussia Dortmund",
       "country": "Germany",
       "league": "Bundesliga",
-      "inChampionsLeague": true,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Borussia_Dortmund"
+      "inChampionsLeague": true
     },
     {
       "id": "club-Q101959",
@@ -696,53 +691,136 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Borussia_Mönchengladbach"
     },
     {
-      "id": "club-Q1309485",
+      "id": "club-eintracht-frankfurt",
       "name": "Eintracht Frankfurt",
       "country": "Germany",
       "league": "Bundesliga",
-      "inChampionsLeague": false,
-      "founded": 2004,
-      "wikidataId": "Q1309485",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Eintracht_Frankfurt_(women)"
+      "inChampionsLeague": false
     },
     {
-      "id": "club-fc-st-pauli",
-      "name": "FC St. Pauli",
+      "id": "club-Q15755",
+      "name": "FC Augsburg",
       "country": "Germany",
       "league": "Bundesliga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/FC_St._Pauli"
+      "stadium": "WWK Arena",
+      "founded": 1907,
+      "wikidataId": "Q15755",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/FC_Augsburg"
     },
     {
-      "id": "club-freiburg",
-      "name": "Freiburg",
+      "id": "club-Q5644342",
+      "name": "Hamburger SV",
       "country": "Germany",
       "league": "Bundesliga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Freiburg"
+      "stadium": "Sportpark Eimsbüttel",
+      "founded": 1887,
+      "wikidataId": "Q5644342",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Hamburger_SV_II"
     },
     {
-      "id": "club-holstein-kiel",
-      "name": "Holstein Kiel",
+      "id": "club-Q105254",
+      "name": "Mainz 05",
       "country": "Germany",
       "league": "Bundesliga",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Holstein_Kiel"
+      "stadium": "Mewa Arena",
+      "founded": 1905,
+      "wikidataId": "Q105254",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/1._FSV_Mainz_05"
     },
     {
       "id": "club-Q702455",
       "name": "RB Leipzig",
       "country": "Germany",
       "league": "Bundesliga",
-      "inChampionsLeague": false,
+      "inChampionsLeague": true,
       "stadium": "Red Bull Arena",
       "founded": 2009,
       "wikidataId": "Q702455",
       "wikipediaUrl": "https://en.wikipedia.org/wiki/RB_Leipzig"
     },
     {
+      "id": "club-Q106394",
+      "name": "SC Freiburg",
+      "country": "Germany",
+      "league": "Bundesliga",
+      "inChampionsLeague": false,
+      "stadium": "Dreisamstadion",
+      "founded": 1904,
+      "wikidataId": "Q106394",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/SC_Freiburg"
+    },
+    {
+      "id": "club-Q160532",
+      "name": "SC Paderborn",
+      "country": "Germany",
+      "league": "Bundesliga",
+      "inChampionsLeague": false,
+      "stadium": "Home Deluxe Arena",
+      "founded": 1907,
+      "wikidataId": "Q160532",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/SC_Paderborn_07"
+    },
+    {
+      "id": "club-Q32494",
+      "name": "Schalke 04",
+      "country": "Germany",
+      "league": "Bundesliga",
+      "inChampionsLeague": false,
+      "stadium": "Arena AufSchalke",
+      "founded": 1904,
+      "wikidataId": "Q32494",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/FC_Schalke_04"
+    },
+    {
+      "id": "club-Q692691",
+      "name": "SV Elversberg",
+      "country": "Germany",
+      "league": "Bundesliga",
+      "inChampionsLeague": false,
+      "stadium": "Waldstadion an der Kaiserlinde",
+      "founded": 1907,
+      "wikidataId": "Q692691",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/SV_Elversberg"
+    },
+    {
+      "id": "club-Q22707",
+      "name": "TSG Hoffenheim",
+      "country": "Germany",
+      "league": "Bundesliga",
+      "inChampionsLeague": false,
+      "stadium": "SNP Arena",
+      "founded": 1899,
+      "wikidataId": "Q22707",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/TSG_1899_Hoffenheim"
+    },
+    {
+      "id": "club-Q141971",
+      "name": "Union Berlin",
+      "country": "Germany",
+      "league": "Bundesliga",
+      "inChampionsLeague": false,
+      "stadium": "Stadion An der Alten Försterei",
+      "founded": 1966,
+      "wikidataId": "Q141971",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/1._FC_Union_Berlin"
+    },
+    {
+      "id": "club-Q107421",
+      "name": "VfB Stuttgart",
+      "country": "Germany",
+      "league": "Bundesliga",
+      "inChampionsLeague": true,
+      "stadium": "Gazi-Stadion auf der Waldau",
+      "founded": 1893,
+      "wikidataId": "Q107421",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/VfB_Stuttgart_II"
+    },
+    {
       "id": "club-Q51976",
-      "name": "SV Werder Bremen",
+      "name": "Werder Bremen",
       "country": "Germany",
       "league": "Bundesliga",
       "inChampionsLeague": false,
@@ -752,27 +830,19 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/SV_Werder_Bremen"
     },
     {
-      "id": "club-vfb-stuttgart",
-      "name": "VfB Stuttgart",
-      "country": "Germany",
-      "league": "Bundesliga",
+      "id": "club-Q845137",
+      "name": "Angers",
+      "country": "France",
+      "league": "Ligue 1",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/VfB_Stuttgart"
-    },
-    {
-      "id": "club-Q101859",
-      "name": "VfL Wolfsburg",
-      "country": "Germany",
-      "league": "Bundesliga",
-      "inChampionsLeague": false,
-      "stadium": "Volkswagen Arena",
-      "founded": 1945,
-      "wikidataId": "Q101859",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/VfL_Wolfsburg"
+      "stadium": "Stade Raymond Kopa",
+      "founded": 1919,
+      "wikidataId": "Q845137",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Angers_SCO"
     },
     {
       "id": "club-Q182876",
-      "name": "AJ Auxerre",
+      "name": "Auxerre",
       "country": "France",
       "league": "Ligue 1",
       "inChampionsLeague": false,
@@ -782,44 +852,15 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/AJ_Auxerre"
     },
     {
-      "id": "club-angers",
-      "name": "Angers",
+      "id": "club-brest",
+      "name": "Brest",
       "country": "France",
       "league": "Ligue 1",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Angers"
-    },
-    {
-      "id": "club-as-monaco",
-      "name": "AS Monaco",
-      "country": "France",
-      "league": "Ligue 1",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/AS_Monaco"
-    },
-    {
-      "id": "club-Q19521",
-      "name": "AS Saint-Étienne",
-      "country": "France",
-      "league": "Ligue 1",
-      "inChampionsLeague": false,
-      "stadium": "Stade Geoffroy-Guichard",
-      "founded": 1919,
-      "wikidataId": "Q19521",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/AS_Saint-Étienne"
-    },
-    {
-      "id": "club-Q108819050",
-      "name": "FC Nantes",
-      "country": "France",
-      "league": "Ligue 1",
-      "inChampionsLeague": false,
-      "wikidataId": "Q108819050",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/FC_Nantes_(women)"
+      "inChampionsLeague": false
     },
     {
       "id": "club-Q328658",
-      "name": "Le Havre AC",
+      "name": "Le Havre",
       "country": "France",
       "league": "Ligue 1",
       "inChampionsLeague": false,
@@ -829,38 +870,59 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Le_Havre_AC"
     },
     {
-      "id": "club-Q19516",
-      "name": "Lille OSC",
+      "id": "club-le-mans",
+      "name": "Le Mans",
       "country": "France",
       "league": "Ligue 1",
-      "inChampionsLeague": false,
+      "inChampionsLeague": false
+    },
+    {
+      "id": "club-Q191843",
+      "name": "Lens",
+      "country": "France",
+      "league": "Ligue 1",
+      "inChampionsLeague": true,
+      "stadium": "Stade Bollaert-Delelis",
+      "founded": 1906,
+      "wikidataId": "Q191843",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/RC_Lens"
+    },
+    {
+      "id": "club-Q19516",
+      "name": "Lille",
+      "country": "France",
+      "league": "Ligue 1",
+      "inChampionsLeague": true,
       "stadium": "Pierre Mauroy Stadium",
       "founded": 1944,
       "wikidataId": "Q19516",
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Lille_OSC"
     },
     {
-      "id": "club-montpellier-hsc",
-      "name": "Montpellier HSC",
+      "id": "club-Q48911",
+      "name": "Lorient",
       "country": "France",
       "league": "Ligue 1",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Montpellier_HSC"
+      "stadium": "Stade du Moustoir",
+      "founded": 1926,
+      "wikidataId": "Q48911",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/FC_Lorient"
     },
     {
-      "id": "club-Q185163",
-      "name": "OGC Nice",
+      "id": "club-Q704",
+      "name": "Lyon",
       "country": "France",
       "league": "Ligue 1",
       "inChampionsLeague": false,
-      "stadium": "Allianz Riviera",
-      "founded": 1904,
-      "wikidataId": "Q185163",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/OGC_Nice"
+      "stadium": "Parc Olympique Lyonnais",
+      "founded": 1950,
+      "wikidataId": "Q704",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Olympique_Lyonnais"
     },
     {
       "id": "club-Q132885",
-      "name": "Olympique de Marseille",
+      "name": "Marseille",
       "country": "France",
       "league": "Ligue 1",
       "inChampionsLeague": false,
@@ -870,15 +932,29 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Olympique_de_Marseille"
     },
     {
-      "id": "club-Q704",
-      "name": "Olympique Lyonnais",
+      "id": "club-monaco",
+      "name": "Monaco",
+      "country": "France",
+      "league": "Ligue 1",
+      "inChampionsLeague": false
+    },
+    {
+      "id": "club-nice",
+      "name": "Nice",
+      "country": "France",
+      "league": "Ligue 1",
+      "inChampionsLeague": false
+    },
+    {
+      "id": "club-Q1051013",
+      "name": "Paris FC",
       "country": "France",
       "league": "Ligue 1",
       "inChampionsLeague": false,
-      "stadium": "Parc Olympique Lyonnais",
-      "founded": 1950,
-      "wikidataId": "Q704",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Olympique_Lyonnais"
+      "stadium": "Stade Charléty",
+      "founded": 1969,
+      "wikidataId": "Q1051013",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Paris_FC"
     },
     {
       "id": "club-Q483020",
@@ -892,16 +968,19 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Paris_Saint-Germain_FC"
     },
     {
-      "id": "club-rc-lens",
-      "name": "RC Lens",
+      "id": "club-Q19509",
+      "name": "Rennes",
       "country": "France",
       "league": "Ligue 1",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/RC_Lens"
+      "stadium": "Roazhon Park",
+      "founded": 1901,
+      "wikidataId": "Q19509",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Stade_Rennais_FC"
     },
     {
       "id": "club-Q126334",
-      "name": "RC Strasbourg Alsace",
+      "name": "Strasbourg",
       "country": "France",
       "league": "Ligue 1",
       "inChampionsLeague": false,
@@ -911,36 +990,174 @@
       "wikipediaUrl": "https://en.wikipedia.org/wiki/RC_Strasbourg_Alsace"
     },
     {
-      "id": "club-stade-brestois-29",
-      "name": "Stade Brestois 29",
+      "id": "club-Q19518",
+      "name": "Toulouse",
       "country": "France",
       "league": "Ligue 1",
       "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Stade_Brestois_29"
-    },
-    {
-      "id": "club-stade-de-reims",
-      "name": "Stade de Reims",
-      "country": "France",
-      "league": "Ligue 1",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Stade_de_Reims"
-    },
-    {
-      "id": "club-stade-rennais",
-      "name": "Stade Rennais",
-      "country": "France",
-      "league": "Ligue 1",
-      "inChampionsLeague": false,
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Stade_Rennais"
-    },
-    {
-      "id": "club-toulouse-fc",
-      "name": "Toulouse FC",
-      "country": "France",
-      "league": "Ligue 1",
-      "inChampionsLeague": false,
+      "stadium": "Stadium Municipal",
+      "founded": 1970,
+      "wikidataId": "Q19518",
       "wikipediaUrl": "https://en.wikipedia.org/wiki/Toulouse_FC"
+    },
+    {
+      "id": "club-Q501693",
+      "name": "Troyes",
+      "country": "France",
+      "league": "Ligue 1",
+      "inChampionsLeague": false,
+      "stadium": "Stade de l'Aube",
+      "founded": 1986,
+      "wikidataId": "Q501693",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/ES_Troyes_AC"
+    },
+    {
+      "id": "club-Q190916",
+      "name": "Club Brugge",
+      "country": "Belgium",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "Jan Breydel Stadium",
+      "founded": 1891,
+      "wikidataId": "Q190916",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Club_Brugge_KV"
+    },
+    {
+      "id": "club-galatasaray",
+      "name": "Galatasaray",
+      "league": null,
+      "inChampionsLeague": true
+    },
+    {
+      "id": "club-fenerbahe",
+      "name": "Fenerbahçe",
+      "league": null,
+      "inChampionsLeague": true
+    },
+    {
+      "id": "club-Q478167",
+      "name": "Bodø/Glimt",
+      "country": "Norway",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "Aspmyra Stadion",
+      "founded": 1916,
+      "wikidataId": "Q478167",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/FK_Bodø/Glimt"
+    },
+    {
+      "id": "club-Q392310",
+      "name": "LASK",
+      "country": "Austria",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "Linzer Stadion",
+      "founded": 1899,
+      "wikidataId": "Q392310",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/LASK"
+    },
+    {
+      "id": "club-Q128446",
+      "name": "Porto",
+      "country": "Portugal",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "Estádio do Dragão",
+      "founded": 1893,
+      "wikidataId": "Q128446",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/FC_Porto"
+    },
+    {
+      "id": "club-Q211177",
+      "name": "Viking",
+      "country": "Norway",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "Lyse Arena",
+      "founded": 1899,
+      "wikidataId": "Q211177",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Viking_FK"
+    },
+    {
+      "id": "club-Q172969",
+      "name": "Shakhtar Donetsk",
+      "country": "Ukraine",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "Donbass Arena",
+      "founded": 1936,
+      "wikidataId": "Q172969",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/FC_Shakhtar_Donetsk"
+    },
+    {
+      "id": "club-psv-eindhoven",
+      "name": "PSV Eindhoven",
+      "league": null,
+      "inChampionsLeague": true
+    },
+    {
+      "id": "club-Q128199480",
+      "name": "AEK Athens",
+      "country": "Greece",
+      "league": null,
+      "inChampionsLeague": true,
+      "founded": 2021,
+      "wikidataId": "Q128199480",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/AEK_Athens_F.C._(women)"
+    },
+    {
+      "id": "club-Q134241",
+      "name": "Feyenoord",
+      "country": "Netherlands",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "De Kuip",
+      "founded": 1908,
+      "wikidataId": "Q134241",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Feyenoord"
+    },
+    {
+      "id": "club-Q3099791",
+      "name": "Sabah",
+      "country": "Malaysia",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "Likas Stadium",
+      "founded": 1963,
+      "wikidataId": "Q3099791",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sabah_F.C._(Malaysia)"
+    },
+    {
+      "id": "club-Q194393",
+      "name": "Slavia Prague",
+      "country": "Czech Republic",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "Fortuna Arena",
+      "founded": 1892,
+      "wikidataId": "Q194393",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/SK_Slavia_Prague"
+    },
+    {
+      "id": "club-Q192253",
+      "name": "Slovan Bratislava",
+      "country": "Czechoslovakia",
+      "league": null,
+      "inChampionsLeague": true,
+      "stadium": "Štadión Pasienky",
+      "founded": 1919,
+      "wikidataId": "Q192253",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/ŠK_Slovan_Bratislava"
+    },
+    {
+      "id": "club-sporting-cp",
+      "name": "Sporting CP",
+      "country": "Portugal",
+      "league": null,
+      "inChampionsLeague": true,
+      "founded": 1906,
+      "stadium": "Estádio José Alvalade",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sporting_CP"
     }
   ]
 }
