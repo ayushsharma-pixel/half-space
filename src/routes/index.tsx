@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import hero from "@/assets/REMOVED";
 import { Pitch } from "@/components/Pitch";
 import { formations } from "@/lib/football-data";
 
@@ -48,13 +47,7 @@ function Home() {
   return (
     <main id="main-content" tabIndex={-1} className="focus:outline-none">
       <section className="relative flex min-h-[100svh] items-end overflow-hidden">
-        <img
-          src={hero}
-          alt="Floodlit football stadium at night"
-          width={1920}
-          height={1088}
-          className="absolute inset-0 h-full w-full object-cover opacity-70"
-        />
+        <div className="absolute inset-0 h-full w-full bg-hero" />
         <div className="floodlight pointer-events-none absolute -top-1/4 left-1/4 h-[80vh] w-1/2" />
         <div className="bg-fade absolute inset-0" />
         <div className="relative mx-auto w-full max-w-6xl px-5 pb-20 pt-40">
@@ -87,7 +80,7 @@ function Home() {
           <Link
             key={s.to}
             to={s.to}
-            className="group glass fade-up relative overflow-hidden rounded-panels p-7 shadow-card transition-all duration-500 hover:-translate-y-1 hover:border-primary/50"
+            className="group fade-up relative overflow-hidden rounded-panels p-7 shadow-card transition-all duration-500 hover:-translate-y-1 hover:border-primary/50"
             style={{ animationDelay: `${0.1 * i}s` }}
           >
             <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/20 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
