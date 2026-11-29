@@ -44,7 +44,7 @@ function PlayerCard({
     <button
       onClick={onClick}
       disabled={disabled}
-      className="group glass relative flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all hover:border-primary/50 disabled:opacity-35 data-[active=true]:border-primary data-[active=true]:shadow-glow"
+      className="group glass relative flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all hover:border-primary/50 disabled:opacity-35 data-[active=true]:border-primary data-[active=true]:ring-2 data-[active=true]:ring-emerald"
       data-active={active}
     >
       <div className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-gold/15 font-display text-2xl font-bold text-gold">

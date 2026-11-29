@@ -74,7 +74,7 @@ function TacticalLab() {
                   role="radio"
                   aria-checked={formation === f}
                   onClick={() => choose(f)}
-                  className="rounded-lg border border-border py-2.5 font-mono text-sm font-bold transition-all hover:border-primary/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:shadow-glow"
+                  className="rounded-lg border border-border py-2.5 font-mono text-sm font-bold transition-all hover:border-primary/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:ring-2 aria-checked:ring-emerald"
                 >
                   {f}
                 </button>

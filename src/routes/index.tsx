@@ -63,9 +63,7 @@ function Home() {
             className="fade-up mt-4 text-[18vw] font-extrabold uppercase leading-[0.82] sm:text-[9rem]"
             style={{ animationDelay: "0.1s" }}
           >
-            Project
-            <br />
-            <span className="text-gold-gradient">Pitch</span>
+            Half-Space
           </h1>
           <p
             className="fade-up mt-6 max-w-md text-lg text-muted-foreground"
@@ -74,16 +72,10 @@ function Home() {
             Beyond the Beautiful Game. A studio for tactics, squads and the stories behind them.
           </p>
           <div className="fade-up mt-8 flex flex-wrap gap-3" style={{ animationDelay: "0.4s" }}>
-            <Link
-              to="/tactical-lab"
-              className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-glow transition-transform hover:scale-105"
-            >
+            <Link to="/tactical-lab" className="btn btn-primary">
               Enter the Tactical Lab
             </Link>
-            <Link
-              to="/dream-xi"
-              className="glass rounded-full px-6 py-3 font-semibold transition-colors hover:border-gold/60"
-            >
+            <Link to="/dream-xi" className="btn">
               Build your XI
             </Link>
           </div>
@@ -126,7 +118,7 @@ function Home() {
             Open the board <ArrowUpRight size={18} />
           </Link>
         </div>
-        <div className="mx-auto aspect-[74/111] w-full max-w-sm rounded-2xl shadow-glow">
+        <div className="mx-auto aspect-[74/111] w-full max-w-sm rounded-2xl shadow-card">
           <Pitch markers={formations["4-3-3"]} />
         </div>
       </section>
