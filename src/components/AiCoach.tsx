@@ -1,16 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Sparkles, Loader2 } from "lucide-react";
-import { getCoachAdvice, type CoachAdvice } from "@/lib/ai-coach.functions";
+import { checkCoachConfiguration, getCoachAdvice, type CoachAdvice } from "@/lib/ai-coach.functions";
 import { formations } from "@/lib/football-data";
 
 export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void }) {
   const ask = useServerFn(getCoachAdvice);
+  const checkConfig = useServerFn(checkCoachConfiguration);
+  const [configured, setConfigured] = useState<boolean | null>(null);
   const [strengths, setStrengths] = useState("");
   const [goals, setGoals] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [advice, setAdvice] = useState<CoachAdvice | null>(null);
+
+  useEffect(() => {
+    checkConfig({ data: {} }).then((res) => {
+      setConfigured(res.ok ? res.configured : false);
+    });
+  }, [checkConfig]);
+
+  if (configured === false) {
+    return (
+      <section className="panel mt-10 rounded-panels p-6" aria-labelledby="ai-coach">
+        <h2 id="ai-coach" className="font-display text-3xl font-bold uppercase">AI Coach</h2>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Not configured — set OPENAI_API_KEY and AI_COACH_MODEL on the server to enable the AI coach.
+        </p>
+      </section>
+    );
+  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

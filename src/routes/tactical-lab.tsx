@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useSearchParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { Pitch } from "@/components/Pitch";
@@ -28,31 +28,38 @@ export const Route = createFileRoute("/tactical-lab")({
 const clone = (f: FormationName) => formations[f].map((s) => ({ ...s }));
 
 function TacticalLab() {
-  const [formation, setFormation] = useState<FormationName>("4-3-3");
-  const [markers, setMarkers] = useState<Slot[]>(() => clone("4-3-3"));
+  const searchParams = useSearchParams();
+  const formationParam = searchParams.get("formation");
+  const initial: FormationName =
+    formationParam === "4-3-3" || formationParam === "4-2-3-1" || formationParam === "3-5-2"
+      ? formationParam
+      : "4-3-3";
+
+  const [formation, setFormation] = useState<FormationName>(initial);
+  const [markers, setMarkers] = useState<Slot[]>(() => clone(initial));
   const [selected, setSelected] = useState<string | null>(null);
   const [zones, setZones] = useState(true);
+  const [resetNotice, setResetNotice] = useState(false);
 
   const choose = (f: FormationName) => {
     setFormation(f);
     setMarkers(clone(f));
     setSelected(null);
+    setResetNotice(true);
+    setTimeout(() => setResetNotice(false), 3000);
   };
+
   const sel = markers.find((m) => m.id === selected);
   const counts = formation.split("-");
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto max-w-6xl px-5 pb-20 pt-32 focus:outline-none"
-    >
+    <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-5 pb-20 pt-32 focus:outline-none">
       <PageHeader eyebrow="01 · Analysis" title="Tactical Lab">
         Pick a shape, then drag any marker to reposition it. Tap a player to inspect their slot.
       </PageHeader>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="panel mx-auto aspect-[74/111] w-full max-w-lg rounded-panels p-2 shadow-card">
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px] items-start">
+        <div className="relative aspect-[74/111] w-full max-w-3xl">
           <Pitch
             markers={markers}
             formation={formation}
@@ -66,7 +73,7 @@ function TacticalLab() {
         </div>
 
         <aside className="space-y-4">
-          <div className="panel rounded-panels p-5">
+          <div className="rounded-panels p-4">
             <p className="eyebrow mb-3">Formation</p>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Formation">
               {formationNames.map((f) => (
@@ -75,16 +82,19 @@ function TacticalLab() {
                   role="radio"
                   aria-checked={formation === f}
                   onClick={() => choose(f)}
-                  className="rounded-controls border border-border py-2.5 font-mono text-sm font-bold transition-all hover:border-primary/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:ring-2 aria-checked:ring-emerald"
+                  className="rounded-controls border border-border py-2.5 font-mono text-sm font-bold transition-colors hover:border-primary/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:ring-2 aria-checked:ring-emerald"
                 >
                   {f}
                 </button>
               ))}
             </div>
+            {resetNotice && (
+              <p className="mt-3 text-xs text-muted-foreground">Positions reset on formation change.</p>
+            )}
             <div className="mt-4 flex gap-2">
               <button
                 onClick={() => choose(formation)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-foreground"
+                className="flex-1 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw size={14} /> Reset
               </button>
@@ -98,7 +108,7 @@ function TacticalLab() {
             </div>
           </div>
 
-          <div className="panel rounded-panels p-5">
+          <div className="rounded-panels p-4">
             <p className="eyebrow mb-3">Shape</p>
             <div className="flex items-end gap-3">
               {["DEF", "MID", "ATT"].map((l, i) => (
@@ -114,7 +124,7 @@ function TacticalLab() {
             </div>
           </div>
 
-          <div className="panel rounded-panels p-5" aria-live="polite">
+          <div className="rounded-panels p-4" aria-live="polite">
             <p className="eyebrow mb-2">Selected</p>
             {sel ? (
               <div>
@@ -140,6 +150,8 @@ function TacticalLab() {
             }),
           );
           setSelected(null);
+          setResetNotice(true);
+          setTimeout(() => setResetNotice(false), 3000);
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
       />
