@@ -1,4 +1,17 @@
 import { players, playersById, canPlayPosition } from "./players";
+import {
+  clubs,
+  clubsById,
+  getClubById,
+  getClubsByLeague,
+  getChampionsLeagueClubs,
+  getLeagueCounts,
+  LEAGUES,
+  LEAGUE_COUNTRY,
+  LEAGUE_EXPECTED_COUNT,
+  type Club,
+  type LeagueName,
+} from "./clubs";
 
 export {
   players,
@@ -10,6 +23,20 @@ export {
   type Player,
   type PlayerPosition,
 } from "./players";
+
+export {
+  clubs,
+  clubsById,
+  getClubById,
+  getClubsByLeague,
+  getChampionsLeagueClubs,
+  getLeagueCounts,
+  LEAGUES,
+  LEAGUE_COUNTRY,
+  LEAGUE_EXPECTED_COUNT,
+  type Club,
+  type LeagueName,
+} from "./clubs";
 
 const STORAGE_KEY = "half-space-dream-xi-squad";
 
