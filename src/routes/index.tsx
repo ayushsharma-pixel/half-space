@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { FormationPreview } from "@/components/FormationPreview";
 import { Insights } from "@/components/Insights";
 import { Footer } from "@/components/Footer";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -77,7 +78,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-4 px-5 py-20 md:grid-cols-3">
+      <ScrollReveal className="mx-auto grid max-w-6xl gap-4 px-5 py-20 md:grid-cols-3">
         {sections.map((s, i) => (
           <Link
             key={s.to}
@@ -94,7 +95,7 @@ function Home() {
             <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
           </Link>
         ))}
-      </section>
+      </ScrollReveal>
       <Insights />
       <Footer />
     </main>
