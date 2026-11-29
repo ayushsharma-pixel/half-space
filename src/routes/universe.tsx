@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { PageHeader, SampleBadge } from "@/components/SiteNav";
-import { clubs, players, points, type Position } from "@/lib/football-data";
+import { PageHeader } from "@/components/SiteNav";
+import { players, points, type Position } from "@/lib/football-data";
+import { clubs, generatedAt, dataSource, type LeagueName } from "@/data";
 
 export const Route = createFileRoute("/universe")({
   head: () => ({
@@ -9,7 +10,8 @@ export const Route = createFileRoute("/universe")({
       { title: "Football Universe — Half-Space" },
       {
         name: "description",
-        content: "Explore clubs, players and season statistics (fictional sample data).",
+        content:
+          "Explore clubs, players and season statistics. Club data from Wikidata (CC0) and Wikipedia (CC BY-SA 4.0).",
       },
       { property: "og:title", content: "Football Universe — Half-Space" },
       {
@@ -22,6 +24,16 @@ export const Route = createFileRoute("/universe")({
 });
 
 const tabs = ["Clubs", "Players", "Table"] as const;
+
+const LEAGUE_FILTERS: ReadonlyArray<LeagueName | "Champions League" | "All"> = [
+  "All",
+  "Champions League",
+  "Premier League",
+  "La Liga",
+  "Serie A",
+  "Bundesliga",
+  "Ligue 1",
+];
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -37,10 +49,40 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
+function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\w\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function Universe() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Clubs");
   const [pos, setPos] = useState<Position | "ALL">("ALL");
-  const sorted = [...clubs].sort((a, b) => points(b) - points(a));
+  const [league, setLeague] = useState<LeagueName | "Champions League" | "All">("All");
+  const [search, setSearch] = useState("");
+
+  const normSearch = normalize(search);
+
+  const clubRows = clubs.filter((c) => {
+    if (league === "Champions League") {
+      if (!c.inChampionsLeague) return false;
+    } else if (league !== "All") {
+      if (c.league !== league) return false;
+    }
+    if (normSearch && !normalize(c.name).includes(normSearch)) return false;
+    return true;
+  });
+
+  const sorted = [...clubRows].sort((a, b) => {
+    const la = a.league ?? "";
+    const lb = b.league ?? "";
+    if (la !== lb) return la.localeCompare(lb);
+    return a.name.localeCompare(b.name);
+  });
 
   return (
     <main
@@ -49,8 +91,26 @@ function Universe() {
       className="mx-auto max-w-6xl px-5 pb-20 pt-32 focus:outline-none"
     >
       <PageHeader eyebrow="03 · Explore" title="Football Universe">
-        Clubs, players and numbers from an imagined league season.
+        Club data from Wikidata (CC0) and Wikipedia season pages (CC BY-SA 4.0).
       </PageHeader>
+
+      <div className="mb-6 rounded-controls border border-background p-4 text-sm">
+        <p className="font-mono text-xs text-muted-foreground">
+          Data as of {generatedAt} · {dataSource}
+        </p>
+        <p className="mt-1 font-mono text-[0.6rem] text-muted-foreground">
+          Half-Space is not affiliated with any club, league or competition.{" "}
+          <a
+            href="/docs/data-sources.md"
+            className="text-emerald underline underline-offset-4 hover:text-emerald/80"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Full sources & licences
+          </a>
+        </p>
+      </div>
+
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="inline-flex rounded-full p-1" role="tablist">
           {tabs.map((t) => (
@@ -65,12 +125,30 @@ function Universe() {
             </button>
           ))}
         </div>
-        <SampleBadge />
+        <div className="hidden md:flex items-center gap-2">
+          <label className="font-mono text-[0.65rem] text-muted-foreground">League</label>
+          {LEAGUE_FILTERS.map((f) => (
+            <button
+              key={f}
+              onClick={() => setLeague(f)}
+              aria-pressed={league === f}
+              className="rounded-full border border-border px-3 py-1 font-mono text-xs aria-pressed:border-gold aria-pressed:text-gold"
+            >
+              {f}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {search.length > 0 && (
+        <div className="mb-4 font-mono text-[0.65rem] text-muted-foreground">
+          Search: “{search}”
+        </div>
+      )}
 
       {tab === "Clubs" && (
         <div className="space-y-1">
-          {clubs.map((c, i) => (
+          {sorted.map((c, i) => (
             <div key={c.id} className="panel p-4 flex flex-col">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-3">
@@ -84,32 +162,39 @@ function Universe() {
                   <div>
                     <h2 className="text-2xl font-bold uppercase">{c.name}</h2>
                     <p className="text-sm text-muted-foreground">
-                      {c.stadium} · {c.city}
+                      {c.country ? c.country + " · " : ""}
+                      {c.league ? c.league : c.inChampionsLeague ? "Champions League" : ""}
+                      {c.founded ? ` · Est. ${c.founded}` : ""}
                     </p>
+                    {c.wikipediaUrl && (
+                      <a
+                        href={c.wikipediaUrl}
+                        className="font-mono text-[0.6rem] text-emerald underline underline-offset-4 hover:text-emerald/80"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Wikipedia
+                      </a>
+                    )}
                   </div>
                 </div>
-                <span className="font-mono text-xs text-muted-foreground">Est. {c.founded}</span>
+                {c.inChampionsLeague && (
+                  <span className="font-mono text-xs text-gold border border-gold/30 px-2 py-0.5 rounded">
+                    UCL
+                  </span>
+                )}
               </div>
-              <div className="grid grid-cols-3 border-t border-border pt-3 text-center">
-                <div>
-                  <div className="font-display text-2xl font-bold">{c.won}</div>
-                  <div className="font-mono text-[0.6rem] text-muted-foreground">WINS</div>
-                </div>
-                <div>
-                  <div className="font-display text-2xl font-bold">{c.goalsFor}</div>
-                  <div className="font-mono text-[0.6rem] text-muted-foreground">GOALS</div>
-                </div>
-                <div>
-                  <div className="font-display text-2xl font-bold text-primary">{points(c)}</div>
-                  <div className="font-mono text-[0.6rem] text-muted-foreground">PTS</div>
-                </div>
-              </div>
-              <p className="mt-3 font-mono text-[0.65rem] uppercase tracking-widest text-emerald">
-                {c.style}
-              </p>
-              {i < clubs.length - 1 && <div className="my-3 border-t border-border/30" />}
+              {c.stadium && (
+                <p className="mt-2 font-mono text-[0.65rem] text-muted-foreground">{c.stadium}</p>
+              )}
+              {i < sorted.length - 1 && <div className="my-3 border-t border-border/30" />}
             </div>
           ))}
+          {sorted.length === 0 && (
+            <div className="panel p-10 text-center font-mono text-xs text-muted-foreground">
+              No clubs match your filters.
+            </div>
+          )}
         </div>
       )}
 
@@ -160,11 +245,11 @@ function Universe() {
         <div className="panel overflow-x-auto rounded-panels">
           <table className="w-full text-sm">
             <caption className="p-4 text-left font-mono text-xs text-muted-foreground">
-              Fictional league standings after 20 rounds — sample data only.
+              Clubs — real data from Wikidata (CC0) and Wikipedia (CC BY-SA 4.0).
             </caption>
             <thead className="font-mono text-[0.65rem] uppercase tracking-widest text-muted-foreground">
               <tr className="border-y border-border">
-                {["#", "Club", "P", "W", "D", "L", "GF", "GA", "GD", "Pts"].map((h) => (
+                {["#", "Club", "Country", "League", "Founded", "Stadium", "UCL"].map((h) => (
                   <th key={h} className={`px-4 py-3 ${h === "Club" ? "text-left" : "text-center"}`}>
                     {h}
                   </th>
@@ -177,27 +262,28 @@ function Universe() {
                   key={c.id}
                   className="border-b border-border transition-colors hover:bg-accent/50"
                 >
-                  <td
-                    className={`px-4 py-3 text-center font-mono ${i < 3 ? "text-gold" : "text-muted-foreground"}`}
-                  >
-                    {i + 1}
-                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-muted-foreground">{i + 1}</td>
                   <td className="px-4 py-3 font-semibold">{c.name}</td>
-                  {[
-                    c.played,
-                    c.won,
-                    c.drawn,
-                    c.lost,
-                    c.goalsFor,
-                    c.goalsAgainst,
-                    c.goalsFor - c.goalsAgainst,
-                  ].map((v, j) => (
-                    <td key={j} className="px-4 py-3 text-center font-mono text-muted-foreground">
-                      {v}
-                    </td>
-                  ))}
-                  <td className="px-4 py-3 text-center font-display text-lg font-bold text-primary">
-                    {points(c)}
+                  <td className="px-4 py-3 text-center font-mono text-muted-foreground">
+                    {c.country ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-muted-foreground">
+                    {c.league ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-muted-foreground">
+                    {c.founded ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-muted-foreground">
+                    {c.stadium ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    {c.inChampionsLeague ? (
+                      <span className="font-mono text-[0.6rem] text-gold border border-gold/30 px-2 py-0.5 rounded">
+                        UCL
+                      </span>
+                    ) : (
+                      "—"
+                    )}
                   </td>
                 </tr>
               ))}

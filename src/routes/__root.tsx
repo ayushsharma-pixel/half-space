@@ -126,7 +126,7 @@ function RootComponent() {
       <SiteNav />
       <Outlet />
       <footer className="border-t border-border py-8 text-center font-mono text-xs uppercase tracking-widest text-muted-foreground">
-        Half-Space · Beyond the Beautiful Game · All club and player data is fictional sample data
+        Half-Space · Beyond the Beautiful Game · Not affiliated with any club, league or competition
       </footer>
     </QueryClientProvider>
   );

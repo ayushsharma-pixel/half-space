@@ -1152,12 +1152,8 @@
     {
       "id": "club-sporting-cp",
       "name": "Sporting CP",
-      "country": "Portugal",
       "league": null,
-      "inChampionsLeague": true,
-      "founded": 1906,
-      "stadium": "Estádio José Alvalade",
-      "wikipediaUrl": "https://en.wikipedia.org/wiki/Sporting_CP"
+      "inChampionsLeague": true
     }
   ]
 }
