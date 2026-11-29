@@ -109,8 +109,8 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
     >
       <defs>
         <pattern id="stripes" width={W} height={10.5} patternUnits="userSpaceOnUse">
-          <rect width={W} height={5.25} className="fill-pitch" />
-          <rect y={5.25} width={W} height={5.25} className="fill-pitch" opacity={0.82} />
+          <rect width={W} height={5.25} className="fill-surface" />
+          <rect y={5.25} width={W} height={5.25} className="fill-surface" opacity={0.82} />
         </pattern>
         <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
           <stop offset="60%" stopColor="black" stopOpacity="0" />
@@ -127,7 +127,6 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
 
       <rect x={-3} y={-3} width={W + 6} height={H + 6} rx={2} className="fill-background" />
       <rect width={W} height={H} fill="url(#stripes)" />
-      <rect width={W} height={H} fill="url(#vignette)" />
 
       {showZones && (
         <g
