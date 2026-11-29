@@ -1,0 +1,147 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { RotateCcw } from "lucide-react";
+import { Pitch } from "@/components/Pitch";
+import { PageHeader } from "@/components/SiteNav";
+import { AiCoach } from "@/components/AiCoach";
+import { formations, formationNames, type FormationName, type Slot } from "@/lib/football-data";
+
+export const Route = createFileRoute("/tactical-lab")({
+  head: () => ({
+    meta: [
+      { title: "Tactical Lab — Half-Space" },
+      {
+        name: "description",
+        content:
+          "Interactive tactics board: switch between 4-3-3, 4-2-3-1 and 3-5-2 and drag players into position.",
+      },
+      { property: "og:title", content: "Tactical Lab — Half-Space" },
+      {
+        property: "og:description",
+        content: "Design your system on a premium interactive football pitch.",
+      },
+    ],
+  }),
+  component: TacticalLab,
+});
+
+const clone = (f: FormationName) => formations[f].map((s) => ({ ...s }));
+
+function TacticalLab() {
+  const [formation, setFormation] = useState<FormationName>("4-3-3");
+  const [markers, setMarkers] = useState<Slot[]>(() => clone("4-3-3"));
+  const [selected, setSelected] = useState<string | null>(null);
+  const [zones, setZones] = useState(true);
+
+  const choose = (f: FormationName) => {
+    setFormation(f);
+    setMarkers(clone(f));
+    setSelected(null);
+  };
+  const sel = markers.find((m) => m.id === selected);
+  const counts = formation.split("-");
+
+  return (
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-6xl px-5 pb-20 pt-32 focus:outline-none"
+    >
+      <PageHeader eyebrow="01 · Analysis" title="Tactical Lab">
+        Pick a shape, then drag any marker to reposition it. Tap a player to inspect their slot.
+      </PageHeader>
+
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+        <div className="glass mx-auto aspect-[74/111] w-full max-w-lg rounded-2xl p-2 shadow-card">
+          <Pitch
+            markers={markers}
+            selectedId={selected}
+            onSelect={setSelected}
+            showZones={zones}
+            onMove={(id, x, y) =>
+              setMarkers((ms) => ms.map((m) => (m.id === id ? { ...m, x, y } : m)))
+            }
+          />
+        </div>
+
+        <aside className="space-y-4">
+          <div className="glass rounded-2xl p-5">
+            <p className="eyebrow mb-3">Formation</p>
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Formation">
+              {formationNames.map((f) => (
+                <button
+                  key={f}
+                  role="radio"
+                  aria-checked={formation === f}
+                  onClick={() => choose(f)}
+                  className="rounded-lg border border-border py-2.5 font-mono text-sm font-bold transition-all hover:border-primary/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:shadow-glow"
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 flex gap-2">
+              <button
+                onClick={() => choose(formation)}
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border py-2 text-sm text-muted-foreground hover:text-foreground"
+              >
+                <RotateCcw size={14} /> Reset
+              </button>
+              <button
+                onClick={() => setZones((z) => !z)}
+                aria-pressed={zones}
+                className="flex-1 rounded-lg border border-border py-2 text-sm text-muted-foreground hover:text-foreground aria-pressed:border-gold/50 aria-pressed:text-gold"
+              >
+                Zones {zones ? "on" : "off"}
+              </button>
+            </div>
+          </div>
+
+          <div className="glass rounded-2xl p-5">
+            <p className="eyebrow mb-3">Shape</p>
+            <div className="flex items-end gap-3">
+              {["DEF", "MID", "ATT"].map((l, i) => (
+                <div key={l} className="flex-1 text-center">
+                  <div className="font-display text-5xl font-bold">
+                    {l === "MID" && counts.length === 4
+                      ? Number(counts[1]) + Number(counts[2])
+                      : counts[i === 2 ? counts.length - 1 : i]}
+                  </div>
+                  <div className="font-mono text-[0.65rem] text-muted-foreground">{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="glass rounded-2xl p-5" aria-live="polite">
+            <p className="eyebrow mb-2">Selected</p>
+            {sel ? (
+              <div>
+                <div className="font-display text-3xl font-bold">{sel.label}</div>
+                <div className="mt-1 font-mono text-xs text-muted-foreground">
+                  x {sel.x.toFixed(0)}% · depth {sel.y.toFixed(0)}% · {sel.position}
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Tap a marker on the pitch.</p>
+            )}
+          </div>
+        </aside>
+      </div>
+      <AiCoach
+        onApply={(a) => {
+          setFormation(a.formation);
+          const pos = new Map(a.positions.map((p) => [p.id, p]));
+          setMarkers(
+            clone(a.formation).map((s) => {
+              const p = pos.get(s.id);
+              return p ? { ...s, x: p.x, y: p.y } : s;
+            }),
+          );
+          setSelected(null);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
+    </main>
+  );
+}

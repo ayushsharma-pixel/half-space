@@ -1,0 +1,127 @@
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Sparkles, Loader2 } from "lucide-react";
+import { getCoachAdvice, type CoachAdvice } from "@/lib/ai-coach.functions";
+import { formations } from "@/lib/football-data";
+
+export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void }) {
+  const ask = useServerFn(getCoachAdvice);
+  const [strengths, setStrengths] = useState("");
+  const [goals, setGoals] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [advice, setAdvice] = useState<CoachAdvice | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (strengths.trim().length < 10 || goals.trim().length < 5) {
+      setError("Add a little more detail about your strengths and goals.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await ask({ data: { strengths, goals } });
+      if (res.ok) {
+        setAdvice(res.advice);
+        onApply(res.advice);
+      } else setError(res.error);
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const label = (id: string) =>
+    advice && formations[advice.formation].find((s) => s.id === id)?.label;
+
+  return (
+    <section className="glass mt-10 rounded-2xl p-6" aria-labelledby="ai-coach">
+      <div className="mb-4 flex items-center gap-2">
+        <Sparkles size={18} className="text-gold" />
+        <h2 id="ai-coach" className="font-display text-3xl font-bold uppercase">
+          AI Coach
+        </h2>
+      </div>
+      <p className="mb-5 max-w-2xl text-sm text-muted-foreground">
+        Describe your team and what you want to achieve. The AI coach picks a formation and places
+        every player on the pitch above.
+      </p>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <form onSubmit={submit} className="space-y-4">
+          <label className="block">
+            <span className="eyebrow mb-1.5 block">Team strengths</span>
+            <textarea
+              value={strengths}
+              onChange={(e) => setStrengths(e.target.value)}
+              rows={4}
+              maxLength={1500}
+              placeholder="e.g. Fast wingers, a tall target striker, strong ball-playing centre-backs, weak in central midfield…"
+              className="w-full rounded-xl border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
+            />
+          </label>
+          <label className="block">
+            <span className="eyebrow mb-1.5 block">Tactical goals</span>
+            <textarea
+              value={goals}
+              onChange={(e) => setGoals(e.target.value)}
+              rows={3}
+              maxLength={1500}
+              placeholder="e.g. Press high, win the ball back fast, attack down the flanks…"
+              className="w-full rounded-xl border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-semibold text-primary-foreground shadow-glow disabled:opacity-60"
+          >
+            {loading ? (
+              <>
+                <Loader2 size={16} className="animate-spin" /> Building your plan…
+              </>
+            ) : (
+              <>
+                <Sparkles size={16} /> Recommend a formation
+              </>
+            )}
+          </button>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </form>
+
+        <div aria-live="polite">
+          {advice ? (
+            <div className="fade-up space-y-3">
+              <div className="flex items-center gap-3">
+                <span className="rounded-full bg-primary px-3 py-1 font-mono text-sm font-bold text-primary-foreground">
+                  {advice.formation}
+                </span>
+                <h3 className="font-display text-2xl font-bold">{advice.headline}</h3>
+              </div>
+              <p className="text-sm text-muted-foreground">{advice.reasoning}</p>
+              <ul className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+                {advice.positions.map((p) => (
+                  <li key={p.id} className="flex gap-3 text-sm">
+                    <span className="w-10 shrink-0 font-mono text-xs font-bold text-gold">
+                      {label(p.id)}
+                    </span>
+                    <span className="text-muted-foreground">{p.instruction}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div className="grid h-full min-h-40 place-items-center rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+              Your recommended shape and player instructions will appear here.
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
