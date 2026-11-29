@@ -13,7 +13,9 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-5">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
           <nav aria-label="Main">
-            <p className="font-mono text-[0.65rem] uppercase tracking-widest text-muted mb-4">Navigation</p>
+            <p className="font-mono text-[0.65rem] uppercase tracking-widest text-muted mb-4">
+              Navigation
+            </p>
             <ul className="space-y-2">
               {navLinks.map((l) => (
                 <li key={l.to}>
@@ -28,7 +30,9 @@ export function Footer() {
             </ul>
           </nav>
           <nav aria-label="External">
-            <p className="font-mono text-[0.65rem] uppercase tracking-widest text-muted mb-4">External</p>
+            <p className="font-mono text-[0.65rem] uppercase tracking-widest text-muted mb-4">
+              External
+            </p>
             <ul className="space-y-2">
               <li>
                 <a
@@ -57,10 +61,23 @@ export function Footer() {
             fictional data — not real clubs, players or statistics.
           </p>
           <p>
-            Built with <a href="https://tanstack.com/start" className="text-foreground hover:underline">TanStack Start</a>,
-            <a href="https://react.dev" className="text-foreground hover:underline">React</a>,
-            <a href="https://tailwindcss.com" className="text-foreground hover:underline">Tailwind CSS</a>
-            and <a href="https://bun.sh" className="text-foreground hover:underline">Bun</a>.
+            Built with{" "}
+            <a href="https://tanstack.com/start" className="text-foreground hover:underline">
+              TanStack Start
+            </a>
+            ,
+            <a href="https://react.dev" className="text-foreground hover:underline">
+              React
+            </a>
+            ,
+            <a href="https://tailwindcss.com" className="text-foreground hover:underline">
+              Tailwind CSS
+            </a>
+            and{" "}
+            <a href="https://bun.sh" className="text-foreground hover:underline">
+              Bun
+            </a>
+            .
           </p>
         </div>
       </div>

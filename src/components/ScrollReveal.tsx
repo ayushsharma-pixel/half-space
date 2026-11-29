@@ -6,11 +6,7 @@ interface ScrollRevealProps {
   threshold?: number;
 }
 
-export function ScrollReveal({
-  children,
-  className,
-  threshold = 0.1,
-}: ScrollRevealProps) {
+export function ScrollReveal({ children, className, threshold = 0.1 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
 
@@ -22,7 +18,7 @@ export function ScrollReveal({
           observer.disconnect();
         }
       },
-      { threshold, rootMargin: "0px 0px -10% 0px" }
+      { threshold, rootMargin: "0px 0px -10% 0px" },
     );
     const el = ref.current;
     if (el) observer.observe(el);
@@ -30,10 +26,7 @@ export function ScrollReveal({
   }, [threshold]);
 
   return (
-    <div
-      ref={ref}
-      className={`reveal ${revealed ? "revealed" : ""} ${className || ""}`}
-    >
+    <div ref={ref} className={`reveal ${revealed ? "revealed" : ""} ${className || ""}`}>
       {children}
     </div>
   );

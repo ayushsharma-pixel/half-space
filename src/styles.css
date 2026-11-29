@@ -318,7 +318,8 @@
 .reveal {
   opacity: 0;
   transform: translateY(1rem);
-  transition: opacity var(--duration-normal) var(--ease-out),
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
     transform var(--duration-normal) var(--ease-out);
 }
 .reveal.revealed {

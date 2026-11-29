@@ -13,13 +13,11 @@ export function FormationPreview() {
         </div>
         <div className="flex-1">
           <p className="eyebrow mb-3">Featured tactical insight</p>
-          <h2 className="text-3xl font-bold uppercase leading-[1.1] mb-4 sm:text-4xl">
-            4-3-3
-          </h2>
+          <h2 className="text-3xl font-bold uppercase leading-[1.1] mb-4 sm:text-4xl">4-3-3</h2>
           <p className="mb-6 text-muted-foreground leading-relaxed">
-            Four defenders, three midfielders, three forwards. The wide forwards stretch
-            the opposition's back line while the central striker pins it, and the midfield
-            trio balances defensive cover with attacking support.
+            Four defenders, three midfielders, three forwards. The wide forwards stretch the
+            opposition's back line while the central striker pins it, and the midfield trio balances
+            defensive cover with attacking support.
           </p>
           <Link
             to="/tactical-lab"
