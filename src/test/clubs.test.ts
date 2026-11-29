@@ -109,6 +109,15 @@ describe("clubs data", () => {
     }
   });
 
+  it("every club with wikipediaUrl has wikidataId (no constructed URLs)", () => {
+    for (const c of clubs) {
+      if (c.wikipediaUrl) {
+        expect(c.wikidataId).toBeDefined();
+        expect(c.wikipediaUrl).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
+      }
+    }
+  });
+
   it("generatedAt is set", () => {
     expect(typeof generatedAt).toBe("string");
     expect(generatedAt.length).toBeGreaterThan(0);
