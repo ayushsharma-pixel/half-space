@@ -3,8 +3,8 @@ import { z } from "zod";
 import { formations, formationNames } from "./football-data";
 
 const inputSchema = z.object({
-  strengths: z.string().trim().min(10, "Tell us a bit more about your team.").max(1500),
-  goals: z.string().trim().min(5, "Describe your tactical goals.").max(1500),
+  strengths: z.string().trim().min(10, "Tell us a bit more about your team.").max(500),
+  goals: z.string().trim().min(5, "Describe your tactical goals.").max(300),
 });
 
 const resultSchema = z.object({
@@ -19,6 +19,39 @@ const resultSchema = z.object({
 export type CoachAdvice = z.infer<typeof resultSchema>;
 export type CoachResponse = { ok: true; advice: CoachAdvice } | { ok: false; error: string };
 
+// --- Per-IP rate limiter (in-memory, resets every minute) ---
+interface RateLimitEntry {
+  count: number;
+  resetTime: number;
+}
+
+const rateLimitMap = new Map<string, RateLimitEntry>();
+const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+const RATE_LIMIT_MAX_REQUESTS = 10; // 10 requests per minute per IP
+
+function getClientIp(event?: {
+  node?: { req?: { headers?: Record<string, string>; socket?: { remoteAddress?: string } } };
+}): string | null {
+  if (!event?.node?.req) return null;
+  const forwarded = event.node.req.headers["x-forwarded-for"];
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return event.node.req.socket?.remoteAddress ?? null;
+}
+
+function checkRateLimit(ip: string): { allowed: boolean; retryAfter?: number } {
+  const now = Date.now();
+  const entry = rateLimitMap.get(ip);
+  if (!entry || now > entry.resetTime) {
+    rateLimitMap.set(ip, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
+    return { allowed: true };
+  }
+  if (entry.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return { allowed: false, retryAfter: Math.max(0, entry.resetTime - now) };
+  }
+  entry.count++;
+  return { allowed: true };
+}
+
 export const checkCoachConfiguration = createServerFn({ method: "GET" }).handler(async () => {
   const apiKey = process.env["OPENAI_API_KEY"];
   const modelName = process.env["AI_COACH_MODEL"];
@@ -27,7 +60,18 @@ export const checkCoachConfiguration = createServerFn({ method: "GET" }).handler
 
 export const getCoachAdvice = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
-  .handler(async ({ data }): Promise<CoachResponse> => {
+  .handler(async ({ data, event }): Promise<CoachResponse> => {
+    const ip = getClientIp(event);
+    if (ip) {
+      const limit = checkRateLimit(ip);
+      if (!limit.allowed) {
+        return {
+          ok: false,
+          error: `Rate limit exceeded. Try again in ${Math.ceil((limit.retryAfter ?? 0) / 1000)} second(s).`,
+        };
+      }
+    }
+
     const apiKey = process.env["OPENAI_API_KEY"];
     const modelName = process.env["AI_COACH_MODEL"];
     if (!apiKey || !modelName) {
