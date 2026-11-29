@@ -1,7 +1,6 @@
-import { useRef, useState, type ReactNode, type PointerEvent } from "react";
+import { useRef, useState, type ReactNode, type PointerEvent, useEffect } from "react";
 import type { Slot } from "@/lib/football-data";
 
-// Pitch drawn in a 68 x 105 coordinate space (metres), vertical orientation, own goal at bottom.
 const W = 68;
 const H = 105;
 
@@ -12,6 +11,7 @@ export interface PitchMarker extends Slot {
 
 interface PitchProps {
   markers: PitchMarker[];
+  formation: string;
   selectedId?: string | null;
   onSelect?: (id: string) => void;
   onMove?: (id: string, x: number, y: number) => void;
@@ -21,12 +21,30 @@ interface PitchProps {
 
 const toSvg = (m: Slot) => ({ cx: (m.x / 100) * W, cy: H - (m.y / 100) * H });
 
-export function Pitch({ markers, selectedId, onSelect, onMove, showZones }: PitchProps) {
+const shirtNumbers: Record<string, Record<string, number>> = {
+  "4-3-3": { gk: 1, lb: 3, lcb: 5, rcb: 4, rb: 2, lcm: 8, cdm: 6, rcm: 10, lw: 11, st: 9, rw: 7 },
+  "4-2-3-1": { gk: 1, lb: 3, lcb: 5, rcb: 4, rb: 2, ldm: 6, rdm: 8, lam: 11, cam: 10, ram: 7, st: 9 },
+  "3-5-2": { gk: 1, lcb: 5, cb: 4, rcb: 2, lwb: 3, lcm: 8, cdm: 6, rcm: 10, rwb: 7, lst: 9, rst: 11 },
+};
+
+export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZones }: PitchProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const pointerId = useRef<number | null>(null);
+  const [scale, setScale] = useState(1);
 
-  // Map screen point -> pitch % using the SVG's own transform (accounts for viewBox padding & letterboxing).
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const update = () => {
+      const rect = svg.getBoundingClientRect();
+      setScale(rect.width / (W + 6));
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
   const toPct = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
     const ctm = svg?.getScreenCTM();
@@ -53,6 +71,17 @@ export function Pitch({ markers, selectedId, onSelect, onMove, showZones }: Pitc
     if (pt) onMove(dragId, pt.x, pt.y);
   };
 
+  const moveSelected = (dx: number, dy: number) => {
+    if (!selectedId || !onMove) return;
+    const m = markers.find((x) => x.id === selectedId);
+    if (!m) return;
+    const nx = Math.min(97, Math.max(3, m.x + dx));
+    const ny = Math.min(97, Math.max(3, m.y + dy));
+    onMove(selectedId, nx, ny);
+  };
+
+  const numbers = shirtNumbers[formation] ?? {};
+
   return (
     <svg
       ref={svgRef}
@@ -74,7 +103,7 @@ export function Pitch({ markers, selectedId, onSelect, onMove, showZones }: Pitc
         </pattern>
         <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
           <stop offset="60%" stopColor="black" stopOpacity="0" />
-          <stop offset="100%" stopColor="black" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="black" stopOpacity={0.55} />
         </radialGradient>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="1.2" result="b" />
@@ -131,16 +160,22 @@ export function Pitch({ markers, selectedId, onSelect, onMove, showZones }: Pitc
 
       {markers.map((m) => {
         const { cx, cy } = toSvg(m);
+        const pxX = cx * scale;
+        const pxY = cy * scale;
         const active = selectedId === m.id;
         const isGk = m.position === "GK";
+        const number = numbers[m.id];
+
         return (
           <g
             key={m.id}
-            transform={`translate(${cx} ${cy})`}
-            className="cursor-grab transition-transform duration-500 ease-out active:cursor-grabbing"
-            style={{ transition: dragId === m.id ? "none" : undefined }}
+            style={{
+              transform: `translate(${pxX}px, ${pxY}px)`,
+              transition: dragId === m.id ? "none" : "transform 200ms ease-out",
+              transformOrigin: "center center",
+            }}
             onPointerDown={(e) => {
-              if (pointerId.current !== null) return; // ignore second finger
+              if (pointerId.current !== null) return;
               e.preventDefault();
               onSelect?.(m.id);
               if (!onMove) return;
@@ -148,13 +183,20 @@ export function Pitch({ markers, selectedId, onSelect, onMove, showZones }: Pitc
               pointerId.current = e.pointerId;
               setDragId(m.id);
             }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") moveSelected(-1, 0);
+              if (e.key === "ArrowRight") moveSelected(1, 0);
+              if (e.key === "ArrowUp") moveSelected(0, -1);
+              if (e.key === "ArrowDown") moveSelected(0, 1);
+              if (e.key === "Enter") onSelect?.(m.id);
+            }}
             role="button"
             tabIndex={0}
-            aria-label={`${m.label}${m.name ? ` — ${m.name}` : ""}`}
-            onKeyDown={(e) => e.key === "Enter" && onSelect?.(m.id)}
+            aria-label={`Player ${number ?? m.label}${m.name ? ` — ${m.name}` : ""}`}
           >
+            <circle r="14" fill="none" />
             {active && (
-              <circle r={4.6} className="fill-primary" opacity={0.25} filter="url(#glow)" />
+              <circle r={5} className="fill-primary" opacity={0.3} />
             )}
             <circle
               r={3.1}
@@ -174,7 +216,7 @@ export function Pitch({ markers, selectedId, onSelect, onMove, showZones }: Pitc
               className={m.highlight === false ? "fill-foreground" : "fill-primary-foreground"}
               style={{ font: "700 2.2px var(--font-mono)" }}
             >
-              {m.label}
+              {number ?? m.label}
             </text>
             {m.name && (
               <text

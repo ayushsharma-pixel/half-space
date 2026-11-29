@@ -55,6 +55,7 @@ function TacticalLab() {
         <div className="panel mx-auto aspect-[74/111] w-full max-w-lg rounded-panels p-2 shadow-card">
           <Pitch
             markers={markers}
+            formation={formation}
             selectedId={selected}
             onSelect={setSelected}
             showZones={zones}
