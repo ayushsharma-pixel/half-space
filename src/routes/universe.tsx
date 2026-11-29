@@ -52,7 +52,7 @@ function Universe() {
         Clubs, players and numbers from an imagined league season.
       </PageHeader>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="glass inline-flex rounded-full p-1" role="tablist">
+        <div className="inline-flex rounded-full p-1" role="tablist">
           {tabs.map((t) => (
             <button
               key={t}
@@ -69,27 +69,28 @@ function Universe() {
       </div>
 
       {tab === "Clubs" && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {clubs.map((c) => (
-            <article
-              key={c.id}
-              className="glass fade-up rounded-panels p-6 transition-all hover:-translate-y-1 hover:border-primary/40"
-            >
-              <div className="flex items-start justify-between">
-                <div className="grid h-12 w-12 place-items-center rounded-full border border-gold/50 font-display text-xl font-bold text-gold">
-                  {c.name
-                    .split(" ")
-                    .map((w) => w[0])
-                    .join("")
-                    .slice(0, 2)}
+        <div className="space-y-1">
+          {clubs.map((c, i) => (
+            <div key={c.id} className="panel p-4 flex flex-col">
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-full border border-gold/50 font-display text-lg font-bold text-gold">
+                    {c.name
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)}
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold uppercase">{c.name}</h2>
+                    <p className="text-sm text-muted-foreground">
+                      {c.stadium} · {c.city}
+                    </p>
+                  </div>
                 </div>
                 <span className="font-mono text-xs text-muted-foreground">Est. {c.founded}</span>
               </div>
-              <h2 className="mt-5 text-3xl font-bold uppercase">{c.name}</h2>
-              <p className="text-sm text-muted-foreground">
-                {c.stadium} · {c.city}
-              </p>
-              <div className="mt-5 grid grid-cols-3 border-t border-border pt-4 text-center">
+              <div className="grid grid-cols-3 border-t border-border pt-3 text-center">
                 <div>
                   <div className="font-display text-2xl font-bold">{c.won}</div>
                   <div className="font-mono text-[0.6rem] text-muted-foreground">WINS</div>
@@ -103,10 +104,11 @@ function Universe() {
                   <div className="font-mono text-[0.6rem] text-muted-foreground">PTS</div>
                 </div>
               </div>
-              <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-widest text-gold">
+              <p className="mt-3 font-mono text-[0.65rem] uppercase tracking-widest text-emerald">
                 {c.style}
               </p>
-            </article>
+              {i < clubs.length - 1 && <div className="my-3 border-t border-border/30" />}
+            </div>
           ))}
         </div>
       )}
@@ -125,12 +127,12 @@ function Universe() {
               </button>
             ))}
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="space-y-1">
             {players
               .filter((p) => pos === "ALL" || p.position === pos)
-              .map((p) => (
-                <article key={p.id} className="glass rounded-panels p-5">
-                  <div className="flex items-center gap-4">
+              .map((p, i) => (
+                <div key={p.id} className="panel p-4 flex flex-col">
+                  <div className="flex items-center gap-4 mb-2">
                     <div className="font-display text-5xl font-extrabold text-gold">{p.rating}</div>
                     <div>
                       <h2 className="text-2xl font-bold uppercase leading-none">{p.name}</h2>
@@ -139,20 +141,23 @@ function Universe() {
                       </p>
                     </div>
                   </div>
-                  <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                     <Stat label="PACE" value={p.pace} />
                     <Stat label="PASSING" value={p.passing} />
                     <Stat label="SHOOTING" value={p.shooting} />
                     <Stat label="DEFENDING" value={p.defending} />
                   </div>
-                </article>
+                  {i < players.filter((x) => pos === "ALL" || x.position === pos).length - 1 && (
+                    <div className="my-3 border-t border-border/30" />
+                  )}
+                </div>
               ))}
           </div>
         </>
       )}
 
       {tab === "Table" && (
-        <div className="glass overflow-x-auto rounded-panels">
+        <div className="panel overflow-x-auto rounded-panels">
           <table className="w-full text-sm">
             <caption className="p-4 text-left font-mono text-xs text-muted-foreground">
               Fictional league standings after 20 rounds — sample data only.

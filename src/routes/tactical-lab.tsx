@@ -52,7 +52,7 @@ function TacticalLab() {
       </PageHeader>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="glass mx-auto aspect-[74/111] w-full max-w-lg rounded-panels p-2 shadow-card">
+        <div className="panel mx-auto aspect-[74/111] w-full max-w-lg rounded-panels p-2 shadow-card">
           <Pitch
             markers={markers}
             selectedId={selected}
@@ -65,7 +65,7 @@ function TacticalLab() {
         </div>
 
         <aside className="space-y-4">
-          <div className="glass rounded-panels p-5">
+          <div className="panel rounded-panels p-5">
             <p className="eyebrow mb-3">Formation</p>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Formation">
               {formationNames.map((f) => (
@@ -97,7 +97,7 @@ function TacticalLab() {
             </div>
           </div>
 
-          <div className="glass rounded-panels p-5">
+          <div className="panel rounded-panels p-5">
             <p className="eyebrow mb-3">Shape</p>
             <div className="flex items-end gap-3">
               {["DEF", "MID", "ATT"].map((l, i) => (
@@ -113,7 +113,7 @@ function TacticalLab() {
             </div>
           </div>
 
-          <div className="glass rounded-panels p-5" aria-live="polite">
+          <div className="panel rounded-panels p-5" aria-live="polite">
             <p className="eyebrow mb-2">Selected</p>
             {sel ? (
               <div>

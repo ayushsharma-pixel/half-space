@@ -44,7 +44,7 @@ function PlayerCard({
     <button
       onClick={onClick}
       disabled={disabled}
-      className="group glass relative flex w-full items-center gap-3 rounded-controls p-3 text-left transition-all hover:border-primary/50 disabled:opacity-35 data-[active=true]:border-primary data-[active=true]:ring-2 data-[active=true]:ring-emerald"
+      className="group relative flex w-full items-center gap-3 rounded-controls p-3 text-left transition-all hover:border-primary/50 disabled:opacity-35 data-[active=true]:border-primary data-[active=true]:ring-2 data-[active=true]:ring-emerald"
       data-active={active}
     >
       <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold/15 font-display text-2xl font-bold text-gold">
@@ -115,7 +115,7 @@ function DreamXI() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-4">
-          <div className="glass mx-auto aspect-[74/111] w-full max-w-md rounded-panels p-2 shadow-card">
+          <div className="panel mx-auto aspect-[74/111] w-full max-w-md rounded-panels p-2 shadow-card">
             <Pitch
               markers={slots.map((s) => ({
                 ...s,
@@ -126,7 +126,7 @@ function DreamXI() {
               onSelect={setActive}
             />
           </div>
-          <div className="glass mx-auto grid max-w-md grid-cols-3 rounded-panels p-4 text-center">
+          <div className="panel mx-auto grid max-w-md grid-cols-3 rounded-panels p-4 text-center">
             <div>
               <div className="font-display text-4xl font-bold">
                 {filled.length}

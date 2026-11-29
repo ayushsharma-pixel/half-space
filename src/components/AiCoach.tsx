@@ -37,7 +37,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
     advice && formations[advice.formation].find((s) => s.id === id)?.label;
 
   return (
-    <section className="glass mt-10 rounded-panels p-6" aria-labelledby="ai-coach">
+    <section className="panel mt-10 rounded-panels p-6" aria-labelledby="ai-coach">
       <div className="mb-4 flex items-center gap-2">
         <Sparkles size={18} className="text-gold" />
         <h2 id="ai-coach" className="font-display text-3xl font-bold uppercase">
