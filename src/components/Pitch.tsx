@@ -114,7 +114,7 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
         </pattern>
         <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
           <stop offset="60%" stopColor="black" stopOpacity="0" />
-          <stop offset="100%" stopColor="black" stopOpacity={0.55} />
+          <stop offset="100%" stopColor="black" stopOpacity={0.15} />
         </radialGradient>
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="1.2" result="b" />
