@@ -161,7 +161,7 @@ export function PageHeader({
 
 export function SampleBadge() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-controls border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-gold">
+    <span className="inline-flex items-center gap-1.5 rounded-controls border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-emerald">
       Sample data · fictional · not live
     </span>
   );
