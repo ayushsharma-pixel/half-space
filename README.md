@@ -28,3 +28,8 @@ Copy `.env.example` to `.env` and set `OPENAI_API_KEY` and `AI_COACH_MODEL`. Wit
 - `bun run build` - production build
 
 See `AGENTS.md` for contributor and agent rules.
+
+## Fonts
+
+- Big Shoulders Display — SIL Open Font License 1.1 (see `src/fonts/OFL.txt`)
+- Manrope — SIL Open Font License 1.1 (see `src/fonts/OFL.txt`)
