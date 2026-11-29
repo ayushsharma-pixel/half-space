@@ -58,6 +58,17 @@ Attribution: Player data is sourced from Wikipedia (en.wikipedia.org), available
 38. Erling Haaland - https://en.wikipedia.org/wiki/Erling_Haaland
 39. Harry Kane - https://en.wikipedia.org/wiki/Harry_Kane
 40. Robert Lewandowski - https://en.wikipedia.org/wiki/Robert_Lewandowski
+41. Mike Maignan - https://en.wikipedia.org/wiki/Mike_Maignan
+42. David Raya - https://en.wikipedia.org/wiki/David_Raya
+43. Alessandro Bastoni - https://en.wikipedia.org/wiki/Alessandro_Bastoni
+44. Theo Hernandez - https://en.wikipedia.org/wiki/Theo_Hernandez
+45. Nuno Mendes - https://en.wikipedia.org/wiki/Nuno_Mendes
+46. Jules Kounde - https://en.wikipedia.org/wiki/Jules_Kounde
+47. Nicolo Barella - https://en.wikipedia.org/wiki/Nicol%C3%B2_Barella
+48. Bruno Fernandes - https://en.wikipedia.org/wiki/Bruno_Fernandes_(footballer)
+49. Pedri - https://en.wikipedia.org/wiki/Pedri
+50. Rafael Leao - https://en.wikipedia.org/wiki/Rafael_Le%C3%A3o
+51. Lautaro Martinez - https://en.wikipedia.org/wiki/Lautaro_Mart%C3%ADnez
 
 ## What could not be verified
 

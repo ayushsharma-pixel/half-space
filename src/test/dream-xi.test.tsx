@@ -158,8 +158,8 @@ describe("localStorage guards", () => {
 });
 
 describe("player data", () => {
-  it("loads 40 players", () => {
-    expect(players.length).toBe(40);
+  it("loads 51 players", () => {
+    expect(players.length).toBe(51);
   });
 
   it("every player has a source URL", () => {
