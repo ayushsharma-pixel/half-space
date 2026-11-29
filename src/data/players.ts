@@ -6,6 +6,7 @@ export interface Player {
   nationality: string;
   primaryPosition: PlayerPosition;
   otherPositions: PlayerPosition[];
+  // Clubs as of November 2026; club affiliations change with transfers.
   clubs: string[];
   sourceUrl: string;
 }
@@ -97,7 +98,7 @@ export const players: Player[] = [
   },
   {
     id: "p10",
-    name: "Josko Gvardiol",
+    name: "Joško Gvardiol",
     nationality: "Croatia",
     primaryPosition: "CB",
     otherPositions: ["LB"],
@@ -211,7 +212,7 @@ export const players: Player[] = [
   },
   {
     id: "p22",
-    name: "Ruben Neves",
+    name: "Rúben Neves",
     nationality: "Portugal",
     primaryPosition: "CDM",
     otherPositions: ["CM"],
@@ -249,7 +250,7 @@ export const players: Player[] = [
   },
   {
     id: "p26",
-    name: "Martin Odegaard",
+    name: "Martin Ødegaard",
     nationality: "Norway",
     primaryPosition: "CM",
     otherPositions: ["CAM"],
@@ -419,11 +420,11 @@ export const players: Player[] = [
   },
   {
     id: "p44",
-    name: "Theo Hernandez",
+    name: "Theo Hernández",
     nationality: "France",
     primaryPosition: "LB",
     otherPositions: [],
-    clubs: ["AC Milan"],
+    clubs: ["Al-Hilal"],
     sourceUrl: "https://en.wikipedia.org/wiki/Theo_Hernandez",
   },
   {
@@ -437,7 +438,7 @@ export const players: Player[] = [
   },
   {
     id: "p46",
-    name: "Jules Kounde",
+    name: "Jules Koundé",
     nationality: "France",
     primaryPosition: "RB",
     otherPositions: ["CB"],
@@ -446,7 +447,7 @@ export const players: Player[] = [
   },
   {
     id: "p47",
-    name: "Nicolo Barella",
+    name: "Nicolò Barella",
     nationality: "Italy",
     primaryPosition: "CM",
     otherPositions: ["CDM"],
@@ -473,7 +474,7 @@ export const players: Player[] = [
   },
   {
     id: "p50",
-    name: "Rafael Leao",
+    name: "Rafael Leão",
     nationality: "Portugal",
     primaryPosition: "LW",
     otherPositions: ["ST", "RW"],
@@ -482,7 +483,7 @@ export const players: Player[] = [
   },
   {
     id: "p51",
-    name: "Lautaro Martinez",
+    name: "Lautaro Martínez",
     nationality: "Argentina",
     primaryPosition: "ST",
     otherPositions: [],

@@ -9,6 +9,7 @@ import {
   canPlayPosition,
   slotPosition,
   players,
+  type PlayerPosition,
   type Squad,
 } from "@/data";
 import { formations, type FormationName } from "@/lib/football-data";
@@ -198,5 +199,22 @@ describe("player data", () => {
     expect(def).toBeGreaterThanOrEqual(6);
     expect(mid).toBeGreaterThanOrEqual(6);
     expect(fwd).toBeGreaterThanOrEqual(6);
+  });
+
+  it("has unique ids", () => {
+    const ids = players.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("has valid primary positions only", () => {
+    const valid: PlayerPosition[] = ["GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LW", "RW", "ST"];
+    for (const p of players) {
+      expect(valid).toContain(p.primaryPosition);
+    }
+  });
+
+  it("has no duplicate players by name", () => {
+    const names = players.map((p) => p.name);
+    expect(new Set(names).size).toBe(names.length);
   });
 });

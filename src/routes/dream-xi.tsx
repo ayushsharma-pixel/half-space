@@ -132,7 +132,7 @@ function DreamXI() {
   const activePlayerId = activeSlot ? squad[activeSlot.id] : undefined;
   const activePlayer = activePlayerId ? players.find((p) => p.id === activePlayerId) : undefined;
 
-  const usedPlayerIds = new Set(Object.values(squad));
+  const usedPlayerIds = useMemo(() => new Set(Object.values(squad)), [squad]);
   const filledSlots = slots.filter((s) => squad[s.id]);
   const missingSlots = slots.filter((s) => !squad[s.id]);
 
@@ -140,7 +140,7 @@ function DreamXI() {
     return players.filter((p) =>
       compatiblePlayersForSlot(activeSlot?.id ?? "gk").some((cp) => cp.id === p.id),
     );
-  }, [activeSlot?.id, players]);
+  }, [activeSlot?.id]);
 
   const filteredPlayers = useMemo(() => {
     return compatiblePlayers.filter((p) => {
@@ -187,7 +187,7 @@ function DreamXI() {
     clearStoredSquad();
     setSquad({});
     setActiveSlotId(slots[0]?.id ?? null);
-  }, [clearStoredSquad, slots]);
+  }, [slots]);
 
   const validation = validateSquad(squad, slots);
   const isComplete = filledSlots.length === 11 && validation.valid;
@@ -206,7 +206,7 @@ function DreamXI() {
     lines.push("");
     lines.push("Curated sample from Wikipedia (CC BY-SA 4.0). See docs/data-sources.md");
     return lines.join("\n");
-  }, [formation, squad, slots, players, isComplete]);
+  }, [formation, squad, slots, isComplete]);
 
   const copyExport = useCallback(() => {
     if (!exportText) return;
@@ -232,8 +232,9 @@ function DreamXI() {
       className="mx-auto max-w-6xl px-5 pb-20 pt-32 focus:outline-none"
     >
       <PageHeader eyebrow="02 · Squad builder" title="Dream XI">
-        Pick a formation, tap a position on the pitch, then choose a player. One goalkeeper, no
-        duplicates, position-matched slots only.
+        Pick a formation, tap a position on the pitch, then choose a player. Strict rules: one
+        goalkeeper, no duplicates, position-matched slots only — out-of-position picks are blocked,
+        not warned.
       </PageHeader>
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
