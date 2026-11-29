@@ -3,7 +3,7 @@
   font-style: normal;
   font-weight: 600 800;
   font-display: swap;
-  src: url("./fonts/big-shoulders-display.woff2") format("woff2");
+  src: url("./fonts/big-shoulders-display/big-shoulders-display.woff2") format("woff2");
 }
 
 @font-face {
@@ -11,7 +11,7 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("./fonts/manrope.woff2") format("woff2");
+  src: url("./fonts/manrope/manrope.woff2") format("woff2");
 }
 
 @import "tailwindcss" source(none);

@@ -31,5 +31,5 @@ See `AGENTS.md` for contributor and agent rules.
 
 ## Fonts
 
-- Big Shoulders Display — SIL Open Font License 1.1 (see `src/fonts/OFL.txt`)
-- Manrope — SIL Open Font License 1.1 (see `src/fonts/OFL.txt`)
+- Big Shoulders Display — SIL Open Font License 1.1. Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders). See `src/fonts/big-shoulders-display/OFL.txt`
+- Manrope — SIL Open Font License 1.1. Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope). See `src/fonts/manrope/OFL.txt`
