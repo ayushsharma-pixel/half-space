@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { FormationPreview } from "@/components/FormationPreview";
+import { Insights } from "@/components/Insights";
+import { Footer } from "@/components/Footer";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -93,6 +95,8 @@ function Home() {
           </Link>
         ))}
       </section>
+      <Insights />
+      <Footer />
     </main>
   );
 }
