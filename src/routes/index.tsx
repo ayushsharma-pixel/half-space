@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { Pitch } from "@/components/Pitch";
-import { formations } from "@/lib/football-data";
+import { FormationPreview } from "@/components/FormationPreview";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -51,7 +50,7 @@ function Home() {
         <div className="floodlight pointer-events-none absolute -top-1/4 left-1/4 h-[80vh] w-1/2" />
         <div className="bg-fade absolute inset-0" />
         <div className="relative mx-auto w-full max-w-6xl px-5 pb-20 pt-40">
-          <p className="eyebrow fade-up">Est. 2026 · Football, reimagined</p>
+          <p className="eyebrow fade-up text-gold">Est. 2026 · Football, reimagined</p>
           <h1
             className="fade-up mt-4 text-[18vw] font-extrabold uppercase leading-[0.82] sm:text-[9rem]"
             style={{ animationDelay: "0.1s" }}
@@ -72,6 +71,7 @@ function Home() {
               Build your XI
             </Link>
           </div>
+          <FormationPreview className="mt-20" />
         </div>
       </section>
 
@@ -92,28 +92,6 @@ function Home() {
             <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
           </Link>
         ))}
-      </section>
-
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-24 md:grid-cols-2">
-        <div>
-          <p className="eyebrow">The signature</p>
-          <h2 className="mt-3 text-5xl font-bold uppercase leading-none sm:text-6xl">
-            Every match starts on the board.
-          </h2>
-          <p className="mt-4 text-muted-foreground">
-            Our analysis pitch is drawn to real proportions. Pick a shape, move your players, and
-            see the system come alive.
-          </p>
-          <Link
-            to="/tactical-lab"
-            className="mt-6 inline-flex items-center gap-2 font-semibold text-primary hover:underline"
-          >
-            Open the board <ArrowUpRight size={18} />
-          </Link>
-        </div>
-        <div className="mx-auto aspect-[74/111] w-full max-w-sm rounded-panels shadow-card">
-          <Pitch markers={formations["4-3-3"]} />
-        </div>
       </section>
     </main>
   );
