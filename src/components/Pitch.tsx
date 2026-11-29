@@ -23,8 +23,32 @@ const toSvg = (m: Slot) => ({ cx: (m.x / 100) * W, cy: H - (m.y / 100) * H });
 
 const shirtNumbers: Record<string, Record<string, number>> = {
   "4-3-3": { gk: 1, lb: 3, lcb: 5, rcb: 4, rb: 2, lcm: 8, cdm: 6, rcm: 10, lw: 11, st: 9, rw: 7 },
-  "4-2-3-1": { gk: 1, lb: 3, lcb: 5, rcb: 4, rb: 2, ldm: 6, rdm: 8, lam: 11, cam: 10, ram: 7, st: 9 },
-  "3-5-2": { gk: 1, lcb: 5, cb: 4, rcb: 2, lwb: 3, lcm: 8, cdm: 6, rcm: 10, rwb: 7, lst: 9, rst: 11 },
+  "4-2-3-1": {
+    gk: 1,
+    lb: 3,
+    lcb: 5,
+    rcb: 4,
+    rb: 2,
+    ldm: 6,
+    rdm: 8,
+    lam: 11,
+    cam: 10,
+    ram: 7,
+    st: 9,
+  },
+  "3-5-2": {
+    gk: 1,
+    lcb: 5,
+    cb: 4,
+    rcb: 2,
+    lwb: 3,
+    lcm: 8,
+    cdm: 6,
+    rcm: 10,
+    rwb: 7,
+    lst: 9,
+    rst: 11,
+  },
 };
 
 export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZones }: PitchProps) {
@@ -195,9 +219,7 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
             aria-label={`Player ${number ?? m.label}${m.name ? ` — ${m.name}` : ""}`}
           >
             <circle r="14" fill="none" />
-            {active && (
-              <circle r={5} className="fill-primary" opacity={0.3} />
-            )}
+            {active && <circle r={5} className="fill-primary" opacity={0.3} />}
             <circle
               r={3.1}
               className={

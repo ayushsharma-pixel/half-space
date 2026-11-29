@@ -19,12 +19,11 @@ const resultSchema = z.object({
 export type CoachAdvice = z.infer<typeof resultSchema>;
 export type CoachResponse = { ok: true; advice: CoachAdvice } | { ok: false; error: string };
 
-export const checkCoachConfiguration = createServerFn({ method: "GET" })
-  .handler(async () => {
-    const apiKey = process.env["OPENAI_API_KEY"];
-    const modelName = process.env["AI_COACH_MODEL"];
-    return { configured: Boolean(apiKey && modelName) };
-  });
+export const checkCoachConfiguration = createServerFn({ method: "GET" }).handler(async () => {
+  const apiKey = process.env["OPENAI_API_KEY"];
+  const modelName = process.env["AI_COACH_MODEL"];
+  return { configured: Boolean(apiKey && modelName) };
+});
 
 export const getCoachAdvice = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))

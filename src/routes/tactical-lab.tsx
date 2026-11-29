@@ -1,5 +1,5 @@
-import { createFileRoute, useSearchParams } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
 import { RotateCcw } from "lucide-react";
 import { Pitch } from "@/components/Pitch";
 import { PageHeader } from "@/components/SiteNav";
@@ -28,18 +28,19 @@ export const Route = createFileRoute("/tactical-lab")({
 const clone = (f: FormationName) => formations[f].map((s) => ({ ...s }));
 
 function TacticalLab() {
-  const searchParams = useSearchParams();
-  const formationParam = searchParams.get("formation");
-  const initial: FormationName =
-    formationParam === "4-3-3" || formationParam === "4-2-3-1" || formationParam === "3-5-2"
-      ? formationParam
-      : "4-3-3";
-
-  const [formation, setFormation] = useState<FormationName>(initial);
-  const [markers, setMarkers] = useState<Slot[]>(() => clone(initial));
+  const [formation, setFormation] = useState<FormationName>("4-3-3");
+  const [markers, setMarkers] = useState<Slot[]>(() => clone("4-3-3"));
   const [selected, setSelected] = useState<string | null>(null);
   const [zones, setZones] = useState(true);
   const [resetNotice, setResetNotice] = useState(false);
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("formation");
+    if (param === "4-3-3" || param === "4-2-3-1" || param === "3-5-2") {
+      setFormation(param);
+      setMarkers(clone(param));
+    }
+  }, []);
 
   const choose = (f: FormationName) => {
     setFormation(f);
@@ -53,7 +54,11 @@ function TacticalLab() {
   const counts = formation.split("-");
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-5 pb-20 pt-32 focus:outline-none">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto max-w-6xl px-5 pb-20 pt-32 focus:outline-none"
+    >
       <PageHeader eyebrow="01 · Analysis" title="Tactical Lab">
         Pick a shape, then drag any marker to reposition it. Tap a player to inspect their slot.
       </PageHeader>
@@ -89,7 +94,9 @@ function TacticalLab() {
               ))}
             </div>
             {resetNotice && (
-              <p className="mt-3 text-xs text-muted-foreground">Positions reset on formation change.</p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Positions reset on formation change.
+              </p>
             )}
             <div className="mt-4 flex gap-2">
               <button
