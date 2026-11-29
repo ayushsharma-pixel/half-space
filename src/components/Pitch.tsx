@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode, type PointerEvent, useEffect } from "react";
+import { useRef, useState, type ReactNode, type PointerEvent } from "react";
 import type { Slot } from "@/lib/football-data";
 
 const W = 68;
@@ -55,19 +55,6 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
   const svgRef = useRef<SVGSVGElement>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const pointerId = useRef<number | null>(null);
-  const [scale, setScale] = useState(1);
-
-  useEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const update = () => {
-      const rect = svg.getBoundingClientRect();
-      setScale(rect.width / (W + 6));
-    };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
 
   const toPct = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
@@ -184,8 +171,6 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
 
       {markers.map((m) => {
         const { cx, cy } = toSvg(m);
-        const pxX = cx * scale;
-        const pxY = cy * scale;
         const active = selectedId === m.id;
         const isGk = m.position === "GK";
         const number = numbers[m.id];
@@ -193,8 +178,8 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
         return (
           <g
             key={m.id}
+            transform={`translate(${cx} ${cy})`}
             style={{
-              transform: `translate(${pxX}px, ${pxY}px)`,
               transition: dragId === m.id ? "none" : "transform 200ms ease-out",
               transformOrigin: "center center",
             }}
