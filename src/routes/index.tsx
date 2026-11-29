@@ -87,7 +87,7 @@ function Home() {
           <Link
             key={s.to}
             to={s.to}
-            className="group glass fade-up relative overflow-hidden rounded-2xl p-7 shadow-card transition-all duration-500 hover:-translate-y-1 hover:border-primary/50"
+            className="group glass fade-up relative overflow-hidden rounded-panels p-7 shadow-card transition-all duration-500 hover:-translate-y-1 hover:border-primary/50"
             style={{ animationDelay: `${0.1 * i}s` }}
           >
             <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/20 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
@@ -118,7 +118,7 @@ function Home() {
             Open the board <ArrowUpRight size={18} />
           </Link>
         </div>
-        <div className="mx-auto aspect-[74/111] w-full max-w-sm rounded-2xl shadow-card">
+        <div className="mx-auto aspect-[74/111] w-full max-w-sm rounded-panels shadow-card">
           <Pitch markers={formations["4-3-3"]} />
         </div>
       </section>

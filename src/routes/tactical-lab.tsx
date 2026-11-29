@@ -52,7 +52,7 @@ function TacticalLab() {
       </PageHeader>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="glass mx-auto aspect-[74/111] w-full max-w-lg rounded-2xl p-2 shadow-card">
+        <div className="glass mx-auto aspect-[74/111] w-full max-w-lg rounded-panels p-2 shadow-card">
           <Pitch
             markers={markers}
             selectedId={selected}
@@ -65,7 +65,7 @@ function TacticalLab() {
         </div>
 
         <aside className="space-y-4">
-          <div className="glass rounded-2xl p-5">
+          <div className="glass rounded-panels p-5">
             <p className="eyebrow mb-3">Formation</p>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Formation">
               {formationNames.map((f) => (
@@ -74,7 +74,7 @@ function TacticalLab() {
                   role="radio"
                   aria-checked={formation === f}
                   onClick={() => choose(f)}
-                  className="rounded-lg border border-border py-2.5 font-mono text-sm font-bold transition-all hover:border-primary/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:ring-2 aria-checked:ring-emerald"
+                  className="rounded-controls border border-border py-2.5 font-mono text-sm font-bold transition-all hover:border-primary/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:ring-2 aria-checked:ring-emerald"
                 >
                   {f}
                 </button>
@@ -83,21 +83,21 @@ function TacticalLab() {
             <div className="mt-4 flex gap-2">
               <button
                 onClick={() => choose(formation)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border py-2 text-sm text-muted-foreground hover:text-foreground"
+                className="flex flex-1 items-center justify-center gap-2 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw size={14} /> Reset
               </button>
               <button
                 onClick={() => setZones((z) => !z)}
                 aria-pressed={zones}
-                className="flex-1 rounded-lg border border-border py-2 text-sm text-muted-foreground hover:text-foreground aria-pressed:border-gold/50 aria-pressed:text-gold"
+                className="flex-1 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-foreground aria-pressed:border-gold/50 aria-pressed:text-gold"
               >
                 Zones {zones ? "on" : "off"}
               </button>
             </div>
           </div>
 
-          <div className="glass rounded-2xl p-5">
+          <div className="glass rounded-panels p-5">
             <p className="eyebrow mb-3">Shape</p>
             <div className="flex items-end gap-3">
               {["DEF", "MID", "ATT"].map((l, i) => (
@@ -113,7 +113,7 @@ function TacticalLab() {
             </div>
           </div>
 
-          <div className="glass rounded-2xl p-5" aria-live="polite">
+          <div className="glass rounded-panels p-5" aria-live="polite">
             <p className="eyebrow mb-2">Selected</p>
             {sel ? (
               <div>

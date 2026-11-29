@@ -37,7 +37,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
     advice && formations[advice.formation].find((s) => s.id === id)?.label;
 
   return (
-    <section className="glass mt-10 rounded-2xl p-6" aria-labelledby="ai-coach">
+    <section className="glass mt-10 rounded-panels p-6" aria-labelledby="ai-coach">
       <div className="mb-4 flex items-center gap-2">
         <Sparkles size={18} className="text-gold" />
         <h2 id="ai-coach" className="font-display text-3xl font-bold uppercase">
@@ -58,7 +58,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
               rows={4}
               maxLength={1500}
               placeholder="e.g. Fast wingers, a tall target striker, strong ball-playing centre-backs, weak in central midfield…"
-              className="w-full rounded-xl border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
+              className="w-full rounded-controls border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
             />
           </label>
           <label className="block">
@@ -69,13 +69,13 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
               rows={3}
               maxLength={1500}
               placeholder="e.g. Press high, win the ball back fast, attack down the flanks…"
-              className="w-full rounded-xl border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
+              className="w-full rounded-controls border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
             />
           </label>
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-semibold text-primary-foreground shadow-glow disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-controls bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -116,7 +116,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
               </ul>
             </div>
           ) : (
-            <div className="grid h-full min-h-40 place-items-center rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            <div className="grid h-full min-h-40 place-items-center rounded-panels border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
               Your recommended shape and player instructions will appear here.
             </div>
           )}

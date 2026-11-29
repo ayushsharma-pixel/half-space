@@ -73,7 +73,7 @@ function Universe() {
           {clubs.map((c) => (
             <article
               key={c.id}
-              className="glass fade-up rounded-2xl p-6 transition-all hover:-translate-y-1 hover:border-primary/40"
+              className="glass fade-up rounded-panels p-6 transition-all hover:-translate-y-1 hover:border-primary/40"
             >
               <div className="flex items-start justify-between">
                 <div className="grid h-12 w-12 place-items-center rounded-full border border-gold/50 font-display text-xl font-bold text-gold">
@@ -129,7 +129,7 @@ function Universe() {
             {players
               .filter((p) => pos === "ALL" || p.position === pos)
               .map((p) => (
-                <article key={p.id} className="glass rounded-2xl p-5">
+                <article key={p.id} className="glass rounded-panels p-5">
                   <div className="flex items-center gap-4">
                     <div className="font-display text-5xl font-extrabold text-gold">{p.rating}</div>
                     <div>
@@ -152,7 +152,7 @@ function Universe() {
       )}
 
       {tab === "Table" && (
-        <div className="glass overflow-x-auto rounded-2xl">
+        <div className="glass overflow-x-auto rounded-panels">
           <table className="w-full text-sm">
             <caption className="p-4 text-left font-mono text-xs text-muted-foreground">
               Fictional league standings after 20 rounds — sample data only.
