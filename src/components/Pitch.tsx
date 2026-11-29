@@ -113,13 +113,17 @@ export function Pitch({ markers, selectedId, onSelect, onMove, showZones }: Pitc
           const dir = gy === 0 ? 1 : -1;
           return (
             <g key={gy}>
-              <rect x={W / 2 - 20.16} y={gy === 0 ? 0 : H - 16.5} width={40.32} height={16.5} />
-              <rect x={W / 2 - 9.16} y={gy === 0 ? 0 : H - 5.5} width={18.32} height={5.5} />
+              <rect x={W / 2 - 16.5} y={gy === 0 ? 0 : H - 16.5} width={33} height={16.5} />
+              <rect x={W / 2 - 5.5} y={gy === 0 ? 0 : H - 5.5} width={11} height={5.5} />
               <circle cx={W / 2} cy={gy + dir * 11} r={0.4} className="fill-pitch-line" />
               <path
                 d={`M ${W / 2 - 7.3} ${gy + dir * 16.5} A 9.15 9.15 0 0 ${gy === 0 ? 0 : 1} ${W / 2 + 7.3} ${gy + dir * 16.5}`}
               />
               <rect x={W / 2 - 3.66} y={gy === 0 ? -2 : H} width={7.32} height={2} />
+              <path d="M 0 1 A 1 1 0 0 1 1 0" />
+              <path d={`M ${W - 1} 0 A 1 1 0 0 1 ${W} 1`} />
+              <path d={`M 0 ${H - 1} A 1 1 0 0 1 1 ${H}`} />
+              <path d={`M ${W - 1} ${H} A 1 1 0 0 0 ${W} ${H - 1}`} />
             </g>
           );
         })}
