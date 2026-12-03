@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Sparkles, Loader2 } from "lucide-react";
+import { Sparkles, Loader2, RotateCcw } from "lucide-react";
 import {
   checkCoachConfiguration,
   getCoachAdvice,
   type CoachAdvice,
 } from "@/lib/ai-coach.functions";
 import { formations } from "@/lib/football-data";
+import { AI_COACH_LIMITS } from "@/lib/ai-coach.constants";
 
 export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void }) {
   const ask = useServerFn(getCoachAdvice);
@@ -16,10 +17,11 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
   const [goals, setGoals] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryable, setRetryable] = useState(false);
   const [advice, setAdvice] = useState<CoachAdvice | null>(null);
 
   useEffect(() => {
-    checkConfig({ data: {} }).then((res) => {
+    checkConfig().then((res) => {
       setConfigured(res.ok ? res.configured : false);
     });
   }, [checkConfig]);
@@ -40,20 +42,30 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (strengths.trim().length < 10 || goals.trim().length < 5) {
-      setError("Add a little more detail about your strengths and goals.");
+    if (
+      strengths.trim().length < AI_COACH_LIMITS.STRENGTHS_MIN ||
+      goals.trim().length < AI_COACH_LIMITS.GOALS_MIN
+    ) {
+      setError(
+        `Add more detail (min ${AI_COACH_LIMITS.STRENGTHS_MIN} chars for strengths, ${AI_COACH_LIMITS.GOALS_MIN} for goals).`,
+      );
       return;
     }
     setLoading(true);
     setError(null);
+    setRetryable(false);
     try {
       const res = await ask({ data: { strengths, goals } });
       if (res.ok) {
         setAdvice(res.advice);
         onApply(res.advice);
-      } else setError(res.error);
+      } else {
+        setError(res.error);
+        setRetryable(res.retry === true);
+      }
     } catch {
       setError("Something went wrong. Please try again.");
+      setRetryable(true);
     } finally {
       setLoading(false);
     }
@@ -82,7 +94,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
               value={strengths}
               onChange={(e) => setStrengths(e.target.value)}
               rows={4}
-              maxLength={1500}
+              maxLength={AI_COACH_LIMITS.STRENGTHS_MAX}
               placeholder="e.g. Fast wingers, a tall target striker, strong ball-playing centre-backs, weak in central midfield…"
               className="w-full rounded-controls border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
             />
@@ -93,7 +105,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
               value={goals}
               onChange={(e) => setGoals(e.target.value)}
               rows={3}
-              maxLength={1500}
+              maxLength={AI_COACH_LIMITS.GOALS_MAX}
               placeholder="e.g. Press high, win the ball back fast, attack down the flanks…"
               className="w-full rounded-controls border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
             />
@@ -114,9 +126,22 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
             )}
           </button>
           {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
+            <div className="flex items-center gap-2">
+              <p role="alert" className="text-sm text-destructive flex-1">
+                {error}
+              </p>
+              {retryable && (
+                <button
+                  type="button"
+                  onClick={submit}
+                  disabled={loading}
+                  className="btn btn-outline text-sm whitespace-nowrap"
+                  aria-label="Retry AI coach request"
+                >
+                  <RotateCcw size={14} className="mr-1" /> Retry
+                </button>
+              )}
+            </div>
           )}
         </form>
 

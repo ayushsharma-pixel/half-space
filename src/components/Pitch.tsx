@@ -99,8 +99,8 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
       viewBox={`-3 -3 ${W + 6} ${H + 6}`}
       className="h-full w-full touch-none select-none"
       style={{ touchAction: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
-      role="img"
-      aria-label="Football pitch with player positions"
+      role="group"
+      aria-label={`Tactical pitch showing ${formation} formation with ${markers.length} player positions`}
       onPointerMove={handleMove}
       onPointerUp={end}
       onPointerCancel={end}
@@ -173,6 +173,15 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
         const active = selectedId === m.id;
         const isGk = m.position === "GK";
         const number = numbers[m.id];
+        const positionLabel =
+          m.position === "GK"
+            ? "Goalkeeper"
+            : m.position === "DEF"
+              ? "Defender"
+              : m.position === "MID"
+                ? "Midfielder"
+                : "Forward";
+        const state = active ? "selected" : m.highlight === false ? "unassigned" : "assigned";
 
         return (
           <g
@@ -200,7 +209,8 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
             }}
             role="button"
             tabIndex={0}
-            aria-label={`Player ${number ?? m.label}${m.name ? ` — ${m.name}` : ""}`}
+            aria-label={`${positionLabel} ${number ?? m.label}${m.name ? ` — ${m.name}` : ""}, ${state}`}
+            aria-pressed={active}
           >
             <circle r="14" fill="none" />
             {active && <circle r={5} className="fill-primary" opacity={0.3} />}

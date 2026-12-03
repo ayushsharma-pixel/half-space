@@ -1,21 +1,3 @@
-import {
-  clubs,
-  clubsById,
-  getClubById,
-  getClubsByLeague,
-  getChampionsLeagueClubs,
-  getUclOnlyClubs,
-  getLeagueCounts,
-  getUnverifiedClubs,
-  SEASON_PAGE_COUNTS,
-  CHAMPIONS_LEAGUE_CLUB_COUNT,
-  UCL_ONLY_CLUBS,
-  LEAGUES,
-  LEAGUE_COUNTRY,
-  type Club,
-  type LeagueName,
-} from "./clubs";
-
 import { players, playersById, canPlayPosition, type Player, type PlayerPosition } from "./players";
 
 export {
@@ -29,25 +11,7 @@ export {
   type PlayerPosition,
 } from "./players";
 
-export {
-  clubs,
-  clubsById,
-  getClubById,
-  getClubsByLeague,
-  getChampionsLeagueClubs,
-  getUclOnlyClubs,
-  getLeagueCounts,
-  getUnverifiedClubs,
-  SEASON_PAGE_COUNTS,
-  CHAMPIONS_LEAGUE_CLUB_COUNT,
-  generatedAt,
-  dataSource,
-  UCL_ONLY_CLUBS,
-  LEAGUES,
-  LEAGUE_COUNTRY,
-  type Club,
-  type LeagueName,
-} from "./clubs";
+export * from "./clubs";
 
 const STORAGE_KEY = "half-space-dream-xi-squad";
 

@@ -4,12 +4,12 @@ import { formations } from "@/lib/football-data";
 
 const formationMarkers = formations["4-3-3"].map((s) => ({ ...s }));
 
-export function FormationPreview() {
+export function FormationPreview({ className }: { className?: string }) {
   return (
-    <section className="panel rounded-panels p-6 md:p-8 shadow-card fade-up">
+    <section className={`panel rounded-panels p-6 md:p-8 shadow-card fade-up ${className ?? ""}`}>
       <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center">
         <div className="flex-shrink-0 mx-auto lg:mx-0 aspect-[74/111] w-full max-w-md lg:max-w-lg">
-          <Pitch markers={formationMarkers} showZones={false} />
+          <Pitch markers={formationMarkers} formation="4-3-3" showZones={false} />
         </div>
         <div className="flex-1">
           <p className="eyebrow mb-3">Featured tactical insight</p>
