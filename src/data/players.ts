@@ -1,4 +1,5 @@
-export type PlayerPosition = "GK" | "CB" | "LB" | "RB" | "CDM" | "CM" | "CAM" | "LW" | "RW" | "ST";
+export type PlayerPosition =
+  "GK" | "CB" | "LB" | "RB" | "CDM" | "CM" | "CAM" | "LW" | "RW" | "ST" | "LWB" | "RWB";
 
 export interface Player {
   id: string;

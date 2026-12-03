@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   validateSquad,
   loadStoredSquad,
-  saveSquad,
-  clearStoredSquad,
   compatiblePlayersForSlot,
   migrateSquadOnFormationChange,
   canPlayPosition,
@@ -12,7 +10,7 @@ import {
   type PlayerPosition,
   type Squad,
 } from "@/data";
-import { formations, type FormationName } from "@/lib/football-data";
+import { formations } from "@/lib/football-data";
 
 const slots433 = formations["4-3-3"];
 const slots4231 = formations["4-2-3-1"];
@@ -207,7 +205,20 @@ describe("player data", () => {
   });
 
   it("has valid primary positions only", () => {
-    const valid: PlayerPosition[] = ["GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LW", "RW", "ST"];
+    const valid: PlayerPosition[] = [
+      "GK",
+      "CB",
+      "LB",
+      "RB",
+      "CDM",
+      "CM",
+      "CAM",
+      "LW",
+      "RW",
+      "ST",
+      "LWB",
+      "RWB",
+    ];
     for (const p of players) {
       expect(valid).toContain(p.primaryPosition);
     }

@@ -240,6 +240,25 @@ async function searchClubFallbacks(name: string): Promise<string[] | null> {
   return null;
 }
 
+// Wikidata entity response types
+interface WikidataEntity {
+  claims?: Record<string, WikidataClaim[]>;
+  labels?: Record<string, { value?: string }>;
+  sitelinks?: Record<string, { title?: string }>;
+}
+
+interface WikidataClaim {
+  mainsnak?: {
+    datavalue?: {
+      value: { id?: string; time?: string } | string;
+    };
+  };
+}
+
+interface WikidataResponse {
+  entities?: Record<string, WikidataEntity>;
+}
+
 // Batch fetch entity details for multiple QIDs
 async function fetchEntities(qIds: string[]): Promise<Record<string, unknown>> {
   const result: Record<string, unknown> = {};
@@ -248,14 +267,14 @@ async function fetchEntities(qIds: string[]): Promise<Record<string, unknown>> {
     const ids = batch.join("|");
     const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids}&props=claims|labels|sitelinks&format=json&origin=*`;
     try {
-      const data = (await fetchJson(url)) as { entities?: Record<string, unknown> };
+      const data = (await fetchJson(url)) as WikidataResponse;
       const entities = data.entities ?? {};
       for (const [qId, ent] of Object.entries(entities)) {
-        const e = ent as Record<string, unknown>;
-        const claims = (e.claims as Record<string, unknown>) ?? {};
+        const e = ent as WikidataEntity;
+        const claims = e.claims ?? {};
 
-        const getClaim = (prop: string): unknown => {
-          const arr = claims[prop] as unknown[];
+        const getClaim = (prop: string): { id?: string; time?: string } | string | undefined => {
+          const arr = claims[prop] as WikidataClaim[] | undefined;
           return arr?.[0]?.mainsnak?.datavalue?.value;
         };
 
@@ -268,9 +287,9 @@ async function fetchEntities(qIds: string[]): Promise<Record<string, unknown>> {
         const countryId = (getClaim("P17") as { id?: string } | undefined)?.id;
 
         // Check P31 is a football club class
-        const instanceOf = (claims.P31 as unknown[]) ?? [];
+        const instanceOf = claims.P31 ?? [];
         const isFootballClub = instanceOf.some((c) =>
-          FOOTBALL_CLUB_QIDS.has((c as Record<string, unknown>).mainsnak?.datavalue?.value?.id),
+          FOOTBALL_CLUB_QIDS.has((c.mainsnak?.datavalue?.value as { id?: string })?.id ?? ""),
         );
 
         result[qId] = {

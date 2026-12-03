@@ -1,4 +1,3 @@
-import { players, playersById, canPlayPosition } from "./players";
 import {
   clubs,
   clubsById,
@@ -16,6 +15,8 @@ import {
   type Club,
   type LeagueName,
 } from "./clubs";
+
+import { players, playersById, canPlayPosition, type Player, type PlayerPosition } from "./players";
 
 export {
   players,

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/SiteNav";
-import { players, points, type Position } from "@/lib/football-data";
+import { players } from "@/lib/football-data";
 import { clubs, generatedAt, dataSource, type LeagueName } from "@/data";
 
 export const Route = createFileRoute("/universe")({
@@ -61,9 +61,9 @@ function normalize(text: string): string {
 
 function Universe() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Clubs");
-  const [pos, setPos] = useState<Position | "ALL">("ALL");
+  const [pos, setPos] = useState<"ALL" | "GK" | "DEF" | "MID" | "FWD">("ALL");
   const [league, setLeague] = useState<LeagueName | "Champions League" | "All">("All");
-  const [search, setSearch] = useState("");
+  const [search] = useState("");
 
   const normSearch = normalize(search);
 
