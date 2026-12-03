@@ -25,6 +25,46 @@ export const Route = createFileRoute("/tactical-lab")({
   component: TacticalLab,
 });
 
+const STORAGE_KEY = "half-space-tactical-lab";
+
+interface StoredState {
+  formation: FormationName;
+  markers: Slot[];
+}
+
+function loadStoredState(): StoredState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed?.formation && Array.isArray(parsed.markers)) {
+      return parsed as StoredState;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function saveState(formation: FormationName, markers: Slot[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ formation, markers }));
+  } catch {
+    // localStorage may be blocked in private mode; ignore silently.
+  }
+}
+
+function clearState(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 const clone = (f: FormationName) => formations[f].map((s) => ({ ...s }));
 
 function TacticalLab() {
@@ -33,18 +73,40 @@ function TacticalLab() {
   const [selected, setSelected] = useState<string | null>(null);
   const [zones, setZones] = useState(true);
   const [resetNotice, setResetNotice] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const param = new URLSearchParams(window.location.search).get("formation");
-    if (param === "4-3-3" || param === "4-2-3-1" || param === "3-5-2") {
-      setFormation(param);
-      setMarkers(clone(param));
+    const stored = loadStoredState();
+    if (stored) {
+      setFormation(stored.formation);
+      setMarkers(stored.markers);
+    } else {
+      const param = new URLSearchParams(window.location.search).get("formation");
+      if (param === "4-3-3" || param === "4-2-3-1" || param === "3-5-2") {
+        setFormation(param);
+        setMarkers(clone(param));
+      }
     }
+    setHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    saveState(formation, markers);
+  }, [formation, markers, hydrated]);
 
   const choose = (f: FormationName) => {
     setFormation(f);
     setMarkers(clone(f));
+    setSelected(null);
+    setResetNotice(true);
+    setTimeout(() => setResetNotice(false), 3000);
+  };
+
+  const reset = () => {
+    clearState();
+    setFormation("4-3-3");
+    setMarkers(clone("4-3-3"));
     setSelected(null);
     setResetNotice(true);
     setTimeout(() => setResetNotice(false), 3000);
@@ -100,7 +162,7 @@ function TacticalLab() {
             )}
             <div className="mt-4 flex gap-2">
               <button
-                onClick={() => choose(formation)}
+                onClick={reset}
                 className="flex-1 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw size={14} /> Reset
