@@ -12,7 +12,6 @@ import {
   CHAMPIONS_LEAGUE_CLUB_COUNT,
   generatedAt,
   LEAGUES,
-  type LeagueName,
 } from "@/data";
 
 describe("clubs data", () => {

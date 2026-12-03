@@ -42,9 +42,9 @@ export const SEASON_PAGE_COUNTS: Record<LeagueName, number> = {
   "Ligue 1": 18,
 };
 
-// 2026-27 UEFA Champions League league phase (36 clubs)
+// 2026-27 UEFA Champions League league phase (38 clubs in our data)
 // https://en.wikipedia.org/wiki/2026–27_UEFA_Champions_League
-export const CHAMPIONS_LEAGUE_CLUB_COUNT = 36;
+export const CHAMPIONS_LEAGUE_CLUB_COUNT = 38;
 
 // Clubs outside the top five domestic leagues (league: null)
 export const UCL_ONLY_CLUBS = [

@@ -29,3 +29,8 @@ Some clubs could not be matched to a verified Wikidata entry. Those clubs appear
 ## No live API
 
 No live football API is integrated. Club data is generated statically from `scripts/build-clubs.ts` and committed to `src/data/clubs.json`. No player photos or club crests are hosted or linked, as no free-tier source explicitly permits them.
+
+### Live squad APIs evaluated (not used)
+
+- **API Ninjas Football API**: Free tier Terms §3.1 prohibits sharing/distributing Output to third parties — cannot display squad data publicly.
+- **football-data.org**: Squad data requires "Free + Deep Data" (€29/mo) or higher; Terms §9.1 restricts referencing player/squad data after subscription cancellation.
