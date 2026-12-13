@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
-import { formations, formationNames } from "./football-data";
+import z from "zod";
+import { formations, formationNames } from "./formations";
 import { AI_COACH_LIMITS } from "./ai-coach.constants";
 
 const inputSchema = z.object({

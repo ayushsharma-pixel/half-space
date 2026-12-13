@@ -1,5 +1,5 @@
-﻿import { describe, expect, it } from "vitest";
-import { formations, formationNames, type FormationName } from "@/lib/football-data";
+import { describe, expect, it } from "vitest";
+import { formations, formationNames, type FormationName } from "@/lib/formations";
 import { AI_COACH_LIMITS } from "@/lib/ai-coach.constants";
 import { validateFormationSlots } from "@/lib/ai-coach.functions";
 

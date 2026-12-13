@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { FormationPreview } from "@/components/FormationPreview";
-import { Insights } from "@/components/Insights";
 import { Footer } from "@/components/Footer";
 import { ScrollReveal } from "@/components/ScrollReveal";
 
@@ -11,13 +10,12 @@ export const Route = createFileRoute("/")({
       { title: "Half-Space — Beyond the Beautiful Game" },
       {
         name: "description",
-        content:
-          "Design tactics, assemble your Dream XI and explore a football universe in a cinematic, premium experience.",
+        content: "A football tactics editor and analyser.",
       },
       { property: "og:title", content: "Half-Space — Beyond the Beautiful Game" },
       {
         property: "og:description",
-        content: "Tactical Lab, Dream XI and Football Universe in one cinematic football app.",
+        content: "Tactical Lab in one football app.",
       },
     ],
   }),
@@ -30,18 +28,6 @@ const sections = [
     n: "01",
     title: "Tactical Lab",
     text: "Switch formations and drag players across a live analysis pitch.",
-  },
-  {
-    to: "/dream-xi",
-    n: "02",
-    title: "Dream XI",
-    text: "Fill every position and build your ultimate starting eleven.",
-  },
-  {
-    to: "/universe",
-    n: "03",
-    title: "Football Universe",
-    text: "Explore clubs, players and season statistics.",
   },
 ] as const;
 
@@ -70,9 +56,6 @@ function Home() {
             <Link to="/tactical-lab" className="btn btn-primary">
               Enter the Tactical Lab
             </Link>
-            <Link to="/dream-xi" className="btn">
-              Build your XI
-            </Link>
           </div>
           <FormationPreview className="mt-20" />
         </div>
@@ -96,7 +79,6 @@ function Home() {
           </Link>
         ))}
       </ScrollReveal>
-      <Insights />
       <Footer />
     </main>
   );

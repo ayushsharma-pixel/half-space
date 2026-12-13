@@ -4,7 +4,7 @@ import { RotateCcw } from "lucide-react";
 import { Pitch } from "@/components/Pitch";
 import { PageHeader } from "@/components/SiteNav";
 import { AiCoach } from "@/components/AiCoach";
-import { formations, formationNames, type FormationName, type Slot } from "@/lib/football-data";
+import { formations, formationNames, type FormationName, type Slot } from "@/lib/formations";
 
 export const Route = createFileRoute("/tactical-lab")({
   head: () => ({

@@ -6,7 +6,7 @@ import {
   getCoachAdvice,
   type CoachAdvice,
 } from "@/lib/ai-coach.functions";
-import { formations } from "@/lib/football-data";
+import { formations } from "@/lib/formations";
 import { AI_COACH_LIMITS } from "@/lib/ai-coach.constants";
 
 export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void }) {
