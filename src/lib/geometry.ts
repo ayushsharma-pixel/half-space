@@ -1,9 +1,4 @@
-export interface ViewBox {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+export interface ViewBox { x: number; y: number; width: number; height: number; }
 
 export function clientToPitch(
   clientX: number,
@@ -11,13 +6,23 @@ export function clientToPitch(
   rect: { left: number; top: number; width: number; height: number },
   vb: ViewBox,
   pitch: { length: number; width: number },
+  preserveAspectRatio: "xMidYMid meet" | "none" = "xMidYMid meet",
 ): { x: number; y: number } {
-  const rx = (clientX - rect.left) / rect.width;
-  const ry = (clientY - rect.top) / rect.height;
-  const vx = vb.x + rx * vb.width;
-  const vy = vb.y + ry * vb.height;
-  const x = (vx / vb.width) * pitch.length; // simplified
-  const y = (vy / vb.height) * pitch.width;
+  // account for letterboxing
+  let scale = 1, offX = 0, offY = 0;
+  if (preserveAspectRatio !== "none") {
+    const sx = rect.width / vb.width;
+    const sy = rect.height / vb.height;
+    scale = Math.min(sx, sy);
+    offX = (rect.width - vb.width * scale) / 2;
+    offY = (rect.height - vb.height * scale) / 2;
+  } else {
+    scale = 1; // assume 1:1 mapping not generally; keep simple
+  }
+  const vx = vb.x + ((clientX - rect.left - offX) / (vb.width * scale)) * vb.width;
+  const vy = vb.y + ((clientY - rect.top - offY) / (vb.height * scale)) * vb.height;
+  const x = (vx - vb.x) / vb.width * pitch.length;
+  const y = (vy - vb.y) / vb.height * pitch.width;
   return { x: Math.max(0, Math.min(pitch.length, x)), y: Math.max(0, Math.min(pitch.width, y)) };
 }
 
