@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import z from "zod";
 import { formations, formationNames } from "./formations";
 import { AI_COACH_LIMITS } from "./ai-coach.constants";
 
