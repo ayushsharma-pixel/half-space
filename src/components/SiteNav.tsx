@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 
 const links = [
-  { to: "/", label: "Home" },\n  { to: "/board", label: "Board" },\n  { to: "/tactical-lab", label: "Tactical Lab" },
+  { to: "/", label: "Home" },
+  { to: "/board", label: "Board" },
+  { to: "/tactical-lab", label: "Tactical Lab" },
 ] as const;
 
 export function SiteNav() {
@@ -163,4 +165,5 @@ export function SampleBadge() {
     </span>
   );
 }
+
 
