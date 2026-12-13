@@ -15,8 +15,35 @@ export const exampleScenario: Scenario = {
     { id: "b2", team: "B", label: "2", number: 2, role: "DEF" },
   ],
   keyframes: [
-    { t: 0, players: [{ id: "a1", x: 10, y: 10 }, { id: "a2", x: 12, y: 12 }, { id: "b1", x: 20, y: 10 }, { id: "b2", x: 22, y: 12 }], ball: { x: 10, y: 10 } },
-    { t: 1, players: [{ id: "a1", x: 18, y: 10 }, { id: "a2", x: 14, y: 12 }, { id: "b1", x: 19, y: 10 }, { id: "b2", x: 21, y: 12 }], ball: { x: 18, y: 10 } },
-    { t: 2, players: [{ id: "a1", x: 16, y: 12 }, { id: "a2", x: 24, y: 10 }, { id: "b1", x: 17, y: 11 }, { id: "b2", x: 23, y: 11 }], ball: { x: 24, y: 10 } },
+    {
+      t: 0,
+      players: [
+        { id: "a1", x: 10, y: 10 },
+        { id: "a2", x: 12, y: 12 },
+        { id: "b1", x: 20, y: 10 },
+        { id: "b2", x: 22, y: 12 },
+      ],
+      ball: { x: 10, y: 10 },
+    },
+    {
+      t: 1,
+      players: [
+        { id: "a1", x: 18, y: 10 },
+        { id: "a2", x: 14, y: 12 },
+        { id: "b1", x: 19, y: 10 },
+        { id: "b2", x: 21, y: 12 },
+      ],
+      ball: { x: 18, y: 10 },
+    },
+    {
+      t: 2,
+      players: [
+        { id: "a1", x: 16, y: 12 },
+        { id: "a2", x: 24, y: 10 },
+        { id: "b1", x: 17, y: 11 },
+        { id: "b2", x: 23, y: 11 },
+      ],
+      ball: { x: 24, y: 10 },
+    },
   ],
 };

@@ -165,5 +165,3 @@ export function SampleBadge() {
     </span>
   );
 }
-
-
