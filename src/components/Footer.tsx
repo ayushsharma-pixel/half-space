@@ -54,9 +54,7 @@ export function Footer() {
           </nav>
         </div>
         <div className="pt-8 border-t border-border/30 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>
-            Unofficial fan project. Not affiliated with any club, league or competition.
-          </p>
+          <p>Unofficial fan project. Not affiliated with any club, league or competition.</p>
           <p>
             Built with{" "}
             <a href="https://tanstack.com/start" className="text-foreground hover:underline">
@@ -81,4 +79,3 @@ export function Footer() {
     </footer>
   );
 }
-
