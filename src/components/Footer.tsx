@@ -3,8 +3,6 @@ import { Link } from "@tanstack/react-router";
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/tactical-lab", label: "Tactical Lab" },
-  { to: "/dream-xi", label: "Dream XI" },
-  { to: "/universe", label: "Football Universe" },
 ] as const;
 
 export function Footer() {
@@ -57,8 +55,7 @@ export function Footer() {
         </div>
         <div className="pt-8 border-t border-border/30 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <p>
-            Player and club data shown in Tactical Lab, Dream XI and Football Universe is sample,
-            fictional data — not real clubs, players or statistics.
+            Unofficial fan project. Not affiliated with any club, league or competition.
           </p>
           <p>
             Built with{" "}
@@ -84,3 +81,4 @@ export function Footer() {
     </footer>
   );
 }
+

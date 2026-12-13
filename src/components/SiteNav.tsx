@@ -5,8 +5,6 @@ import { Menu, X } from "lucide-react";
 const links = [
   { to: "/", label: "Home" },
   { to: "/tactical-lab", label: "Tactical Lab" },
-  { to: "/dream-xi", label: "Dream XI" },
-  { to: "/universe", label: "Football Universe" },
 ] as const;
 
 export function SiteNav() {
@@ -132,7 +130,7 @@ export function SiteNav() {
           ))}
           <div className="mt-auto text-center">
             <p className="text-xs uppercase tracking-widest text-muted">
-              All club and player data is fictional sample data
+              Unofficial fan project. Not affiliated with any club, league or competition.
             </p>
           </div>
         </nav>
@@ -166,3 +164,5 @@ export function SampleBadge() {
     </span>
   );
 }
+
+

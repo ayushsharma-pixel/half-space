@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode, type PointerEvent } from "react";
-import type { Slot } from "@/lib/football-data";
+import type { Slot } from "@/lib/formations";
 
 const W = 68;
 const H = 105;

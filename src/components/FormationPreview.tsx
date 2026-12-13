@@ -1,6 +1,6 @@
 import { Pitch } from "@/components/Pitch";
 import { Link } from "@tanstack/react-router";
-import { formations } from "@/lib/football-data";
+import { formations } from "@/lib/formations";
 
 const formationMarkers = formations["4-3-3"].map((s) => ({ ...s }));
 
