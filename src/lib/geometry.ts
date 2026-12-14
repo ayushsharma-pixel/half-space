@@ -1,4 +1,9 @@
-export interface ViewBox { x: number; y: number; width: number; height: number; }
+export interface ViewBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 export function clientToPitch(
   clientX: number,
@@ -9,7 +14,9 @@ export function clientToPitch(
   preserveAspectRatio: "xMidYMid meet" | "none" = "xMidYMid meet",
 ): { x: number; y: number } {
   // account for letterboxing
-  let scale = 1, offX = 0, offY = 0;
+  let scale = 1,
+    offX = 0,
+    offY = 0;
   if (preserveAspectRatio !== "none") {
     const sx = rect.width / vb.width;
     const sy = rect.height / vb.height;
@@ -21,8 +28,8 @@ export function clientToPitch(
   }
   const vx = vb.x + ((clientX - rect.left - offX) / (vb.width * scale)) * vb.width;
   const vy = vb.y + ((clientY - rect.top - offY) / (vb.height * scale)) * vb.height;
-  const x = (vx - vb.x) / vb.width * pitch.length;
-  const y = (vy - vb.y) / vb.height * pitch.width;
+  const x = ((vx - vb.x) / vb.width) * pitch.length;
+  const y = ((vy - vb.y) / vb.height) * pitch.width;
   return { x: Math.max(0, Math.min(pitch.length, x)), y: Math.max(0, Math.min(pitch.width, y)) };
 }
 
