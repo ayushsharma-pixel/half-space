@@ -40,6 +40,17 @@ Coordinates are metres. Origin is the top-left of the pitch, x grows to the righ
 - Set piece fields, all optional: `setPiece { type: corner | freeKick, attackingTeam, side?, restartAt }`; `events [{ t, type: delivery | touch | header | shot, playerId, to? }]` validated against keyframes and pitch bounds; `marking [{ defenderId, targetPlayerId | zone }]`; `wall { playerIds, distance }` with a default of 9.15 m that is a setting, since small-sided formats differ; `view: full | attackingHalf`. A set-piece scenario requires the half or full pitch.
 - Validate with Zod. Document the format and an example file in `docs/scenario-format.md`.
 
+## 4b. Explainer mode (format v2.1, optional fields)
+
+Per keyframe optional fields:
+- `caption` (max 80 chars)
+- `tag` (max 30 chars)
+- `highlight` (playerId)
+- `links` (max 12): `[{ from, to, style: solid | dashed | broken }]`
+- `zones` (max 6): `[{ x, y, width, height, label, kind: space | danger }]`
+
+Annotations apply from their keyframe until the next one. All ids must exist and shapes stay inside the pitch.
+
 ## 5. Playback engine
 
 A pure TypeScript module with no React.
@@ -53,8 +64,8 @@ A pure TypeScript module with no React.
 
 ## 6. Board (editor and viewer)
 
-- Pitch with players as clean figures: team colour, shirt number, facing indicator, distinct shape per team. The ball is chalk coloured. Optional fading trail of about 2 seconds with an on/off toggle, off under reduced motion.
-- Team colours: Team A blue `#4DA3FF`, Team B red `#FF5A5F`, both editable, with a small legend. Shirt number contrast at least 4.5:1.
+- Pitch with players as clean figures: team colour, shirt number, facing indicator, distinct shape per team. The ball is off-white. Optional fading trail of about 2 seconds with an on/off toggle, off under reduced motion.
+- Team colours: Team A red `#E5432D`, Team B blue `#4DA3FF`, both editable, with a small legend. Shirt number contrast at least 4.5:1.
 - Playback: play, pause, restart, scrub bar with keyframe ticks and violation markers, speeds 0.25x, 0.5x, 1x, 2x. No autoplay under reduced motion.
 - Team counters per team: minimum 1, maximum by mode (6 open play, 11 set piece), with visible reason at a limit, keyboard operable, announced through aria-live.
   - Adding a player copies a non-overlapping position into every keyframe, with the next free number.
@@ -73,18 +84,18 @@ A pure TypeScript module with no React.
 - Delivery drawn as a lofted arc using ball z, with a ground shadow. Marking lines between defender and target, wall highlighted, event markers on the scrub bar, and a screen-reader summary such as "Corner from the right, delivery to the far post at 2.4 s".
 - Two illustrative examples (an 8v8 corner and a free kick), labelled as illustrative.
 
-## 8. Visual design: chalkboard / blueprint
+## 8. Visual design: explainer reel
 
-- Ground `#0C1512`, surface `#111D18`, chalk `#EDEBDD`. Emerald chalk for interaction, yellow chalk (gold) only for annotations and warnings. Compute and report contrast for every pairing.
-- Decorative lines are chalk at 25 to 35 percent. Controls (buttons, inputs, scrub bar) use a stronger border that reaches 3:1 against the ground.
-- A faint drafting grid in CSS (8 px and 64 px lines at very low opacity). No images, gradients, glow, blur or glass.
-- Radii: 2 px controls, 4 px panels. `rounded-full` only for the ball, tick dots and player markers. 1 px strokes.
-- Fonts, self-hosted with each font's own `OFL.txt` and real copyright line, credited in the README: Big Shoulders Display (headings), Manrope (body), JetBrains Mono (labels and numbers, weights 400 and 500, latin subset).
-- Focus ring: 2 px gold chalk with offset. UI motion 150 to 250 ms ease-out. `prefers-reduced-motion` respected everywhere.
-- Navigation: sheet-style labels "01 Home", "02 Board", "03 Analyser", clear active state, full-screen mobile menu.
-- Footer as an engineering title block: ruled grid with project name, sheet number, scale, units (m), licence (MIT), version from package.json, repository link, and the unofficial-fan-project line. Only true content. Stacks cleanly at 375 px.
-- Home hero: the first screen is the product. A chalk-line pitch draws itself once (1.2 s at most), then plays the built-in 2v2 example in a loop in red and blue with a short trail. Two or three annotations that are true (half-space channels labelled, a live speed readout, the pressing moment). One primary action, "Open the Board". Below: Board, Set pieces, and Analyser marked "In development". Under reduced motion show the pitch paused on the first frame with a play button.
-- Remove leftover hard-coded colours (warning rings, player name halo, ball) in favour of tokens. Delete unused boilerplate such as `components/ui/chart.tsx` if nothing imports it.
+- Reference: a 2D tactics explainer reel (inspiration only; no copying of branding, text or assets). Near-black ground (about `#0A0B0C`), surface about `#121415`, dark grey pitch (not green), thin white lines at about 70% opacity, faint mowing stripes at very low contrast.
+- Red accent (about `#E5432D`) for the focus team, rings, key words and the primary action. Compute and report contrast for every pairing before using red for small text.
+- Markers: shirt icon with number (circle optional), a distinct shape per team, a legend. Focus rings are stroke only. Links between players: solid, dashed, or broken (a gap with an X). Zones: shaded rectangles with a text label chip. Never colour alone.
+- Soft red glow only behind focus rings and the hero; no other glow, blur, glass or gradients. Headlines solid off-white (`#F2EFE8`) with accent words in red.
+- Captions: a big condensed headline above the pitch, a small-caps tag with a red bar above it, changing at each keyframe; a live region updated at keyframe changes only.
+- Tilted view toggle (perspective look, markers upright and screen-sized), default top-down.
+- Fonts (self-hosted, each with `OFL.txt` and real copyright line, credited in the README): Big Shoulders Display and Manrope only.
+- Radii 2 px controls, 6 px panels, 1 px strokes, control borders at 3:1 or better, focus ring 2 px red offset (or off-white if red fails contrast), UI motion 150 to 250 ms ease-out, reduced motion respected.
+- Nav: small-caps labels, red underline on the active page, full-screen mobile menu. Footer: thin red rule, three columns (project, pages, licence and repository), version from package.json, the unofficial fan project line. Only true content.
+- Home hero: the tilted pitch loops the built-in explainer scenario (a pressing trap in four steps) with captions, tag, rings and a dashed line. One primary action "Open the Board". Below: Board, Set pieces, Analyser ("In development"). Reduced motion: paused on the first frame with a play button.
 
 ## 9. Accessibility
 
@@ -98,15 +109,16 @@ A pure TypeScript module with no React.
 Each step is one branch, reviewed in the browser, then merged locally and pushed by the owner.
 
 1. Cleanup from `main`: report first, then remove Dream XI, Universe, club and player data, `scripts/build-clubs.ts`, and the Wikipedia and Wikidata attribution. Keep the Pitch, formations (reduced to formations only), AI Coach, fonts and licence. Fix every `tsc` error.
-2. Format v2, Zod schema and the playback engine, with tests.
-3. Board: 2D renderer, playback, speed warnings, accessibility.
-4. Small-sided mode: counters, pitch presets, layout generator, 2v2 example with trail.
-5. Drag correctness (see section 11).
-6. Team colours.
-7. Set pieces.
-8. Redesign (section 8).
-9. Editor (section 6).
-10. Analyser and later features (section 12).
+2. Spec update (this document).
+3. Format v2 and engine, with tests.
+4. Board 2D renderer, playback, speed warnings, accessibility.
+5. Small-sided mode: counters, pitch presets, layout generator, 2v2 example with trail.
+6. Drag and colours.
+7. Explainer mode.
+8. Set pieces.
+9. Redesign (section 8).
+10. Editor (section 6).
+11. Analyser and later features (section 12).
 
 ## 11. Known pitfalls
 
