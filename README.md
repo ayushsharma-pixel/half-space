@@ -7,3 +7,7 @@ Unofficial fan project. Not affiliated with any club, league or competition.
 Code is MIT. Fonts are SIL Open Font Licence 1.1 with their own licence files.
 
 See docs/SPEC.md.
+
+## Getting started
+
+Tested with Bun 1.4.5.

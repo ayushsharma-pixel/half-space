@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "title": "Give and go",
+  "pitch": { "length": 40, "width": 30 },
+  "teams": [
+    { "id": "A", "name": "Team A", "colour": "#E5432D", "attacks": "right" },
+    { "id": "B", "name": "Team B", "colour": "#4DA3FF", "attacks": "left" }
+  ],
+  "players": [
+    { "id": "p1", "team": "A", "label": "1", "number": 1, "role": "FWD" },
+    { "id": "p2", "team": "B", "label": "2", "number": 2, "role": "DEF" }
+  ],
+  "keyframes": [
+    {
+      "t": 0,
+      "players": [
+        { "id": "p1", "x": 10, "y": 10 },
+        { "id": "p2", "x": 20, "y": 10 }
+      ],
+      "ball": { "x": 10, "y": 10 }
+    },
+    {
+      "t": 1,
+      "players": [
+        { "id": "p1", "x": 20, "y": 10 },
+        { "id": "p2", "x": 20, "y": 10 }
+      ],
+      "ball": { "x": 20, "y": 10 }
+    }
+  ]
+}

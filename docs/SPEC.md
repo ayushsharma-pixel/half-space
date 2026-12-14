@@ -43,6 +43,7 @@ Coordinates are metres. Origin is the top-left of the pitch, x grows to the righ
 ## 4b. Explainer mode (format v2.1, optional fields)
 
 Per keyframe optional fields:
+
 - `caption` (max 80 chars)
 - `tag` (max 30 chars)
 - `highlight` (playerId)
