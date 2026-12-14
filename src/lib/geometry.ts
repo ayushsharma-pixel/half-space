@@ -5,11 +5,6 @@
   height: number;
 }
 
-export interface CoordSystem {
-  width: number;
-  height: number;
-}
-
 export function clientToPitch(
   clientX: number,
   clientY: number,
@@ -17,7 +12,6 @@ export function clientToPitch(
   vb: ViewBox,
   pitch: { length: number; width: number },
   preserveAspectRatio: "xMidYMid meet" | "none" = "xMidYMid meet",
-  coordSystem: CoordSystem = { width: 100, height: 100 },
 ): { x: number; y: number } {
   let scale = 1,
     offX = 0,
@@ -31,8 +25,8 @@ export function clientToPitch(
   }
   const vx = vb.x + ((clientX - rect.left - offX) / (vb.width * scale)) * vb.width;
   const vy = vb.y + ((clientY - rect.top - offY) / (vb.height * scale)) * vb.height;
-  const x = (vx / coordSystem.width) * pitch.length;
-  const y = (vy / coordSystem.height) * pitch.width;
+  const x = ((vx - vb.x) / vb.width) * pitch.length;
+  const y = ((vy - vb.y) / vb.height) * pitch.width;
   return { x: Math.max(0, Math.min(pitch.length, x)), y: Math.max(0, Math.min(pitch.width, y)) };
 }
 

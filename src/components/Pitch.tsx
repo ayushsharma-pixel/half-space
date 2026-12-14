@@ -1,8 +1,10 @@
 import { useRef, useState, type ReactNode, type PointerEvent } from "react";
 import type { Slot } from "@/lib/formations";
+import { clientToPitch } from "@/lib/geometry";
 
 const W = 68;
 const H = 105;
+const VIEWBOX = { x: -3, y: -3, width: W + 6, height: H + 6 };
 
 export interface PitchMarker extends Slot {
   name?: string | undefined;
@@ -55,16 +57,14 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
   const svgRef = useRef<SVGSVGElement>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const pointerId = useRef<number | null>(null);
+  const grabOffset = useRef<{ x: number; y: number } | null>(null);
 
   const toPct = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
-    const ctm = svg?.getScreenCTM();
-    if (!svg || !ctm) return null;
-    const p = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
-    return {
-      x: Math.min(97, Math.max(3, (p.x / W) * 100)),
-      y: Math.min(97, Math.max(3, 100 - (p.y / H) * 100)),
-    };
+    if (!svg) return null;
+    const rect = svg.getBoundingClientRect();
+    const pt = clientToPitch(clientX, clientY, rect, VIEWBOX, { length: 100, width: 100 });
+    return pt ? { x: Math.min(97, Math.max(3, pt.x)), y: Math.min(97, Math.max(3, pt.y)) } : null;
   };
 
   const end = (e: PointerEvent<SVGSVGElement>) => {
@@ -72,6 +72,7 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
     if (svgRef.current?.hasPointerCapture(e.pointerId))
       svgRef.current.releasePointerCapture(e.pointerId);
     pointerId.current = null;
+    grabOffset.current = null;
     setDragId(null);
   };
 
@@ -79,7 +80,9 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
     if (!dragId || !onMove || pointerId.current !== e.pointerId) return;
     e.preventDefault();
     const pt = toPct(e.clientX, e.clientY);
-    if (pt) onMove(dragId, pt.x, pt.y);
+    if (pt && grabOffset.current) {
+      onMove(dragId, pt.x - grabOffset.current.x, pt.y - grabOffset.current.y);
+    }
   };
 
   const moveSelected = (dx: number, dy: number) => {
@@ -196,6 +199,14 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
               e.preventDefault();
               onSelect?.(m.id);
               if (!onMove) return;
+              const rect = svgRef.current!.getBoundingClientRect();
+              const pt = clientToPitch(e.clientX, e.clientY, rect, VIEWBOX, {
+                length: 100,
+                width: 100,
+              });
+              const pctX = pt ? Math.min(97, Math.max(3, pt.x)) : m.x;
+              const pctY = pt ? Math.min(97, Math.max(3, pt.y)) : m.y;
+              grabOffset.current = { x: pctX - m.x, y: pctY - m.y };
               svgRef.current?.setPointerCapture(e.pointerId);
               pointerId.current = e.pointerId;
               setDragId(m.id);
