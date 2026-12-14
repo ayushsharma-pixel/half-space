@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 const navLinks = [
   { to: "/", label: "Home" },
+  { to: "/board", label: "Board" },
   { to: "/tactical-lab", label: "Tactical Lab" },
 ] as const;
 
