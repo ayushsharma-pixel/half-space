@@ -34,10 +34,30 @@ const BallSchema = z.object({
   z: z.number().min(0).max(30).optional(),
 });
 
+const LinkSchema = z.object({
+  from: z.string(),
+  to: z.string(),
+  style: z.enum(["solid", "dashed", "broken"]),
+});
+
+const ZoneSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+  label: z.string(),
+  kind: z.enum(["space", "danger"]),
+});
+
 const KeyframeSchema = z.object({
   t: z.number(),
   players: z.array(KeyframePlayerSchema),
   ball: BallSchema,
+  caption: z.string().max(80).optional(),
+  tag: z.string().max(30).optional(),
+  highlight: z.string().optional(),
+  links: z.array(LinkSchema).max(12).optional(),
+  zones: z.array(ZoneSchema).max(6).optional(),
 });
 
 const SpeedLimitsSchema = z.object({
@@ -86,6 +106,39 @@ export const ScenarioSchema = z.object({
 });
 
 export type Scenario = z.infer<typeof ScenarioSchema>;
+
+export type Keyframe = z.infer<typeof KeyframeSchema>;
+export type Link = z.infer<typeof LinkSchema>;
+export type Zone = z.infer<typeof ZoneSchema>;
+
+export function validateExplainerFields(scenario: Scenario): string[] {
+  const errors: string[] = [];
+  const playerIds = new Set(scenario.players.map((p) => p.id));
+  
+  for (const kf of scenario.keyframes) {
+    if (kf.highlight && !playerIds.has(kf.highlight)) {
+      errors.push(`keyframe ${kf.t}: highlight references unknown player ${kf.highlight}`);
+    }
+    if (kf.links) {
+      for (const link of kf.links) {
+        if (!playerIds.has(link.from)) {
+          errors.push(`keyframe ${kf.t}: link from unknown player ${link.from}`);
+        }
+        if (!playerIds.has(link.to)) {
+          errors.push(`keyframe ${kf.t}: link to unknown player ${link.to}`);
+        }
+      }
+    }
+    if (kf.zones) {
+      for (const zone of kf.zones) {
+        if (zone.x < 0 || zone.y < 0 || zone.x + zone.width > scenario.pitch.length || zone.y + zone.height > scenario.pitch.width) {
+          errors.push(`keyframe ${kf.t}: zone ${zone.label} outside pitch`);
+        }
+      }
+    }
+  }
+  return errors;
+}
 
 export function checkScenarioSize(bytes: number): void {
   if (bytes > MAX_BYTES) throw new Error("scenario too large");
