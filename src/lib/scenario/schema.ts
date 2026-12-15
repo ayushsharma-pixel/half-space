@@ -114,7 +114,7 @@ export type Zone = z.infer<typeof ZoneSchema>;
 export function validateExplainerFields(scenario: Scenario): string[] {
   const errors: string[] = [];
   const playerIds = new Set(scenario.players.map((p) => p.id));
-  
+
   for (const kf of scenario.keyframes) {
     if (kf.highlight && !playerIds.has(kf.highlight)) {
       errors.push(`keyframe ${kf.t}: highlight references unknown player ${kf.highlight}`);
@@ -131,7 +131,12 @@ export function validateExplainerFields(scenario: Scenario): string[] {
     }
     if (kf.zones) {
       for (const zone of kf.zones) {
-        if (zone.x < 0 || zone.y < 0 || zone.x + zone.width > scenario.pitch.length || zone.y + zone.height > scenario.pitch.width) {
+        if (
+          zone.x < 0 ||
+          zone.y < 0 ||
+          zone.x + zone.width > scenario.pitch.length ||
+          zone.y + zone.height > scenario.pitch.width
+        ) {
           errors.push(`keyframe ${kf.t}: zone ${zone.label} outside pitch`);
         }
       }
