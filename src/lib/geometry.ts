@@ -30,10 +30,43 @@ export function clientToPitch(
   return { x: Math.max(0, Math.min(pitch.length, x)), y: Math.max(0, Math.min(pitch.width, y)) };
 }
 
+export const WCAG_MIN_CONTRAST = 4.5;
+
+function parseHex(hex: string): { r: number; g: number; b: number } {
+  const h =
+    hex.length === 4
+      ? hex.slice(1).split("").map((c) => c + c).join("")
+      : hex.slice(1);
+  return {
+    r: parseInt(h.slice(0, 2), 16),
+    g: parseInt(h.slice(2, 4), 16),
+    b: parseInt(h.slice(4, 6), 16),
+  };
+}
+
+function linearize(c: number): number {
+  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+export function relativeLuminance(hex: string): number {
+  const { r, g, b } = parseHex(hex);
+  return 0.2126 * linearize(r / 255) + 0.7152 * linearize(g / 255) + 0.0722 * linearize(b / 255);
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  const hi = Math.max(la, lb);
+  const lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
 export function contrastColor(hex: string): "#000" | "#fff" {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return lum > 0.5 ? "#000" : "#fff";
+  return contrastRatio(hex, "#000") >= WCAG_MIN_CONTRAST
+    ? "#000"
+    : contrastRatio(hex, "#fff") >= WCAG_MIN_CONTRAST
+      ? "#fff"
+      : contrastRatio(hex, "#000") >= contrastRatio(hex, "#fff")
+        ? "#000"
+        : "#fff";
 }

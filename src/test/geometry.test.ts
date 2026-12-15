@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { clientToPitch, contrastColor } from "@/lib/geometry";
+import { clientToPitch, contrastColor, contrastRatio, relativeLuminance } from "@/lib/geometry";
 
 describe("clientToPitch", () => {
   it("normal viewBox", () => {
@@ -108,10 +108,46 @@ describe("contrastColor", () => {
   it("dark bg -> light", () => {
     expect(contrastColor("#000000")).toBe("#fff");
   });
-  it("red (#E5432D) -> light", () => {
-    expect(contrastColor("#E5432D")).toBe("#fff");
+  it("red (#E5432D) -> dark text passes 4.5:1", () => {
+    expect(contrastColor("#E5432D")).toBe("#000");
   });
   it("blue (#4DA3FF) -> dark", () => {
     expect(contrastColor("#4DA3FF")).toBe("#000");
+  });
+});
+
+describe("contrastRatio", () => {
+  it("identical colours -> 1:1", () => {
+    expect(contrastRatio("#E5432D", "#E5432D")).toBeCloseTo(1);
+  });
+  it("white vs black -> 21:1", () => {
+    expect(contrastRatio("#FFFFFF", "#000000")).toBeCloseTo(21);
+  });
+  it("dark text on team A red -> 4.85:1 (>= 4.5)", () => {
+    expect(contrastRatio("#E5432D", "#0A0B0C")).toBeCloseTo(4.85, 1);
+  });
+  it("light text on team A red -> 3.54:1 (< 4.5)", () => {
+    expect(contrastRatio("#E5432D", "#F2EFE8")).toBeCloseTo(3.54, 1);
+  });
+  it("white text on team A red -> 4.06:1 (< 4.5)", () => {
+    expect(contrastRatio("#E5432D", "#FFFFFF")).toBeCloseTo(4.06, 1);
+  });
+  it("dark text on team B blue -> 7.50:1 (>= 4.5)", () => {
+    expect(contrastRatio("#4DA3FF", "#0A0B0C")).toBeCloseTo(7.5, 1);
+  });
+  it("light text on team B blue -> 2.29:1 (< 4.5)", () => {
+    expect(contrastRatio("#4DA3FF", "#F2EFE8")).toBeCloseTo(2.29, 1);
+  });
+  it("white text on team B blue -> 2.63:1 (< 4.5)", () => {
+    expect(contrastRatio("#4DA3FF", "#FFFFFF")).toBeCloseTo(2.63, 1);
+  });
+});
+
+describe("relativeLuminance", () => {
+  it("white -> 1", () => {
+    expect(relativeLuminance("#FFFFFF")).toBeCloseTo(1);
+  });
+  it("black -> 0", () => {
+    expect(relativeLuminance("#000000")).toBeCloseTo(0);
   });
 });
