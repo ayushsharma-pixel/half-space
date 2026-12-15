@@ -35,7 +35,11 @@ export const WCAG_MIN_CONTRAST = 4.5;
 function parseHex(hex: string): { r: number; g: number; b: number } {
   const h =
     hex.length === 4
-      ? hex.slice(1).split("").map((c) => c + c).join("")
+      ? hex
+          .slice(1)
+          .split("")
+          .map((c) => c + c)
+          .join("")
       : hex.slice(1);
   return {
     r: parseInt(h.slice(0, 2), 16),
