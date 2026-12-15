@@ -2,7 +2,7 @@ import type { Scenario } from "./schema";
 
 export const exampleScenario: Scenario = {
   version: 2,
-  title: "Pressing trap — four steps",
+  title: "Illustrative example",
   pitch: { length: 40, width: 30 },
   teams: [
     { id: "A", name: "Team A", colour: "#E5432D", attacks: "right" },

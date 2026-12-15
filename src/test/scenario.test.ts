@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ScenarioSchema, checkScenarioSize } from "@/lib/scenario/schema";
+import { ScenarioSchema, checkScenarioSize, validateExplainerFields } from "@/lib/scenario/schema";
 import { sampleScenario } from "@/lib/scenario/sample";
 import type { Scenario } from "@/lib/scenario/schema";
 import example from "../../docs/scenario-example.json";
@@ -48,5 +48,67 @@ describe("sampleScenario", () => {
   it("speed levels", () => {
     const r = sampleScenario(sc, 0.5);
     expect(r.players[0].level).toBeDefined();
+  });
+});
+
+describe("validateExplainerFields", () => {
+  const base: Scenario = {
+    ...example,
+    keyframes: example.keyframes.map((kf) => ({ ...kf, caption: "ok" })),
+  } as unknown as Scenario;
+  it("accepts valid links, zones and highlight", () => {
+    const good = {
+      ...base,
+      keyframes: [
+        {
+          ...base.keyframes[0],
+          highlight: "p1",
+          links: [{ from: "p1", to: "p2", style: "dashed" as const }],
+          zones: [{ x: 1, y: 1, width: 2, height: 2, label: "Z", kind: "space" as const }],
+        },
+      ],
+    } as unknown as Scenario;
+    expect(validateExplainerFields(good)).toEqual([]);
+  });
+  it("rejects unknown highlight", () => {
+    const bad = {
+      ...base,
+      keyframes: [{ ...base.keyframes[0], highlight: "nope" }],
+    } as unknown as Scenario;
+    expect(validateExplainerFields(bad)).toContainEqual(
+      expect.stringContaining("unknown player nope"),
+    );
+  });
+  it("rejects unknown link from and to", () => {
+    const bad = {
+      ...base,
+      keyframes: [
+        { ...base.keyframes[0], links: [{ from: "nope", to: "p2", style: "solid" as const }] },
+      ],
+    } as unknown as Scenario;
+    expect(validateExplainerFields(bad)).toContainEqual(
+      expect.stringContaining("link from unknown player nope"),
+    );
+    const bad2 = {
+      ...base,
+      keyframes: [
+        { ...base.keyframes[0], links: [{ from: "p1", to: "nope", style: "solid" as const }] },
+      ],
+    } as unknown as Scenario;
+    expect(validateExplainerFields(bad2)).toContainEqual(
+      expect.stringContaining("link to unknown player nope"),
+    );
+  });
+  it("rejects zone outside pitch", () => {
+    const bad = {
+      ...base,
+      keyframes: [
+        {
+          ...base.keyframes[0],
+          zones: [{ x: 90, y: 1, width: 2, height: 2, label: "Z", kind: "space" as const }],
+        },
+      ],
+    } as unknown as Scenario;
+    expect(validateExplainerFields(bad)).toContainEqual(expect.stringContaining("outside pitch"));
   });
 });
