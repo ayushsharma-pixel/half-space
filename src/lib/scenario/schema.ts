@@ -1,5 +1,5 @@
 import z from "zod";
-import { MAX_BYTES } from "./constants";
+import { MAX_BYTES, MAX_TEAM_SIZE_OPEN, MAX_TEAM_SIZE_SET_PIECE, SPEED_CEILING } from "./constants";
 
 const PitchSchema = z.object({
   length: z.number().min(20).max(105),
@@ -140,6 +140,72 @@ export function validateExplainerFields(scenario: Scenario): string[] {
           errors.push(`keyframe ${kf.t}: zone ${zone.label} outside pitch`);
         }
       }
+    }
+  }
+  return errors;
+}
+
+export function validateScenario(scenario: Scenario): string[] {
+  const errors: string[] = [];
+  const playerIds = new Set(scenario.players.map((p) => p.id));
+  if (playerIds.size !== scenario.players.length) {
+    errors.push("duplicate player id");
+  }
+  const teamCounts = new Map<string, number>();
+  for (const pl of scenario.players) {
+    teamCounts.set(pl.team, (teamCounts.get(pl.team) ?? 0) + 1);
+  }
+  const maxTeam = scenario.setPiece ? MAX_TEAM_SIZE_SET_PIECE : MAX_TEAM_SIZE_OPEN;
+  for (const [team, count] of teamCounts) {
+    if (count > maxTeam) {
+      errors.push(`team ${team} has ${count} players, max ${maxTeam}`);
+    }
+  }
+  for (const [id, lim] of Object.entries(scenario.speedLimits ?? {})) {
+    if (!(lim.amber > 0) || !(lim.red > lim.amber) || !(lim.red <= SPEED_CEILING)) {
+      errors.push(`speedLimits for ${id}: require 0 < amber < red <= ${SPEED_CEILING} m/s`);
+    }
+  }
+  let prevT: number | null = null;
+  for (const kf of scenario.keyframes) {
+    const t = Number(kf.t);
+    if (!Number.isFinite(t)) {
+      errors.push(`keyframe ${kf.t}: time is not finite`);
+    } else if (prevT !== null && t <= prevT) {
+      errors.push(`keyframe ${t}: times must strictly increase`);
+    }
+    prevT = t;
+    const ids = new Set(kf.players.map((p) => p.id));
+    if (ids.size !== kf.players.length) {
+      errors.push(`keyframe ${kf.t}: duplicate player id in keyframe`);
+    }
+    for (const p of kf.players) {
+      if (!playerIds.has(p.id)) {
+        errors.push(`keyframe ${kf.t}: unknown player ${p.id}`);
+      }
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+        errors.push(`keyframe ${kf.t}: player ${p.id} position is not finite`);
+      }
+      if (p.x < 0 || p.x > scenario.pitch.length || p.y < 0 || p.y > scenario.pitch.width) {
+        errors.push(`keyframe ${kf.t}: player ${p.id} outside pitch`);
+      }
+    }
+    if (kf.players.length !== scenario.players.length) {
+      errors.push(`keyframe ${kf.t}: missing player`);
+    }
+    if (!Number.isFinite(kf.ball.x) || !Number.isFinite(kf.ball.y)) {
+      errors.push(`keyframe ${kf.t}: ball position is not finite`);
+    }
+    if (kf.ball.z !== undefined && !Number.isFinite(kf.ball.z)) {
+      errors.push(`keyframe ${kf.t}: ball height is not finite`);
+    }
+    if (
+      kf.ball.x < 0 ||
+      kf.ball.x > scenario.pitch.length ||
+      kf.ball.y < 0 ||
+      kf.ball.y > scenario.pitch.width
+    ) {
+      errors.push(`keyframe ${kf.t}: ball outside pitch`);
     }
   }
   return errors;
