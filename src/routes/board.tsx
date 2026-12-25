@@ -1,26 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { exampleScenario } from "@/lib/scenario/example";
-import { sampleScenario } from "@/lib/scenario/sample";
-import { contrastColor } from "@/lib/geometry";
-import { MAX_TEAM_SIZE_OPEN } from "@/lib/scenario/constants";
 import type { Scenario } from "@/lib/scenario/schema";
-
-const COLOUR_SWATCHES = [
-  "#E5432D",
-  "#4DA3FF",
-  "#22C55E",
-  "#F59E0B",
-  "#A855F7",
-  "#EC4899",
-  "#06B6D4",
-  "#84CC16",
-] as const;
-
-const PITCH_PRESETS = [
-  { name: "Mini", length: 40, width: 30 },
-  { name: "Small-sided", length: 60, width: 40 },
-] as const;
+import { Editor } from "@/components/board/Editor";
+import { ReplayBoard } from "@/components/board/ReplayBoard";
 
 export const Route = createFileRoute("/board")({
   component: Board,
@@ -39,9 +22,32 @@ function Board() {
   const [pitchSize, setPitchSize] = useState({ length: 40, width: 30 });
   const [trailEnabled, setTrailEnabled] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const raf = useRef<number | null>(null);
-  const last = useRef<number | null>(null);
-  const trailRef = useRef<Map<string, { x: number; y: number; t: number }[]>>(new Map());
+  const [mode, setMode] = useState<"Replay" | "Edit">(() => {
+    if (typeof window === "undefined") return "Replay";
+    try {
+      const v = localStorage.getItem("half-space-editor-mode-v1");
+      return v === "Edit" ? "Edit" : "Replay";
+    } catch {
+      return "Replay";
+    }
+  });
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("half-space-editor-mode-v1", mode);
+    } catch {
+      // best effort
+    }
+  }, [mode]);
 
   const scenario: Scenario = {
     ...exampleScenario,
@@ -77,318 +83,57 @@ function Board() {
     })),
   };
 
-  const sample = sampleScenario(scenario, time);
   const maxT = scenario.keyframes[scenario.keyframes.length - 1].t;
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  useEffect(() => {
-    if (!playing || reducedMotion) return;
-    const loop = (now: number) => {
-      if (last.current == null) last.current = now;
-      const dt = (now - last.current) / 1000;
-      last.current = now;
-      setTime((t) => {
-        const nt = t + dt * speed;
-        if (nt >= maxT) {
-          setPlaying(false);
-          return maxT;
-        }
-        return nt;
-      });
-      raf.current = requestAnimationFrame(loop);
-    };
-    raf.current = requestAnimationFrame(loop);
-    return () => {
-      if (raf.current) cancelAnimationFrame(raf.current);
-      last.current = null;
-    };
-  }, [playing, speed, maxT, reducedMotion]);
-
-  useEffect(() => {
-    if (!trailEnabled || reducedMotion) {
-      trailRef.current.clear();
-      return;
-    }
-    for (const p of sample.players) {
-      const arr = trailRef.current.get(p.id) ?? [];
-      arr.push({ x: p.x, y: p.y, t: time });
-      const cutoff = time - 2;
-      trailRef.current.set(
-        p.id,
-        arr.filter((pt) => pt.t >= cutoff),
-      );
-    }
-  }, [sample.players, time, trailEnabled, reducedMotion]);
-
-  const handleColourChange = (teamId: "A" | "B", colour: string) => {
-    setTeamColours((c) => ({ ...c, [teamId]: colour }));
-  };
-
-  const handleTeamNameChange = (teamId: "A" | "B", name: string) => {
-    setTeamNames((n) => ({ ...n, [teamId]: name.slice(0, 20) }));
-  };
-
-  const handleTeamSizeChange = (teamId: "A" | "B", delta: number) => {
-    setTeamSizes((s) => {
-      const next = Math.min(MAX_TEAM_SIZE_OPEN, Math.max(1, s[teamId] + delta));
-      return { ...s, [teamId]: next };
-    });
-  };
-
-  const handlePitchChange = (preset: { name: string; length: number; width: number }) => {
-    setPitchSize({ length: preset.length, width: preset.width });
-    setTime(0);
-    setPlaying(false);
-  };
 
   return (
     <main id="main-content" tabIndex={-1} className="p-6">
       <h1 className="text-2xl font-bold">Board</h1>
       <p className="text-sm text-muted">Illustrative example</p>
 
-      <div className="mt-4 flex flex-wrap gap-4">
-        {scenario.teams.map((team) => (
-          <fieldset key={team.id} className="flex flex-col gap-2 border rounded p-3 min-w-[200px]">
-            <legend className="text-sm font-medium">{team.name}</legend>
-            <div className="flex items-center gap-2">
-              <label className="text-sm">Name:</label>
-              <input
-                type="text"
-                value={teamNames[team.id as "A" | "B"]}
-                onChange={(e) => handleTeamNameChange(team.id as "A" | "B", e.target.value)}
-                maxLength={20}
-                className="flex-1 px-2 py-1 border rounded text-sm"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-sm">Size:</label>
-              <button
-                onClick={() => handleTeamSizeChange(team.id as "A" | "B", -1)}
-                disabled={teamSizes[team.id as "A" | "B"] <= 1}
-                aria-label="Decrease"
-                className="px-2 py-1 border rounded text-sm"
-              >
-                −
-              </button>
-              <span className="w-8 text-center" aria-live="polite">
-                {teamSizes[team.id as "A" | "B"]}
-              </span>
-              <button
-                onClick={() => handleTeamSizeChange(team.id as "A" | "B", 1)}
-                disabled={teamSizes[team.id as "A" | "B"] >= MAX_TEAM_SIZE_OPEN}
-                aria-label="Increase"
-                className="px-2 py-1 border rounded text-sm"
-              >
-                +
-              </button>
-              {teamSizes[team.id as "A" | "B"] >= MAX_TEAM_SIZE_OPEN && (
-                <span className="text-xs text-muted">Max reached</span>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-sm">Colour:</label>
-              <div className="flex gap-1" role="group" aria-label={`${team.name} colour`}>
-                {COLOUR_SWATCHES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => handleColourChange(team.id as "A" | "B", c)}
-                    style={{ backgroundColor: c, width: 24, height: 24, borderRadius: 4 }}
-                    className={
-                      teamColours[team.id as "A" | "B"] === c ? "ring-2 ring-offset-2" : ""
-                    }
-                    aria-pressed={teamColours[team.id as "A" | "B"] === c}
-                    aria-label={`${team.name} colour ${c}`}
-                  />
-                ))}
-              </div>
-            </div>
-          </fieldset>
-        ))}
-      </div>
-
-      <div className="mt-4 flex gap-4 flex-wrap">
-        <fieldset className="flex items-center gap-2 border rounded p-2">
-          <legend className="text-sm font-medium">Pitch</legend>
-          {PITCH_PRESETS.map((preset) => (
-            <button
-              key={preset.name}
-              type="button"
-              onClick={() => handlePitchChange(preset)}
-              className={`px-3 py-1 text-sm rounded ${pitchSize.length === preset.length ? "bg-primary text-primary-foreground" : "bg-muted"}`}
-            >
-              {preset.name} ({preset.length}×{preset.width})
-            </button>
-          ))}
-        </fieldset>
-        <fieldset className="flex items-center gap-2 border rounded p-2">
-          <legend className="text-sm font-medium">Trail</legend>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={trailEnabled}
-              onChange={(e) => setTrailEnabled(e.target.checked)}
-              disabled={reducedMotion}
-            />
-            <span className="text-sm">Enabled</span>
-            {reducedMotion && <span className="text-xs text-muted">(off in reduced motion)</span>}
-          </label>
-        </fieldset>
-      </div>
-
-      <div className="mt-4 flex gap-4 text-sm" role="img" aria-label="Team legend">
-        {scenario.teams.map((team) => (
-          <span
-            key={team.id}
-            className="flex items-center gap-1"
-            style={{ color: teamColours[team.id as "A" | "B"] }}
-          >
-            <span style={{ fontSize: "1.2em" }}>\u25CF</span>
-            {teamNames[team.id as "A" | "B"]}
-          </span>
-        ))}
-      </div>
-
-      <svg
-        viewBox={`0 0 ${scenario.pitch.length} ${scenario.pitch.width}`}
-        className="mt-4 h-80 w-full border"
-        role="group"
-        aria-label="Tactical pitch showing 2v2 give-and-go scenario"
-      >
-        {trailEnabled && !reducedMotion && (
-          <g strokeWidth={0.4} opacity={0.3}>
-            {Array.from(trailRef.current.entries()).map(([id, points]) => {
-              const player = scenario.players.find((pl) => pl.id === id);
-              const team = scenario.teams.find((t) => t.id === player?.team);
-              const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
-              if (points.length < 2) return null;
-              return (
-                <polyline
-                  key={id}
-                  points={points.map((pt) => `${pt.x},${pt.y}`).join(" ")}
-                  fill="none"
-                  stroke={colour}
-                />
-              );
-            })}
-          </g>
-        )}
-        {sample.players.map((p) => {
-          const player = scenario.players.find((pl) => pl.id === p.id);
-          const team = scenario.teams.find((t) => t.id === player?.team);
-          const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
-          const textColour = contrastColor(colour);
-          return (
-            <g key={p.id}>
-              <circle cx={p.x} cy={p.y} r={1.2} fill={colour} />
-              <line
-                x1={p.x}
-                y1={p.y}
-                x2={p.x + Math.cos(p.facing) * 2}
-                y2={p.y + Math.sin(p.facing) * 2}
-                stroke={textColour}
-                strokeWidth={0.3}
-              />
-              <text
-                x={p.x}
-                y={p.y + 0.5}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                fontSize="1.5"
-                fill={textColour}
-                fontFamily="monospace"
-                fontWeight="bold"
-              >
-                {player?.number ?? player?.label}
-              </text>
-            </g>
-          );
-        })}
-        <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#EDEBDD" />
-      </svg>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button onClick={() => setPlaying((p) => !p)} disabled={reducedMotion && !playing}>
-          {playing ? "Pause" : reducedMotion ? "Play (reduced motion)" : "Play"}
+      <div className="mb-4 flex items-center gap-2">
+        <button
+          onClick={() => setMode("Replay")}
+          aria-pressed={mode !== "Edit"}
+          className="px-3 py-1 border rounded text-sm"
+        >
+          Replay
         </button>
         <button
-          onClick={() => {
-            setPlaying(false);
-            setTime(0);
-          }}
+          onClick={() => setMode("Edit")}
+          aria-pressed={mode === "Edit"}
+          className={`px-3 py-1 border rounded text-sm ${mode === "Edit" ? "bg-primary text-primary-foreground" : ""}`}
         >
-          Restart
+          Edit
         </button>
-        {[0.25, 0.5, 1, 2].map((s) => (
-          <button
-            key={s}
-            onClick={() => setSpeed(s)}
-            className={speed === s ? "font-bold underline" : ""}
-          >
-            {s}x
-          </button>
-        ))}
+        <span className="ml-4 text-xs text-muted" aria-live="polite">
+          {mode === "Edit" ? "Edit mode" : "Replay mode"}
+        </span>
       </div>
 
-      <input
-        type="range"
-        min={0}
-        max={maxT}
-        step={0.01}
-        value={time}
-        onChange={(e) => setTime(Number(e.target.value))}
-        className="mt-4 w-full"
-        aria-label="Playback position"
-      />
-      <p className="mt-2 font-mono text-sm" aria-live="polite">
-        {time.toFixed(2)}s
-      </p>
-
-      <div className="mt-4 p-3 border rounded bg-muted/30">
-        <h3 className="font-medium mb-2">Speed limits in force</h3>
-        <ul className="text-sm space-y-1">
-          {scenario.players.map((pl) => {
-            const team = scenario.teams.find((t) => t.id === pl.team);
-            const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
-            const limits = scenario.speedLimits?.[pl.id] ?? { amber: 7.5, red: 9.5 };
-            return (
-              <li key={pl.id} className="flex items-center gap-2" style={{ color: colour }}>
-                <span style={{ fontSize: "1.2em" }}>\u25CF</span>
-                <span>
-                  Player {pl.number} ({pl.role ?? "general"}): amber {limits.amber} m/s, red{" "}
-                  {limits.red} m/s
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      {sample.violations.length > 0 && (
-        <div
-          className="mt-4 p-3 border border-red-500/30 bg-red-500/10 rounded"
-          role="alert"
-          aria-live="polite"
-        >
-          <h3 className="font-medium text-red-400 mb-2 flex items-center gap-1">
-            <span>\u26A0\uFE0F</span> Speed violations
-          </h3>
-          <ul className="text-sm space-y-1">
-            {sample.violations.map((v, i) => (
-              <li key={i} className="flex items-center gap-1">
-                <span>\u26A0\uFE0F</span>
-                <span>{v}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {mode === "Edit" ? (
+        <Editor mode={mode} onModeChange={setMode} />
+      ) : (
+        <ReplayBoard
+          scenario={scenario}
+          teamColours={teamColours}
+          setTeamColours={setTeamColours}
+          teamNames={teamNames}
+          setTeamNames={setTeamNames}
+          teamSizes={teamSizes}
+          setTeamSizes={setTeamSizes}
+          pitchSize={pitchSize}
+          setPitchSize={setPitchSize}
+          playing={playing}
+          setPlaying={setPlaying}
+          speed={speed}
+          setSpeed={setSpeed}
+          time={time}
+          setTime={setTime}
+          trailEnabled={trailEnabled}
+          setTrailEnabled={setTrailEnabled}
+          reducedMotion={reducedMotion}
+          maxT={maxT}
+        />
       )}
     </main>
   );
