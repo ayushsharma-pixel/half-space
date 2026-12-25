@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Scenario } from "@/lib/scenario/schema";
+import { sampleScenario } from "@/lib/scenario/sample";
 import {
   dragEntity,
   addKeyframe,
@@ -241,6 +242,17 @@ describe("history", () => {
   });
 });
 
+describe("speed warnings after edits", () => {
+  it("recomputes warnings when a keyframe is dragged", () => {
+    const before = sampleScenario(base, 0.5).violations;
+    expect(before.some((v) => v.startsWith("Player 1"))).toBe(true);
+    const slowed = dragEntity(base, "p1", 12, 10, base.keyframes[0].t);
+    const after = sampleScenario(slowed, 0.5).violations;
+    expect(after.some((v) => v.startsWith("Player 1"))).toBe(false);
+    const restored = dragEntity(slowed, "p1", 10, 10, base.keyframes[0].t);
+    expect(sampleScenario(restored, 0.5).violations).toEqual(before);
+  });
+});
 describe("export/import", () => {
   it("export/import round trip", () => {
     const json = exportScenario(base);

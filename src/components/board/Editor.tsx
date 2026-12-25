@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { exampleScenario } from "@/lib/scenario/example";
 import { sampleScenario } from "@/lib/scenario/sample";
-import { contrastColor } from "@/lib/geometry";
+import { clientToPitch, contrastColor } from "@/lib/geometry";
+import { loadSavedScenario, saveScenario } from "@/lib/scenario/persistence";
 import type { Scenario } from "@/lib/scenario/schema";
 import {
   addKeyframe,
@@ -23,29 +24,6 @@ import {
 
 const STEP = 0.5;
 const SHIFT_STEP = 2;
-const STORAGE_KEY = "half-space-editor-scenario-v1";
-
-function loadSaved(): Scenario | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const result = importScenario(raw);
-    if (result.scenario) return result.scenario;
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-function saveScenario(scenario: Scenario): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, exportScenario(scenario));
-  } catch {
-    // storage full or blocked: best effort
-  }
-}
 
 function newMiniScenario(): Scenario {
   return {
@@ -93,8 +71,7 @@ interface EditorProps {
 }
 
 export function Editor({ mode, onModeChange }: EditorProps) {
-  const saved = loadSaved();
-  const [scenario, setScenario] = useState<Scenario>(() => saved ?? exampleScenario);
+  const [scenario, setScenario] = useState<Scenario>(() => loadSavedScenario() ?? exampleScenario);
   const [history, setHistory] = useState<History>(createHistory(scenario));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [time, setTime] = useState(0);
@@ -102,7 +79,14 @@ export function Editor({ mode, onModeChange }: EditorProps) {
   const [confirm, setConfirm] = useState<"reset" | "new" | null>(null);
   const [timeInput, setTimeInput] = useState("");
   const svgRef = useRef<SVGSVGElement>(null);
-  const dragStart = useRef<{ id: string } | null>(null);
+  const drag = useRef<{
+    id: string;
+    pointerId: number;
+    grabX: number;
+    grabY: number;
+    lastX: number;
+    lastY: number;
+  } | null>(null);
   const isTyping = useRef(false);
 
   useEffect(() => {
@@ -167,6 +151,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
   const maxT = useMemo(() => scenario.keyframes[scenario.keyframes.length - 1].t, [scenario]);
   const sample = useMemo(() => sampleScenario(scenario, time), [scenario, time]);
   const violations = sample.violations;
+  const viewBox = { x: 0, y: 0, width: scenario.pitch.length, height: scenario.pitch.width };
 
   const canUndo = history.past.length > 0;
   const canRedo = history.future.length > 0;
@@ -315,40 +300,53 @@ export function Editor({ mode, onModeChange }: EditorProps) {
 
   const handlePointerDown = (e: React.PointerEvent<SVGGElement>, id: string) => {
     e.preventDefault();
-    svgRef.current?.setPointerCapture(e.pointerId);
-    dragStart.current = { id };
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    const pointer = clientToPitch(e.clientX, e.clientY, rect, viewBox, scenario.pitch);
+    const entity = id === "ball" ? sample.ball : sample.players.find((p) => p.id === id);
+    if (!entity || !Number.isFinite(entity.x) || !Number.isFinite(entity.y)) return;
+    if (!Number.isFinite(pointer.x) || !Number.isFinite(pointer.y)) return;
+    drag.current = {
+      id,
+      pointerId: e.pointerId,
+      grabX: pointer.x - entity.x,
+      grabY: pointer.y - entity.y,
+      lastX: entity.x,
+      lastY: entity.y,
+    };
+    if (typeof svg.setPointerCapture === "function") svg.setPointerCapture(e.pointerId);
     setSelectedId(id);
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!dragStart.current || !svgRef.current) return;
+    const state = drag.current;
+    if (!state || !svgRef.current || state.pointerId !== e.pointerId) return;
     e.preventDefault();
     const rect = svgRef.current.getBoundingClientRect();
-    const pitchX = Math.max(
-      0,
-      Math.min(
-        scenario.pitch.length,
-        ((e.clientX - rect.left) / rect.width) * scenario.pitch.length,
-      ),
-    );
-    const pitchY = Math.max(
-      0,
-      Math.min(scenario.pitch.width, ((e.clientY - rect.top) / rect.height) * scenario.pitch.width),
-    );
-    const updated = dragEntity(scenario, dragStart.current.id, pitchX, pitchY, time);
+    const pointer = clientToPitch(e.clientX, e.clientY, rect, viewBox, scenario.pitch);
+    const nextX = pointer.x - state.grabX;
+    const nextY = pointer.y - state.grabY;
+    if (!Number.isFinite(nextX) || !Number.isFinite(nextY)) return;
+    if (nextX === state.lastX && nextY === state.lastY) return;
+    state.lastX = nextX;
+    state.lastY = nextY;
+    const updated = dragEntity(scenario, state.id, nextX, nextY, time);
+    if (updated === scenario) return;
     setScenario(updated);
     setHistory(historyPush(history, updated));
   };
 
-  const handlePointerUp = () => {
-    dragStart.current = null;
-    if (svgRef.current) {
-      try {
-        svgRef.current.releasePointerCapture(0);
-      } catch {
-        /* no capture */
-      }
+  const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    const state = drag.current;
+    if (!state) return;
+    if (
+      typeof svgRef.current?.hasPointerCapture === "function" &&
+      svgRef.current.hasPointerCapture(e.pointerId)
+    ) {
+      svgRef.current.releasePointerCapture(e.pointerId);
     }
+    drag.current = null;
   };
 
   return (
@@ -594,8 +592,9 @@ export function Editor({ mode, onModeChange }: EditorProps) {
       {mode === "Edit" && (
         <svg
           ref={svgRef}
-          viewBox={`0 0 ${scenario.pitch.length} ${scenario.pitch.width}`}
+          viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
           className="h-80 w-full border"
+          style={{ touchAction: "none" }}
           role="group"
           aria-label="Editable tactical pitch"
           onPointerMove={handlePointerMove}
