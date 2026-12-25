@@ -1,0 +1,664 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { exampleScenario } from "@/lib/scenario/example";
+import { sampleScenario } from "@/lib/scenario/sample";
+import { contrastColor } from "@/lib/geometry";
+import type { Scenario } from "@/lib/scenario/schema";
+import {
+  addKeyframe,
+  createHistory,
+  deleteKeyframe,
+  dragEntity,
+  duplicateKeyframe,
+  exportScenario,
+  historyPush,
+  historyRedo,
+  historyUndo,
+  importScenario,
+  setCaption,
+  setHighlight,
+  setKeyframeTime,
+  setTag,
+  type History,
+} from "@/lib/scenario/edit";
+
+const STEP = 0.5;
+const SHIFT_STEP = 2;
+const STORAGE_KEY = "half-space-editor-scenario-v1";
+
+function loadSaved(): Scenario | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const result = importScenario(raw);
+    if (result.scenario) return result.scenario;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function saveScenario(scenario: Scenario): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(STORAGE_KEY, exportScenario(scenario));
+  } catch {
+    // storage full or blocked: best effort
+  }
+}
+
+function newMiniScenario(): Scenario {
+  return {
+    version: 2,
+    title: "New scenario",
+    pitch: { length: 40, width: 30 },
+    teams: [
+      { id: "A", name: "Team A", colour: "#E5432D", attacks: "right" },
+      { id: "B", name: "Team B", colour: "#4DA3FF", attacks: "left" },
+    ],
+    players: [
+      { id: "a1", team: "A", label: "1", number: 1, role: "FWD" },
+      { id: "a2", team: "A", label: "2", number: 2, role: "MID" },
+      { id: "b1", team: "B", label: "1", number: 1, role: "DEF" },
+      { id: "b2", team: "B", label: "2", number: 2, role: "DEF" },
+    ],
+    keyframes: [
+      {
+        t: 0,
+        players: [
+          { id: "a1", x: 10, y: 10 },
+          { id: "a2", x: 12, y: 12 },
+          { id: "b1", x: 20, y: 10 },
+          { id: "b2", x: 22, y: 12 },
+        ],
+        ball: { x: 10, y: 10 },
+      },
+      {
+        t: 1,
+        players: [
+          { id: "a1", x: 16, y: 9 },
+          { id: "a2", x: 14, y: 13 },
+          { id: "b1", x: 18, y: 10 },
+          { id: "b2", x: 21, y: 12 },
+        ],
+        ball: { x: 18, y: 10 },
+      },
+    ],
+  };
+}
+
+interface EditorProps {
+  mode: "Replay" | "Edit";
+  onModeChange: (mode: "Replay" | "Edit") => void;
+}
+
+export function Editor({ mode, onModeChange }: EditorProps) {
+  const saved = loadSaved();
+  const [scenario, setScenario] = useState<Scenario>(() => saved ?? exampleScenario);
+  const [history, setHistory] = useState<History>(createHistory(scenario));
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [time, setTime] = useState(0);
+  const [announce, setAnnounce] = useState("");
+  const [confirm, setConfirm] = useState<"reset" | "new" | null>(null);
+  const [timeInput, setTimeInput] = useState("");
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dragStart = useRef<{ id: string } | null>(null);
+  const isTyping = useRef(false);
+
+  useEffect(() => {
+    if (mode === "Edit") saveScenario(scenario);
+  }, [scenario, mode]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !isTyping.current) {
+        if (e.key === "z") {
+          e.preventDefault();
+          const u = historyUndo(history);
+          if (u) {
+            setHistory(u.history);
+            setScenario(u.present);
+            setAnnounce("undone");
+          }
+          return;
+        }
+        if (e.key === "y") {
+          e.preventDefault();
+          const r = historyRedo(history);
+          if (r) {
+            setHistory(r.history);
+            setScenario(r.present);
+            setAnnounce("redone");
+          }
+          return;
+        }
+      }
+      if (!selectedId) return;
+      const step = e.shiftKey ? SHIFT_STEP : STEP;
+      let dx = 0,
+        dy = 0;
+      if (e.key === "ArrowLeft") dx = -step;
+      else if (e.key === "ArrowRight") dx = step;
+      else if (e.key === "ArrowUp") dy = -step;
+      else if (e.key === "ArrowDown") dy = step;
+      else return;
+      e.preventDefault();
+      const last = scenario.keyframes[scenario.keyframes.length - 1];
+      let nx = 0,
+        ny = 0;
+      if (selectedId === "ball") {
+        nx = last.ball.x + dx;
+        ny = last.ball.y + dy;
+      } else {
+        const p = last.players.find((pl) => pl.id === selectedId);
+        if (!p) return;
+        nx = p.x + dx;
+        ny = p.y + dy;
+      }
+      const updated = dragEntity(scenario, selectedId, nx, ny, time);
+      setScenario(updated);
+      setHistory(historyPush(history, updated));
+      setAnnounce(`moved ${selectedId}`);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [history, scenario, selectedId, time]);
+
+  const maxT = useMemo(() => scenario.keyframes[scenario.keyframes.length - 1].t, [scenario]);
+  const sample = useMemo(() => sampleScenario(scenario, time), [scenario, time]);
+  const violations = sample.violations;
+
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
+
+  const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setTimeInput(e.target.value);
+    const v = Number(e.target.value);
+    if (Number.isFinite(v)) setTime(Math.max(0, Math.min(maxT, v)));
+  };
+
+  const handleAddKeyframe = () => {
+    const next = addKeyframe(scenario, time);
+    setScenario(next);
+    setHistory(historyPush(history, next));
+    setAnnounce("keyframe added");
+  };
+
+  const handleDuplicate = (index: number) => {
+    const next = duplicateKeyframe(scenario, index);
+    if (next === scenario) return;
+    setScenario(next);
+    setHistory(historyPush(history, next));
+    setAnnounce("keyframe duplicated");
+  };
+
+  const handleDelete = (index: number) => {
+    const next = deleteKeyframe(scenario, index);
+    if (next === scenario) return;
+    setScenario(next);
+    setHistory(historyPush(history, next));
+    setAnnounce("keyframe deleted");
+  };
+
+  const handleSetTime = (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = Number(e.target.value);
+    if (!Number.isFinite(v)) return;
+    const res = setKeyframeTime(scenario, index, v);
+    if (res.error) {
+      setAnnounce(res.error);
+      return;
+    }
+    setScenario(res.scenario);
+    setHistory(historyPush(history, res.scenario));
+  };
+
+  const handleCaption = (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const res = setCaption(scenario, index, e.target.value);
+    if (res.error) {
+      setAnnounce(res.error);
+      return;
+    }
+    setScenario(res.scenario);
+    setHistory(historyPush(history, res.scenario));
+  };
+
+  const handleTag = (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const res = setTag(scenario, index, e.target.value);
+    if (res.error) {
+      setAnnounce(res.error);
+      return;
+    }
+    setScenario(res.scenario);
+    setHistory(historyPush(history, res.scenario));
+  };
+
+  const handleHighlight = (index: number, id: string) => {
+    const cur = scenario.keyframes[index].highlight;
+    const next = cur === id ? undefined : id;
+    const res = setHighlight(scenario, index, next);
+    setScenario(res.scenario);
+    setHistory(historyPush(history, res.scenario));
+    setAnnounce(`highlight ${next ?? "cleared"}`);
+  };
+
+  const handleUndo = () => {
+    const u = historyUndo(history);
+    if (!u) return;
+    setHistory(u.history);
+    setScenario(u.present);
+    setAnnounce("undone");
+  };
+
+  const handleRedo = () => {
+    const r = historyRedo(history);
+    if (!r) return;
+    setHistory(r.history);
+    setScenario(r.present);
+    setAnnounce("redone");
+  };
+
+  const handleReset = () => setConfirm("reset");
+  const doReset = () => {
+    setScenario(exampleScenario);
+    setHistory(createHistory(exampleScenario));
+    setTime(0);
+    setSelectedId(null);
+    setConfirm(null);
+    setAnnounce("reset to example");
+  };
+
+  const handleNew = () => setConfirm("new");
+  const doNew = () => {
+    const next = newMiniScenario();
+    setScenario(next);
+    setHistory(createHistory(next));
+    setTime(0);
+    setSelectedId(null);
+    setConfirm(null);
+    setAnnounce("new scenario");
+  };
+
+  const handleExport = () => {
+    const blob = new Blob([exportScenario(scenario)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "scenario.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    setAnnounce("exported");
+  };
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = importScenario(reader.result as string);
+      if (result.errors.length > 0) {
+        setAnnounce(result.errors.join("; "));
+        return;
+      }
+      if (!result.scenario) {
+        setAnnounce("import failed");
+        return;
+      }
+      setScenario(result.scenario);
+      setHistory(createHistory(result.scenario));
+      setTime(0);
+      setSelectedId(null);
+      setAnnounce("imported");
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<SVGGElement>, id: string) => {
+    e.preventDefault();
+    svgRef.current?.setPointerCapture(e.pointerId);
+    dragStart.current = { id };
+    setSelectedId(id);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!dragStart.current || !svgRef.current) return;
+    e.preventDefault();
+    const rect = svgRef.current.getBoundingClientRect();
+    const pitchX = Math.max(
+      0,
+      Math.min(
+        scenario.pitch.length,
+        ((e.clientX - rect.left) / rect.width) * scenario.pitch.length,
+      ),
+    );
+    const pitchY = Math.max(
+      0,
+      Math.min(scenario.pitch.width, ((e.clientY - rect.top) / rect.height) * scenario.pitch.width),
+    );
+    const updated = dragEntity(scenario, dragStart.current.id, pitchX, pitchY, time);
+    setScenario(updated);
+    setHistory(historyPush(history, updated));
+  };
+
+  const handlePointerUp = () => {
+    dragStart.current = null;
+    if (svgRef.current) {
+      try {
+        svgRef.current.releasePointerCapture(0);
+      } catch {
+        /* no capture */
+      }
+    }
+  };
+
+  return (
+    <div className="p-6 space-y-4" id="editor">
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => onModeChange("Replay")}
+          aria-pressed={mode !== "Edit"}
+          className="px-3 py-1 border rounded text-sm"
+        >
+          Replay
+        </button>
+        <button
+          onClick={() => onModeChange("Edit")}
+          aria-pressed={mode === "Edit"}
+          className={`px-3 py-1 border rounded text-sm ${mode === "Edit" ? "bg-primary text-primary-foreground" : ""}`}
+        >
+          Edit
+        </button>
+        {mode === "Edit" && (
+          <span className="ml-4 text-xs text-muted" aria-live="polite">
+            {announce}
+          </span>
+        )}
+      </div>
+
+      {mode === "Edit" && (
+        <section className="border rounded p-3 bg-muted/30 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              disabled={!canUndo}
+              onClick={handleUndo}
+              title="Undo (Ctrl+Z)"
+              aria-label="Undo"
+            >
+              ↩ Undo
+            </button>
+            <button
+              disabled={!canRedo}
+              onClick={handleRedo}
+              title="Redo (Ctrl+Y)"
+              aria-label="Redo"
+            >
+              ↪ Redo
+            </button>
+            <button onClick={handleExport} aria-label="Export JSON">
+              Export JSON
+            </button>
+            <label className="flex items-center gap-1 cursor-pointer">
+              Import JSON
+              <input type="file" accept=".json" onChange={handleImport} className="sr-only" />
+            </label>
+            <button onClick={handleReset} aria-label="Reset to example">
+              Reset to example
+            </button>
+            <button onClick={handleNew} aria-label="New 2v2 scenario">
+              New scenario
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label className="text-sm">Time:</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              max={maxT}
+              value={timeInput === "" ? time.toFixed(2) : timeInput}
+              onChange={handleTimeChange}
+              onFocus={() => {
+                isTyping.current = true;
+              }}
+              onBlur={() => {
+                isTyping.current = false;
+              }}
+              className="w-20 text-sm border rounded px-1"
+              aria-label="Current time"
+            />
+            <span className="text-xs text-muted">{maxT.toFixed(2)} s max</span>
+            <button onClick={handleAddKeyframe} aria-label="Add keyframe at current time">
+              Add keyframe
+            </button>
+          </div>
+
+          {violations.length > 0 && (
+            <div className="p-2 border border-red-500/30 bg-red-500/10 rounded text-sm text-red-700 space-y-1">
+              <div className="font-medium">Speed warnings</div>
+              {violations.map((v, i) => (
+                <div key={i} className="flex items-center gap-1">
+                  <span>⚠</span>
+                  <span>{v}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="overflow-x-auto border rounded">
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="border-b">
+                  <th className="p-2">Time</th>
+                  <th className="p-2">Caption</th>
+                  <th className="p-2">Tag</th>
+                  <th className="p-2">Highlight</th>
+                  <th className="p-2">Tools</th>
+                </tr>
+              </thead>
+              <tbody>
+                {scenario.keyframes.map((kf, i) => {
+                  const players = scenario.players;
+                  return (
+                    <tr key={i} className="border-b">
+                      <td className="p-2">
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={kf.t.toFixed(2)}
+                          onChange={handleSetTime(i)}
+                          className="w-20 border rounded px-1 text-sm"
+                          aria-label={`Keyframe ${i} time`}
+                          onFocus={() => {
+                            isTyping.current = true;
+                          }}
+                          onBlur={() => {
+                            isTyping.current = false;
+                          }}
+                        />
+                      </td>
+                      <td className="p-2">
+                        <input
+                          type="text"
+                          value={kf.caption ?? ""}
+                          maxLength={80}
+                          onChange={handleCaption(i)}
+                          className="w-full border rounded px-1 text-sm"
+                          aria-label={`Keyframe ${i} caption`}
+                          onFocus={() => {
+                            isTyping.current = true;
+                          }}
+                          onBlur={() => {
+                            isTyping.current = false;
+                          }}
+                        />
+                        <span className="text-xs text-muted block">
+                          {kf.caption?.length ?? 0}/80
+                        </span>
+                      </td>
+                      <td className="p-2">
+                        <input
+                          type="text"
+                          value={kf.tag ?? ""}
+                          maxLength={30}
+                          onChange={handleTag(i)}
+                          className="w-full border rounded px-1 text-sm"
+                          aria-label={`Keyframe ${i} tag`}
+                          onFocus={() => {
+                            isTyping.current = true;
+                          }}
+                          onBlur={() => {
+                            isTyping.current = false;
+                          }}
+                        />
+                        <span className="text-xs text-muted block">{kf.tag?.length ?? 0}/30</span>
+                      </td>
+                      <td className="p-2">
+                        {players.map((pl) => (
+                          <label key={pl.id} className="flex items-center gap-1 cursor-pointer">
+                            <input
+                              type="radio"
+                              checked={kf.highlight === pl.id}
+                              onChange={() => handleHighlight(i, pl.id)}
+                              aria-label={`Highlight ${pl.number} at keyframe ${i}`}
+                            />
+                            <span className="text-xs">{pl.number}</span>
+                          </label>
+                        ))}
+                      </td>
+                      <td className="p-2">
+                        <button
+                          onClick={() => handleDuplicate(i)}
+                          className="px-2 py-1 border rounded text-xs"
+                          aria-label="Duplicate keyframe"
+                        >
+                          dup
+                        </button>
+                        <button
+                          onClick={() => handleDelete(i)}
+                          disabled={scenario.keyframes.length <= 2}
+                          className="px-2 py-1 border rounded text-xs text-red-600"
+                          aria-label="Delete keyframe"
+                        >
+                          del
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {confirm === "reset" && (
+            <div className="p-2 border rounded bg-amber-50/50 text-amber-800 text-sm space-y-2">
+              <div>Reset to the illustrative example? Current edits will be lost.</div>
+              <div className="flex gap-2">
+                <button
+                  onClick={doReset}
+                  className="bg-amber-500 text-white px-3 py-1 rounded text-sm"
+                >
+                  Confirm reset
+                </button>
+                <button
+                  onClick={() => setConfirm(null)}
+                  className="border rounded px-3 py-1 text-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+          {confirm === "new" && (
+            <div className="p-2 border rounded bg-amber-50/50 text-amber-800 text-sm space-y-2">
+              <div>Create a new 2v2 mini pitch scenario? Current edits will be lost.</div>
+              <div className="flex gap-2">
+                <button
+                  onClick={doNew}
+                  className="bg-amber-500 text-white px-3 py-1 rounded text-sm"
+                >
+                  Confirm new
+                </button>
+                <button
+                  onClick={() => setConfirm(null)}
+                  className="border rounded px-3 py-1 text-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {mode === "Edit" && (
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${scenario.pitch.length} ${scenario.pitch.width}`}
+          className="h-80 w-full border"
+          role="group"
+          aria-label="Editable tactical pitch"
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onPointerLeave={handlePointerUp}
+        >
+          {sample.players.map((p) => {
+            const pl = scenario.players.find((pl) => pl.id === p.id);
+            const team = pl ? scenario.teams.find((t) => t.id === pl.team) : null;
+            const colour = team ? team.colour : "#999";
+            const textColour = contrastColor(colour);
+            const selected = selectedId === p.id;
+            return (
+              <g
+                key={p.id}
+                onPointerDown={(e) => handlePointerDown(e, p.id)}
+                role="button"
+                tabIndex={0}
+                aria-label={`Player ${pl?.number ?? p.id}, ${pl?.team ?? ""}, selected ${selected}`}
+                aria-pressed={selected}
+                className="cursor-pointer"
+              >
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={1.2}
+                  fill={selected ? "#fff" : colour}
+                  stroke={textColour}
+                  strokeWidth={selected ? 0.15 : 0.08}
+                />
+                {selected && (
+                  <circle cx={p.x} cy={p.y} r={2} fill="none" stroke="#fff" strokeWidth="0.1" />
+                )}
+                <text
+                  x={p.x}
+                  y={p.y + 0.5}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fontSize="1.5"
+                  fill={textColour}
+                  fontFamily="monospace"
+                  fontWeight="bold"
+                >
+                  {pl?.number ?? p.id}
+                </text>
+              </g>
+            );
+          })}
+          <circle
+            cx={sample.ball.x}
+            cy={sample.ball.y}
+            r={0.6}
+            fill="#EDEBDD"
+            onPointerDown={(e) => handlePointerDown(e, "ball")}
+            role="button"
+            tabIndex={0}
+            aria-label={`Ball, selected ${selectedId === "ball"}`}
+            aria-pressed={selectedId === "ball"}
+            className="cursor-pointer"
+          />
+        </svg>
+      )}
+    </div>
+  );
+}
