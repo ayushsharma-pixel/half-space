@@ -30,6 +30,26 @@ export function clientToPitch(
   return { x: Math.max(0, Math.min(pitch.length, x)), y: Math.max(0, Math.min(pitch.width, y)) };
 }
 
+export function clientToMarkerPosition(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; width: number; height: number },
+  vb: ViewBox,
+  preserveAspectRatio: "xMidYMid meet" | "none" = "xMidYMid meet",
+): { x: number; y: number } {
+  const pt = clientToPitch(
+    clientX,
+    clientY,
+    rect,
+    vb,
+    { length: 100, width: 100 },
+    preserveAspectRatio,
+  );
+  const x = Math.max(0, Math.min(100, pt.x));
+  const y = Math.max(0, Math.min(100, 100 - pt.y));
+  return { x, y };
+}
+
 export const WCAG_MIN_CONTRAST = 4.5;
 
 function parseHex(hex: string): { r: number; g: number; b: number } {

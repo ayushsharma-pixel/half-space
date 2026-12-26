@@ -1,6 +1,6 @@
-import { useRef, useState, type ReactNode, type PointerEvent } from "react";
+import { useRef, type ReactNode } from "react";
 import type { Slot } from "@/lib/formations";
-import { clientToPitch } from "@/lib/geometry";
+import { usePitchDrag } from "@/lib/usePitchDrag";
 
 const W = 68;
 const H = 105;
@@ -55,35 +55,26 @@ const shirtNumbers: Record<string, Record<string, number>> = {
 
 export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZones }: PitchProps) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const [dragId, setDragId] = useState<string | null>(null);
-  const pointerId = useRef<number | null>(null);
-  const grabOffset = useRef<{ x: number; y: number } | null>(null);
-
-  const toPct = (clientX: number, clientY: number) => {
-    const svg = svgRef.current;
-    if (!svg) return null;
-    const rect = svg.getBoundingClientRect();
-    const pt = clientToPitch(clientX, clientY, rect, VIEWBOX, { length: 100, width: 100 });
-    return pt ? { x: Math.min(97, Math.max(3, pt.x)), y: Math.min(97, Math.max(3, pt.y)) } : null;
-  };
-
-  const end = (e: PointerEvent<SVGSVGElement>) => {
-    if (pointerId.current !== e.pointerId) return;
-    if (svgRef.current?.hasPointerCapture(e.pointerId))
-      svgRef.current.releasePointerCapture(e.pointerId);
-    pointerId.current = null;
-    grabOffset.current = null;
-    setDragId(null);
-  };
-
-  const handleMove = (e: PointerEvent<SVGSVGElement>) => {
-    if (!dragId || !onMove || pointerId.current !== e.pointerId) return;
-    e.preventDefault();
-    const pt = toPct(e.clientX, e.clientY);
-    if (pt && grabOffset.current) {
-      onMove(dragId, pt.x - grabOffset.current.x, pt.y - grabOffset.current.y);
-    }
-  };
+  const {
+    dragId,
+    handlePointerDown: hookPointerDown,
+    handlePointerMove,
+    handlePointerUp,
+  } = usePitchDrag({
+    svgRef,
+    viewBox: VIEWBOX,
+    pitch: { length: 100, width: 100 },
+    getPosition: (id) => {
+      const m = markers.find((x) => x.id === id);
+      return m ? { x: m.x, y: m.y } : undefined;
+    },
+    toPointer: (p) => ({ x: p.x, y: 100 - p.y }),
+    toStored: (p) => ({ x: p.x, y: 100 - p.y }),
+    clamp: (p) => ({ x: Math.min(97, Math.max(3, p.x)), y: Math.min(97, Math.max(3, p.y)) }),
+    onMove: (id, x, y) => {
+      onMove?.(id, x, y);
+    },
+  });
 
   const moveSelected = (dx: number, dy: number) => {
     if (!selectedId || !onMove) return;
@@ -104,10 +95,10 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
       style={{ touchAction: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
       role="group"
       aria-label={`Tactical pitch showing ${formation} formation with ${markers.length} player positions`}
-      onPointerMove={handleMove}
-      onPointerUp={end}
-      onPointerCancel={end}
-      onLostPointerCapture={end}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      onLostPointerCapture={handlePointerUp}
       onContextMenu={(e) => e.preventDefault()}
     >
       <defs>
@@ -195,21 +186,8 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
               transformOrigin: "center center",
             }}
             onPointerDown={(e) => {
-              if (pointerId.current !== null) return;
-              e.preventDefault();
               onSelect?.(m.id);
-              if (!onMove) return;
-              const rect = svgRef.current!.getBoundingClientRect();
-              const pt = clientToPitch(e.clientX, e.clientY, rect, VIEWBOX, {
-                length: 100,
-                width: 100,
-              });
-              const pctX = pt ? Math.min(97, Math.max(3, pt.x)) : m.x;
-              const pctY = pt ? Math.min(97, Math.max(3, pt.y)) : m.y;
-              grabOffset.current = { x: pctX - m.x, y: pctY - m.y };
-              svgRef.current?.setPointerCapture(e.pointerId);
-              pointerId.current = e.pointerId;
-              setDragId(m.id);
+              if (onMove) hookPointerDown(e, m.id);
             }}
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft") moveSelected(-1, 0);
