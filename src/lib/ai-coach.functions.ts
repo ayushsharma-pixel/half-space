@@ -1,7 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
+import { env } from "cloudflare:workers";
 import z from "zod";
 import { formations, formationNames } from "./formations";
 import { AI_COACH_LIMITS } from "./ai-coach.constants";
+
+type CloudflareEnv = Record<string, string | undefined>;
+
+function readConfig(): { apiKey?: string; modelName?: string } {
+  const platform = env as CloudflareEnv;
+  return {
+    apiKey: platform.OPENAI_API_KEY ?? process.env["OPENAI_API_KEY"],
+    modelName: platform.AI_COACH_MODEL ?? process.env["AI_COACH_MODEL"],
+  };
+}
 
 const inputSchema = z.object({
   strengths: z
@@ -95,8 +106,7 @@ function checkRateLimit(ip: string): { allowed: boolean; retryAfter?: number } {
 }
 
 export const checkCoachConfiguration = createServerFn({ method: "GET" }).handler(async () => {
-  const apiKey = process.env["OPENAI_API_KEY"];
-  const modelName = process.env["AI_COACH_MODEL"];
+  const { apiKey, modelName } = readConfig();
   return { ok: true, configured: Boolean(apiKey && modelName) };
 });
 
@@ -123,8 +133,7 @@ export const getCoachAdvice = createServerFn({ method: "POST" })
         }
       }
 
-      const apiKey = process.env["OPENAI_API_KEY"];
-      const modelName = process.env["AI_COACH_MODEL"];
+      const { apiKey, modelName } = readConfig();
       if (!apiKey || !modelName) {
         return {
           ok: false,
