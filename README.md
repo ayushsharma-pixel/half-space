@@ -11,3 +11,14 @@ See docs/SPEC.md.
 ## Getting started
 
 Tested with Bun 1.4.5.
+
+## Deploy
+
+Deploy to Cloudflare Workers.
+
+1. Log in: `bunx wrangler login`.
+2. Deploy: `bun run deploy` (builds, then `wrangler deploy`).
+3. Set server secrets, never commit them: `bunx wrangler secret put OPENAI_API_KEY` and `bunx wrangler secret put AI_COACH_MODEL`.
+4. Generate Worker types after changing bindings: `bun run cf-typegen`.
+
+Preview locally with `bun run preview`.
