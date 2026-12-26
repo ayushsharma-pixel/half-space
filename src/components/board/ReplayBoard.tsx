@@ -3,6 +3,7 @@ import { sampleScenario } from "@/lib/scenario/sample";
 import { contrastColor } from "@/lib/geometry";
 import type { Scenario } from "@/lib/scenario/schema";
 import { MAX_TEAM_SIZE_OPEN } from "@/lib/scenario/constants";
+import { DEFAULT_TILT, tiltContainerTransform, tiltMarkerCounterTransform } from "@/lib/explainer";
 
 const COLOUR_SWATCHES = [
   "#E5432D",
@@ -40,6 +41,8 @@ interface ReplayBoardProps {
   setTrailEnabled: (b: boolean) => void;
   reducedMotion: boolean;
   maxT: number;
+  tilt: boolean;
+  onToggleTilt: () => void;
 }
 
 export function ReplayBoard({
@@ -62,6 +65,8 @@ export function ReplayBoard({
   setTrailEnabled,
   reducedMotion,
   maxT,
+  tilt,
+  onToggleTilt,
 }: ReplayBoardProps) {
   const raf = useRef<number | null>(null);
   const last = useRef<number | null>(null);
@@ -242,63 +247,80 @@ export function ReplayBoard({
         ))}
       </div>
 
-      <svg
-        viewBox={`0 0 ${scenario.pitch.length} ${scenario.pitch.width}`}
-        className="mt-4 h-80 w-full border"
-        role="group"
-        aria-label="Tactical pitch showing 2v2 give-and-go scenario"
+      <div
+        className="mt-4"
+        style={{
+          transform: tiltContainerTransform(
+            tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
+          ),
+          transformOrigin: "center",
+        }}
       >
-        {trailEnabled && !reducedMotion && (
-          <g strokeWidth={0.4} opacity={0.3}>
-            {Array.from(trailRef.current.entries()).map(([id, points]) => {
-              const player = scenario.players.find((pl) => pl.id === id);
-              const team = scenario.teams.find((t) => t.id === player?.team);
-              const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
-              if (points.length < 2) return null;
-              return (
-                <polyline
-                  key={id}
-                  points={points.map((pt) => `${pt.x},${pt.y}`).join(" ")}
-                  fill="none"
-                  stroke={colour}
-                />
-              );
-            })}
-          </g>
-        )}
-        {sample.players.map((p) => {
-          const player = scenario.players.find((pl) => pl.id === p.id);
-          const team = scenario.teams.find((t) => t.id === player?.team);
-          const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
-          const textColour = contrastColor(colour);
-          return (
-            <g key={p.id}>
-              <circle cx={p.x} cy={p.y} r={1.2} fill={colour} />
-              <line
-                x1={p.x}
-                y1={p.y}
-                x2={p.x + Math.cos(p.facing) * 2}
-                y2={p.y + Math.sin(p.facing) * 2}
-                stroke={textColour}
-                strokeWidth={0.3}
-              />
-              <text
-                x={p.x}
-                y={p.y + 0.5}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                fontSize="1.5"
-                fill={textColour}
-                fontFamily="monospace"
-                fontWeight="bold"
-              >
-                {player?.number ?? player?.label}
-              </text>
+        <svg
+          viewBox={`0 0 ${scenario.pitch.length} ${scenario.pitch.width}`}
+          className="h-80 w-full border"
+          role="group"
+          aria-label="Tactical pitch showing 2v2 give-and-go scenario"
+        >
+          {trailEnabled && !reducedMotion && (
+            <g strokeWidth={0.4} opacity={0.3}>
+              {Array.from(trailRef.current.entries()).map(([id, points]) => {
+                const player = scenario.players.find((pl) => pl.id === id);
+                const team = scenario.teams.find((t) => t.id === player?.team);
+                const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
+                if (points.length < 2) return null;
+                return (
+                  <polyline
+                    key={id}
+                    points={points.map((pt) => `${pt.x},${pt.y}`).join(" ")}
+                    fill="none"
+                    stroke={colour}
+                  />
+                );
+              })}
             </g>
-          );
-        })}
-        <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#EDEBDD" />
-      </svg>
+          )}
+          {sample.players.map((p) => {
+            const player = scenario.players.find((pl) => pl.id === p.id);
+            const team = scenario.teams.find((t) => t.id === player?.team);
+            const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
+            const textColour = contrastColor(colour);
+            return (
+              <g
+                key={p.id}
+                style={{
+                  transform: tiltMarkerCounterTransform(
+                    tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
+                  ),
+                }}
+              >
+                <circle cx={p.x} cy={p.y} r={1.2} fill={colour} />
+                <line
+                  x1={p.x}
+                  y1={p.y}
+                  x2={p.x + Math.cos(p.facing) * 2}
+                  y2={p.y + Math.sin(p.facing) * 2}
+                  stroke={textColour}
+                  strokeWidth={0.3}
+                />
+                <text
+                  x={p.x}
+                  y={p.y + 0.5}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fontSize="1.5"
+                  fill={textColour}
+                  fontFamily="monospace"
+                  fontWeight="bold"
+                >
+                  {player?.number ?? player?.label}
+                </text>
+              </g>
+            );
+          })}
+          <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#EDEBDD" />
+        </svg>
+      </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <button onClick={() => setPlaying((p) => !p)} disabled={reducedMotion && !playing}>
@@ -321,6 +343,9 @@ export function ReplayBoard({
             {s}x
           </button>
         ))}
+        <button onClick={onToggleTilt} aria-pressed={tilt}>
+          {tilt ? "Top-down" : "Tilted"}
+        </button>
       </div>
 
       <input

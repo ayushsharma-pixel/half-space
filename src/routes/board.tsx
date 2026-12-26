@@ -22,6 +22,7 @@ function Board() {
   const [pitchSize, setPitchSize] = useState({ length: 40, width: 30 });
   const [trailEnabled, setTrailEnabled] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [tilt, setTilt] = useState(false);
   const [mode, setMode] = useState<"Replay" | "Edit">(() => {
     if (typeof window === "undefined") return "Replay";
     try {
@@ -133,6 +134,8 @@ function Board() {
           setTrailEnabled={setTrailEnabled}
           reducedMotion={reducedMotion}
           maxT={maxT}
+          tilt={tilt}
+          onToggleTilt={() => setTilt((t) => !t)}
         />
       )}
     </main>

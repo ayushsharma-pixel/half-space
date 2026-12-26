@@ -42,6 +42,12 @@ describe("Editor persistence and drag", () => {
     });
   });
 
+  it("disables tilt in Edit mode with the Replay note", () => {
+    render(<Editor mode="Edit" onModeChange={() => {}} />);
+    expect(screen.getByRole("button", { name: "Tilt" })).toBeDisabled();
+    expect(screen.getByText("Tilt is available in Replay")).toBeTruthy();
+  });
+
   it("does not change the scenario when a press has no movement", async () => {
     render(<Editor mode="Edit" onModeChange={() => {}} />);
     await waitFor(() => {

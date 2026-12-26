@@ -589,6 +589,13 @@ export function Editor({ mode, onModeChange }: EditorProps) {
         </section>
       )}
 
+      <div className="mt-2 flex items-center gap-2">
+        <button type="button" disabled aria-pressed={false}>
+          Tilt
+        </button>
+        <span className="text-xs text-muted">Tilt is available in Replay</span>
+      </div>
+
       {mode === "Edit" && (
         <svg
           ref={svgRef}
