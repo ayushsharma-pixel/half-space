@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { FormationPreview } from "@/components/FormationPreview";
-import { ScrollReveal } from "@/components/ScrollReveal";
-import { Goals } from "@/components/pitch/Goals";
-import { Backdrop } from "@/components/Backdrop";
-import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
+import { HeroReplay } from "@/components/hero/HeroReplay";
+import {
+  BoardIllustration,
+  ExplainerIllustration,
+  LabIllustration,
+} from "@/components/home/HomeSections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -12,7 +13,8 @@ export const Route = createFileRoute("/")({
       { title: "Half-Space — Beyond the Beautiful Game" },
       {
         name: "description",
-        content: "A football tactics editor and analyser.",
+        content:
+          "A football tactics analyser. Build a board, replay the built-in example, and explain the traps.",
       },
       { property: "og:title", content: "Half-Space — Beyond the Beautiful Game" },
       {
@@ -24,67 +26,99 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const sections = [
-  {
-    to: "/tactical-lab",
-    n: "01",
-    title: "Tactical Lab",
-    text: "Switch formations and drag players across a live analysis pitch.",
-  },
-] as const;
+interface SectionCardProps {
+  n: string;
+  title: string;
+  text: string;
+  illustration: React.ReactNode;
+  to: string;
+  cta: string;
+}
+
+function SectionCard({ n, title, text, illustration, to, cta }: SectionCardProps) {
+  return (
+    <Link
+      to={to}
+      className="group flex flex-col overflow-hidden rounded-panels border border-border bg-surface transition-colors hover:border-accent/50"
+    >
+      <div className="aspect-[4/3] w-full border-b border-border bg-background">{illustration}</div>
+      <div className="flex flex-1 flex-col p-6">
+        <p className="eyebrow mb-2">{n}</p>
+        <h2 className="font-display text-3xl font-bold uppercase leading-none">{title}</h2>
+        <p className="mt-3 flex-1 text-sm text-muted-foreground">{text}</p>
+        <span className="mt-4 inline-flex items-center gap-1 font-medium text-accent">
+          {cta}{" "}
+          <ArrowUpRight className="transition-transform group-hover:translate-x-0.5" size={16} />
+        </span>
+      </div>
+    </Link>
+  );
+}
 
 function Home() {
   return (
     <main id="main-content" tabIndex={-1} className="focus:outline-none">
-      <section className="relative min-h-[100svh] items-end overflow-hidden">
-        <div className="relative mx-auto w-full max-w-6xl px-5 pb-20 pt-40">
-          <p className="eyebrow mb-3">Est. 2026 · Football, reimagined</p>
-          <h1 className="mt-4 text-[18vw] font-extrabold uppercase leading-[0.82] sm:text-[9rem]">
-            Half-Space
-          </h1>
-          <p className="mt-6 max-w-md text-lg text-muted">
-            Beyond the Beautiful Game. A studio for tactics and the stories behind them.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/tactical-lab" className="btn btn-primary">
-              Open the Board
-            </Link>
+      <section className="hero relative flex min-h-[92svh] items-center overflow-hidden">
+        <div className="hero-glow" aria-hidden />
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-32 md:grid-cols-[1fr_1fr]">
+          <div className="hero-copy">
+            <p className="eyebrow mb-4">
+              <span className="hero-tag-bar" aria-hidden />
+              Illustrative example · 2v2
+            </p>
+            <h1 className="hero-title">
+              Beyond the <span className="text-accent">beautiful</span> game
+            </h1>
+            <p className="hero-sub">
+              A tactics analyser. Build a board, replay the built-in example, and explain the traps,
+              turnovers and counters.
+            </p>
+            <div className="hero-actions">
+              <Link to="/board" className="btn btn-primary">
+                Open the Board
+              </Link>
+              <Link to="/tactical-lab" className="btn btn-outline">
+                Try Tactical Lab
+              </Link>
+            </div>
           </div>
-          <div className="mt-12 h-48 w-full border border-border rounded bg-surface">
-            <svg
-              viewBox={`-${GOAL_VIEWBOX_MARGIN} -${GOAL_VIEWBOX_MARGIN} ${
-                40 + 2 * GOAL_VIEWBOX_MARGIN
-              } ${30 + 2 * GOAL_VIEWBOX_MARGIN}`}
-              className="h-full w-full"
-              role="group"
-              aria-label="Mini pitch with goals at each end"
-            >
-              <Backdrop length={40} width={30} orient="horizontal" margin={GOAL_VIEWBOX_MARGIN} />
-              <rect width={40} height={30} fill="var(--pitch)" />
-              <Goals length={40} width={30} orient="horizontal" />
-            </svg>
+          <div className="hero-visual">
+            <HeroReplay />
           </div>
-          <FormationPreview className="mt-20" />
         </div>
       </section>
 
-      <ScrollReveal className="mx-auto grid max-w-6xl gap-4 px-5 py-20 md:grid-cols-3">
-        {sections.map((s, i) => (
-          <Link
-            key={s.to}
-            to={s.to}
-            className="group relative overflow-hidden rounded-panels p-7 border border-border transition-colors hover:border-accent/50"
-            style={{ animationDelay: `${0.1 * i}s` }}
-          >
-            <div className="flex items-start justify-between">
-              <span className="font-mono text-sm text-muted">{s.n}</span>
-              <ArrowUpRight className="text-muted-foreground transition-colors group-hover:text-accent" />
-            </div>
-            <h2 className="mt-16 text-4xl font-bold uppercase">{s.title}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
-          </Link>
-        ))}
-      </ScrollReveal>
+      <section className="mx-auto max-w-6xl px-5 py-20" aria-labelledby="features">
+        <h2 id="features" className="font-display text-3xl font-bold uppercase sm:text-4xl">
+          Three things you can do
+        </h2>
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          <SectionCard
+            n="01"
+            title="Board"
+            text="Replay the example or enter edit mode to drag players and add keyframes."
+            illustration={<BoardIllustration className="h-full w-full" />}
+            to="/board"
+            cta="Open the Board"
+          />
+          <SectionCard
+            n="02"
+            title="Explainer captions"
+            text="Each step carries a caption, a tag and the links that explain the play."
+            illustration={<ExplainerIllustration className="h-full w-full" />}
+            to="/board"
+            cta="See the example"
+          />
+          <SectionCard
+            n="03"
+            title="Tactical Lab"
+            text="Pick a formation and drag markers into position on a live pitch."
+            illustration={<LabIllustration className="h-full w-full" />}
+            to="/tactical-lab"
+            cta="Open Tactical Lab"
+          />
+        </div>
+      </section>
     </main>
   );
 }

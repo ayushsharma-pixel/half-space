@@ -20,6 +20,7 @@ export interface MarkerProps {
   onKeyDown?: (e: React.KeyboardEvent<SVGGElement>) => void;
   ariaLabel?: string;
   ariaPressed?: boolean;
+  interactive?: boolean;
 }
 
 export function markerNumberColour(teamColour: string): string {
@@ -41,6 +42,7 @@ export function Marker({
   onKeyDown,
   ariaLabel,
   ariaPressed = false,
+  interactive = true,
 }: MarkerProps): ReactNode {
   const isTeamB = teamId === "B";
   const isShirt = shape === "shirt";
@@ -49,13 +51,13 @@ export function Marker({
   return (
     <g
       transform={`translate(${x} ${y})`}
-      onPointerDown={onPointerDown}
-      onKeyDown={onKeyDown}
-      role="button"
-      tabIndex={0}
+      onPointerDown={interactive ? onPointerDown : undefined}
+      onKeyDown={interactive ? onKeyDown : undefined}
+      role={interactive ? "button" : undefined}
+      tabIndex={interactive ? 0 : undefined}
       aria-label={ariaLabel}
-      aria-pressed={ariaPressed}
-      className="cursor-pointer"
+      aria-pressed={interactive ? ariaPressed : undefined}
+      className={interactive ? "cursor-pointer" : undefined}
     >
       <circle r="3" fill="none" pointerEvents="all" />
 
