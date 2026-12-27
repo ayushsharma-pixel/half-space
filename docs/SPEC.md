@@ -98,6 +98,14 @@ A pure TypeScript module with no React.
 - Nav: small-caps labels, red underline on the active page, full-screen mobile menu. Footer: thin red rule, three columns (project, pages, licence and repository), version from package.json, the unofficial fan project line. Only true content.
 - Home hero: the tilted pitch loops the built-in explainer scenario (a pressing trap in four steps) with captions, tag, rings and a dashed line. One primary action "Open the Board". Below: Board, Set pieces, Analyser ("In development"). Reduced motion: paused on the first frame with a play button.
 
+## 8b. Backdrop and goals
+
+- A `<Backdrop />` component (SVG and CSS) renders behind the pitch on the Board, Tactical Lab and the Home hero: a hard-edged cel night sky (#121415) with a red moon/sun (#e5432d), ink-outlined stands (thick #000 strokes) with a halftone-dot crowd, and flat floodlight beams as soft red shapes. Flat colours use the reel tokens plus two muted stand tones (#1c2126, #242a32); the ground stays near-black (#0a0b0c) so the pitch and markers read clearly.
+- Goals: two posts, a back frame just beyond the goal line, and a faint cross-hatch net at each end of the pitch. Goal width comes from one pure, tested function (`goalWidth`, src/lib/pitch/goals.ts): 7.32 m on pitches at least 44 m wide, otherwise proportional with a documented 2 m minimum.
+- A 4 m margin sits around the pitch in the viewBox so the goals are visible outside the lines. Pointer conversion (`clientToPitch`) accounts for the viewBox origin, so it stays correct in top-down and tilted views; players and the ball are clamped to the pitch, not the margin.
+- Contrast over the backdrop: pitch lines 7.60:1 (pitch) / 9.71:1 (ground), goal posts 13.85:1, marker 4.85:1 over ground; the net is faint (2.25:1) and aria-hidden by design. Number-on-marker is 3.54:1, limited by the fixed Team A red (#E5432D).
+- A speed-line CSS animation (300 ms) plays on caption change and is disabled under prefers-reduced-motion. Detail layers hide below 480 px. All layers are static with no per-frame work.
+
 ## 9. Accessibility
 
 - The pitch SVG uses `role="group"` with an aria-label, not `role="img"`. Every marker has an accessible name (team, number, role, state).

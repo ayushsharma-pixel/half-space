@@ -2,6 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { FormationPreview } from "@/components/FormationPreview";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { Goals } from "@/components/pitch/Goals";
+import { Backdrop } from "@/components/Backdrop";
+import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,6 +49,20 @@ function Home() {
             <Link to="/tactical-lab" className="btn btn-primary">
               Open the Board
             </Link>
+          </div>
+          <div className="mt-12 h-48 w-full border border-border rounded bg-surface">
+            <svg
+              viewBox={`-${GOAL_VIEWBOX_MARGIN} -${GOAL_VIEWBOX_MARGIN} ${
+                40 + 2 * GOAL_VIEWBOX_MARGIN
+              } ${30 + 2 * GOAL_VIEWBOX_MARGIN}`}
+              className="h-full w-full"
+              role="group"
+              aria-label="Mini pitch with goals at each end"
+            >
+              <Backdrop length={40} width={30} orient="horizontal" margin={GOAL_VIEWBOX_MARGIN} />
+              <rect width={40} height={30} fill="var(--pitch)" />
+              <Goals length={40} width={30} orient="horizontal" />
+            </svg>
           </div>
           <FormationPreview className="mt-20" />
         </div>

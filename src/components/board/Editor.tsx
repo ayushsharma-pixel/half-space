@@ -3,6 +3,9 @@ import { exampleScenario } from "@/lib/scenario/example";
 import { sampleScenario } from "@/lib/scenario/sample";
 import { contrastColor } from "@/lib/geometry";
 import { usePitchDrag } from "@/lib/usePitchDrag";
+import { Goals } from "@/components/pitch/Goals";
+import { Backdrop } from "@/components/Backdrop";
+import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
 import { loadSavedScenario, saveScenario } from "@/lib/scenario/persistence";
 import type { Scenario } from "@/lib/scenario/schema";
 import {
@@ -151,7 +154,13 @@ export function Editor({ mode, onModeChange }: EditorProps) {
   const maxT = useMemo(() => scenario.keyframes[scenario.keyframes.length - 1].t, [scenario]);
   const sample = useMemo(() => sampleScenario(scenario, time), [scenario, time]);
   const violations = sample.violations;
-  const viewBox = { x: 0, y: 0, width: scenario.pitch.length, height: scenario.pitch.width };
+  const M = GOAL_VIEWBOX_MARGIN;
+  const viewBox = {
+    x: -M,
+    y: -M,
+    width: scenario.pitch.length + 2 * M,
+    height: scenario.pitch.width + 2 * M,
+  };
   const {
     handlePointerDown: hookPointerDown,
     handlePointerMove,
@@ -717,6 +726,12 @@ export function Editor({ mode, onModeChange }: EditorProps) {
           onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerUp}
         >
+          <Backdrop
+            length={scenario.pitch.length}
+            width={scenario.pitch.width}
+            orient="horizontal"
+            margin={M}
+          />
           {sample.players.map((p) => {
             const pl = scenario.players.find((pl) => pl.id === p.id);
             const team = pl ? scenario.teams.find((t) => t.id === pl.team) : null;
@@ -771,6 +786,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
             aria-pressed={selectedId === "ball"}
             className="cursor-pointer"
           />
+          <Goals length={scenario.pitch.length} width={scenario.pitch.width} orient="horizontal" />
         </svg>
       )}
     </div>

@@ -5,6 +5,9 @@ import { contrastColor } from "@/lib/geometry";
 import type { Scenario } from "@/lib/scenario/schema";
 import { MAX_TEAM_SIZE_OPEN } from "@/lib/scenario/constants";
 import { DEFAULT_TILT, tiltContainerTransform, tiltMarkerCounterTransform } from "@/lib/explainer";
+import { Goals } from "@/components/pitch/Goals";
+import { Backdrop } from "@/components/Backdrop";
+import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
 
 const COLOUR_SWATCHES = [
   "#E5432D",
@@ -73,6 +76,7 @@ export function ReplayBoard({
   const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
 
   const sample = sampleScenario(scenario, time);
+  const M = GOAL_VIEWBOX_MARGIN;
 
   const teamCount = (teamId: "A" | "B") => scenario.players.filter((p) => p.team === teamId).length;
 
@@ -323,11 +327,17 @@ export function ReplayBoard({
         }}
       >
         <svg
-          viewBox={`0 0 ${scenario.pitch.length} ${scenario.pitch.width}`}
+          viewBox={`-${M} -${M} ${scenario.pitch.length + 2 * M} ${scenario.pitch.width + 2 * M}`}
           className="h-80 w-full border border-border"
           role="group"
           aria-label="Tactical pitch showing 2v2 give-and-go scenario"
         >
+          <Backdrop
+            length={scenario.pitch.length}
+            width={scenario.pitch.width}
+            orient="horizontal"
+            margin={M}
+          />
           {trailEnabled && !reducedMotion && (
             <g strokeWidth={0.4} opacity={0.3}>
               {Array.from(trailRef.current.entries()).map(([id, points]) => {
@@ -385,6 +395,7 @@ export function ReplayBoard({
             );
           })}
           <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#f2efe8" />
+          <Goals length={scenario.pitch.length} width={scenario.pitch.width} orient="horizontal" />
         </svg>
       </div>
 

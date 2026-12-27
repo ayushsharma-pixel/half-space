@@ -281,6 +281,25 @@
   transform: none;
 }
 
+.bd-speed-line {
+  animation: bd-speed var(--duration-fast) var(--ease-out) both;
+}
+@keyframes bd-speed {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@media (max-width: 479px) {
+  .bd-detail {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

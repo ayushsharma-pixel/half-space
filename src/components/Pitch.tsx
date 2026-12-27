@@ -1,10 +1,14 @@
 import { useRef, type ReactNode } from "react";
 import type { Slot } from "@/lib/formations";
 import { usePitchDrag } from "@/lib/usePitchDrag";
+import { Backdrop } from "@/components/Backdrop";
+import { Goals } from "@/components/pitch/Goals";
+import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
 
 const W = 68;
 const H = 105;
-const VIEWBOX = { x: -3, y: -3, width: W + 6, height: H + 6 };
+const M = GOAL_VIEWBOX_MARGIN;
+const VIEWBOX = { x: -M, y: -M, width: W + 2 * M, height: H + 2 * M };
 
 export interface PitchMarker extends Slot {
   name?: string | undefined;
@@ -90,7 +94,7 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
   return (
     <svg
       ref={svgRef}
-      viewBox={`-3 -3 ${W + 6} ${H + 6}`}
+      viewBox={`${-M} ${-M} ${W + 2 * M} ${H + 2 * M}`}
       className="h-full w-full touch-none select-none"
       style={{ touchAction: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
       role="group"
@@ -101,6 +105,7 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
       onLostPointerCapture={handlePointerUp}
       onContextMenu={(e) => e.preventDefault()}
     >
+      <Backdrop length={H} width={W} orient="vertical" margin={M} />
       <defs>
         <pattern id="stripes" width={W} height={10.5} patternUnits="userSpaceOnUse">
           <rect width={W} height={5.25} className="fill-pitch" />
@@ -108,7 +113,7 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
         </pattern>
       </defs>
 
-      <rect x={-3} y={-3} width={W + 6} height={H + 6} rx={2} className="fill-background" />
+      <rect x={-M} y={-M} width={W + 2 * M} height={H + 2 * M} rx={2} className="fill-background" />
       <rect width={W} height={H} fill="url(#stripes)" />
 
       {showZones && (
@@ -141,15 +146,11 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
               <path
                 d={`M ${W / 2 - 7.3} ${gy + dir * 16.5} A 9.15 9.15 0 0 ${gy === 0 ? 0 : 1} ${W / 2 + 7.3} ${gy + dir * 16.5}`}
               />
-              <rect x={W / 2 - 3.66} y={gy === 0 ? -2 : H} width={7.32} height={2} />
-              <path d="M 0 1 A 1 1 0 0 1 1 0" />
-              <path d={`M ${W - 1} 0 A 1 1 0 0 1 ${W} 1`} />
-              <path d={`M 0 ${H - 1} A 1 1 0 0 1 1 ${H}`} />
-              <path d={`M ${W - 1} ${H} A 1 1 0 0 0 ${W} ${H - 1}`} />
             </g>
           );
         })}
       </g>
+      <Goals length={H} width={W} orient="vertical" />
 
       {markers.map((m) => {
         const { cx, cy } = toSvg(m);
