@@ -103,20 +103,9 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
     >
       <defs>
         <pattern id="stripes" width={W} height={10.5} patternUnits="userSpaceOnUse">
-          <rect width={W} height={5.25} className="fill-surface" />
-          <rect y={5.25} width={W} height={5.25} className="fill-surface" opacity={0.82} />
+          <rect width={W} height={5.25} className="fill-pitch" />
+          <rect y={5.25} width={W} height={5.25} fill="#33373e" opacity={0.45} />
         </pattern>
-        <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
-          <stop offset="60%" stopColor="black" stopOpacity="0" />
-          <stop offset="100%" stopColor="black" stopOpacity={0.15} />
-        </radialGradient>
-        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.2" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
       </defs>
 
       <rect x={-3} y={-3} width={W + 6} height={H + 6} rx={2} className="fill-background" />
@@ -176,6 +165,7 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
                 ? "Midfielder"
                 : "Forward";
         const state = active ? "selected" : m.highlight === false ? "unassigned" : "assigned";
+        const unassigned = m.highlight === false;
 
         return (
           <g
@@ -202,24 +192,24 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
             aria-pressed={active}
           >
             <circle r="14" fill="none" />
-            {active && <circle r={5} className="fill-primary" opacity={0.3} />}
+            {active && <circle r={2} fill="none" stroke="#fff" strokeWidth="0.1" />}
             <circle
               r={3.1}
               className={
-                isGk
-                  ? "fill-gold stroke-background"
-                  : m.highlight === false
-                    ? "fill-secondary stroke-pitch-line"
-                    : "fill-primary stroke-background"
+                unassigned
+                  ? "fill-muted stroke-pitch-line"
+                  : isGk
+                    ? "fill-background stroke-pitch-line"
+                    : "fill-accent stroke-background"
               }
               strokeWidth={0.5}
-              strokeDasharray={m.highlight === false ? "0.8 0.6" : undefined}
+              strokeDasharray={unassigned ? "0.8 0.6" : undefined}
             />
             <text
               y={0.9}
               textAnchor="middle"
-              className={m.highlight === false ? "fill-foreground" : "fill-primary-foreground"}
-              style={{ font: "700 2.2px var(--font-mono)" }}
+              className={unassigned ? "fill-background" : "fill-primary-foreground"}
+              style={{ font: "700 2.2px var(--font-display)" }}
             >
               {number ?? m.label}
             </text>
@@ -227,7 +217,7 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
               <text
                 y={6.2}
                 textAnchor="middle"
-                className="fill-foreground"
+                className="fill-background"
                 style={{ font: "600 2.1px var(--font-sans)", paintOrder: "stroke" }}
                 stroke="black"
                 strokeOpacity={0.6}

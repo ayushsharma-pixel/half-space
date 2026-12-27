@@ -89,24 +89,24 @@ function Board() {
   return (
     <main id="main-content" tabIndex={-1} className="p-6">
       <h1 className="text-2xl font-bold">Board</h1>
-      <p className="text-sm text-muted">Illustrative example</p>
+      <p className="text-sm text-muted-foreground">Illustrative example</p>
 
       <div className="mb-4 flex items-center gap-2">
         <button
           onClick={() => setMode("Replay")}
           aria-pressed={mode !== "Edit"}
-          className="px-3 py-1 border rounded text-sm"
+          className="px-3 py-1 border border-border rounded-controls text-sm text-text hover:text-text hover:bg-surface"
         >
           Replay
         </button>
         <button
           onClick={() => setMode("Edit")}
           aria-pressed={mode === "Edit"}
-          className={`px-3 py-1 border rounded text-sm ${mode === "Edit" ? "bg-primary text-primary-foreground" : ""}`}
+          className={`px-3 py-1 border border-border rounded-controls text-sm ${mode === "Edit" ? "bg-accent text-background border-accent" : "text-text"}`}
         >
           Edit
         </button>
-        <span className="ml-4 text-xs text-muted" aria-live="polite">
+        <span className="ml-4 text-xs text-muted-foreground" aria-live="polite">
           {mode === "Edit" ? "Edit mode" : "Replay mode"}
         </span>
       </div>

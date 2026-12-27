@@ -140,7 +140,7 @@ function TacticalLab() {
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-panels p-4">
+          <div className="panel rounded-panels p-4">
             <p className="eyebrow mb-3">Formation</p>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Formation">
               {formationNames.map((f) => (
@@ -149,7 +149,7 @@ function TacticalLab() {
                   role="radio"
                   aria-checked={formation === f}
                   onClick={() => choose(f)}
-                  className="rounded-controls border border-border py-2.5 font-mono text-sm font-bold transition-colors hover:border-primary/50 aria-checked:border-primary aria-checked:bg-primary aria-checked:text-primary-foreground aria-checked:ring-2 aria-checked:ring-emerald"
+                  className="rounded-controls border border-border py-2.5 font-mono text-sm font-bold small-caps transition-colors hover:border-accent/50 aria-checked:border-accent aria-checked:bg-accent aria-checked:text-background aria-checked:ring-2 aria-checked:ring-accent"
                 >
                   {f}
                 </button>
@@ -163,21 +163,21 @@ function TacticalLab() {
             <div className="mt-4 flex gap-2">
               <button
                 onClick={reset}
-                className="flex-1 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-foreground"
+                className="flex-1 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-text"
               >
                 <RotateCcw size={14} /> Reset
               </button>
               <button
                 onClick={() => setZones((z) => !z)}
                 aria-pressed={zones}
-                className="flex-1 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-foreground aria-pressed:border-gold/50 aria-pressed:text-gold"
+                className="flex-1 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-text aria-pressed:border-accent aria-pressed:text-accent"
               >
                 Zones {zones ? "on" : "off"}
               </button>
             </div>
           </div>
 
-          <div className="rounded-panels p-4">
+          <div className="panel rounded-panels p-4">
             <p className="eyebrow mb-3">Shape</p>
             <div className="flex items-end gap-3">
               {["DEF", "MID", "ATT"].map((l, i) => (
@@ -193,7 +193,7 @@ function TacticalLab() {
             </div>
           </div>
 
-          <div className="rounded-panels p-4" aria-live="polite">
+          <div className="panel rounded-panels p-4" aria-live="polite">
             <p className="eyebrow mb-2">Selected</p>
             {sel ? (
               <div>
