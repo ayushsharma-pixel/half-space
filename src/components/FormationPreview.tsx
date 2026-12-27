@@ -6,7 +6,7 @@ const formationMarkers = formations["4-3-3"].map((s) => ({ ...s }));
 
 export function FormationPreview({ className }: { className?: string }) {
   return (
-    <section className={`panel rounded-panels p-6 md:p-8 shadow-card fade-up ${className ?? ""}`}>
+    <section className={`panel rounded-panels p-6 md:p-8 reveal ${className ?? ""}`}>
       <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center">
         <div className="flex-shrink-0 mx-auto lg:mx-0 aspect-[74/111] w-full max-w-md lg:max-w-lg">
           <Pitch markers={formationMarkers} formation="4-3-3" showZones={false} />
@@ -21,7 +21,7 @@ export function FormationPreview({ className }: { className?: string }) {
           </p>
           <Link
             to="/tactical-lab"
-            className="inline-flex items-center gap-2 rounded-controls border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+            className="inline-flex items-center gap-2 rounded-controls border border-border px-4 py-2 text-sm font-semibold text-text transition-colors hover:border-accent hover:text-accent"
           >
             Open in Tactical Lab <span aria-hidden>→</span>
           </Link>

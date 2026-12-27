@@ -147,7 +147,10 @@ export function ReplayBoard({
     <>
       <div className="mt-4 flex flex-wrap gap-4">
         {scenario.teams.map((team) => (
-          <fieldset key={team.id} className="flex flex-col gap-2 border rounded p-3 min-w-[200px]">
+          <fieldset
+            key={team.id}
+            className="panel flex flex-col gap-2 border border-border rounded-panels p-3 min-w-[200px]"
+          >
             <legend className="text-sm font-medium">{team.name}</legend>
             <div className="flex items-center gap-2">
               <label className="text-sm">Name:</label>
@@ -156,7 +159,7 @@ export function ReplayBoard({
                 value={teamNames[team.id as "A" | "B"]}
                 onChange={(e) => handleTeamNameChange(team.id as "A" | "B", e.target.value)}
                 maxLength={20}
-                className="flex-1 px-2 py-1 border rounded text-sm"
+                className="flex-1 border border-border rounded-controls bg-surface px-2 py-1 text-sm text-text focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -165,7 +168,7 @@ export function ReplayBoard({
                 onClick={() => handleTeamSizeChange(team.id as "A" | "B", -1)}
                 disabled={teamSizes[team.id as "A" | "B"] <= 1}
                 aria-label="Decrease"
-                className="px-2 py-1 border rounded text-sm"
+                className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
               >
                 −
               </button>
@@ -176,12 +179,12 @@ export function ReplayBoard({
                 onClick={() => handleTeamSizeChange(team.id as "A" | "B", 1)}
                 disabled={teamSizes[team.id as "A" | "B"] >= MAX_TEAM_SIZE_OPEN}
                 aria-label="Increase"
-                className="px-2 py-1 border rounded text-sm"
+                className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
               >
                 +
               </button>
               {teamSizes[team.id as "A" | "B"] >= MAX_TEAM_SIZE_OPEN && (
-                <span className="text-xs text-muted">Max reached</span>
+                <span className="text-xs text-muted-foreground">Max reached</span>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -192,9 +195,17 @@ export function ReplayBoard({
                     key={c}
                     type="button"
                     onClick={() => handleColourChange(team.id as "A" | "B", c)}
-                    style={{ backgroundColor: c, width: 24, height: 24, borderRadius: 4 }}
+                    style={{
+                      backgroundColor: c,
+                      width: 24,
+                      height: 24,
+                      borderRadius: 2,
+                      border: "1px solid var(--border)",
+                    }}
                     className={
-                      teamColours[team.id as "A" | "B"] === c ? "ring-2 ring-offset-2" : ""
+                      teamColours[team.id as "A" | "B"] === c
+                        ? "outline-2 outline-accent outline-offset-2"
+                        : ""
                     }
                     aria-pressed={teamColours[team.id as "A" | "B"] === c}
                     aria-label={`${team.name} colour ${c}`}
@@ -214,7 +225,9 @@ export function ReplayBoard({
               key={preset.name}
               type="button"
               onClick={() => handlePitchChange(preset)}
-              className={`px-3 py-1 text-sm rounded ${pitchSize.length === preset.length ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+              className={`px-3 py-1 text-sm rounded-controls border border-border bg-surface text-text ${
+                pitchSize.length === preset.length ? "bg-accent text-background border-accent" : ""
+              }`}
             >
               {preset.name} ({preset.length}×{preset.width})
             </button>
@@ -229,7 +242,9 @@ export function ReplayBoard({
               disabled={reducedMotion}
             />
             <span className="text-sm">Enabled</span>
-            {reducedMotion && <span className="text-xs text-muted">(off in reduced motion)</span>}
+            {reducedMotion && (
+              <span className="text-xs text-muted-foreground">(off in reduced motion)</span>
+            )}
           </label>
         </fieldset>
       </div>
@@ -258,7 +273,7 @@ export function ReplayBoard({
       >
         <svg
           viewBox={`0 0 ${scenario.pitch.length} ${scenario.pitch.width}`}
-          className="h-80 w-full border"
+          className="h-80 w-full border border-border"
           role="group"
           aria-label="Tactical pitch showing 2v2 give-and-go scenario"
         >
@@ -318,7 +333,7 @@ export function ReplayBoard({
               </g>
             );
           })}
-          <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#EDEBDD" />
+          <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#f2efe8" />
         </svg>
       </div>
 
@@ -338,7 +353,7 @@ export function ReplayBoard({
           <button
             key={s}
             onClick={() => setSpeed(s)}
-            className={speed === s ? "font-bold underline" : ""}
+            className={`border border-border rounded-controls px-2 py-1 text-sm text-text ${speed === s ? "font-bold underline text-accent" : ""}`}
           >
             {s}x
           </button>
@@ -356,13 +371,14 @@ export function ReplayBoard({
         value={time}
         onChange={(e) => setTime(Number(e.target.value))}
         className="mt-4 w-full"
+        style={{ accentColor: "var(--accent)" }}
         aria-label="Playback position"
       />
       <p className="mt-2 font-mono text-sm" aria-live="polite">
         {time.toFixed(2)}s
       </p>
 
-      <div className="mt-4 p-3 border rounded bg-muted/30">
+      <div className="panel mt-4 p-3 border border-border rounded-panels">
         <h3 className="font-medium mb-2">Speed limits in force</h3>
         <ul className="text-sm space-y-1">
           {scenario.players.map((pl) => {
@@ -384,11 +400,11 @@ export function ReplayBoard({
 
       {sample.violations.length > 0 && (
         <div
-          className="mt-4 p-3 border border-red-500/30 bg-red-500/10 rounded"
+          className="mt-4 p-3 border border-accent/30 bg-accent/10 rounded"
           role="alert"
           aria-live="polite"
         >
-          <h3 className="font-medium text-red-400 mb-2 flex items-center gap-1">
+          <h3 className="font-medium text-accent mb-2 flex items-center gap-1">
             <span>\u26A0\uFE0F</span> Speed violations
           </h3>
           <ul className="text-sm space-y-1">

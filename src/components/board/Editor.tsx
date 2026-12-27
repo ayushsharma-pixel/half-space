@@ -325,32 +325,33 @@ export function Editor({ mode, onModeChange }: EditorProps) {
         <button
           onClick={() => onModeChange("Replay")}
           aria-pressed={mode !== "Edit"}
-          className="px-3 py-1 border rounded text-sm"
+          className="px-3 py-1 border border-border rounded-controls text-sm text-text hover:text-text hover:bg-surface"
         >
           Replay
         </button>
         <button
           onClick={() => onModeChange("Edit")}
           aria-pressed={mode === "Edit"}
-          className={`px-3 py-1 border rounded text-sm ${mode === "Edit" ? "bg-primary text-primary-foreground" : ""}`}
+          className={`px-3 py-1 border border-border rounded-controls text-sm ${mode === "Edit" ? "bg-accent text-background border-accent" : "text-text"}`}
         >
           Edit
         </button>
         {mode === "Edit" && (
-          <span className="ml-4 text-xs text-muted" aria-live="polite">
+          <span className="ml-4 text-xs text-muted-foreground" aria-live="polite">
             {announce}
           </span>
         )}
       </div>
 
       {mode === "Edit" && (
-        <section className="border rounded p-3 bg-muted/30 space-y-3">
+        <section className="panel border rounded-panels p-3 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               disabled={!canUndo}
               onClick={handleUndo}
               title="Undo (Ctrl+Z)"
               aria-label="Undo"
+              className="border border-border rounded-controls px-2 py-1 text-xs text-text disabled:opacity-50"
             >
               ↩ Undo
             </button>
@@ -359,20 +360,33 @@ export function Editor({ mode, onModeChange }: EditorProps) {
               onClick={handleRedo}
               title="Redo (Ctrl+Y)"
               aria-label="Redo"
+              className="border border-border rounded-controls px-2 py-1 text-xs text-text disabled:opacity-50"
             >
               ↪ Redo
             </button>
-            <button onClick={handleExport} aria-label="Export JSON">
+            <button
+              onClick={handleExport}
+              aria-label="Export JSON"
+              className="border border-border rounded-controls px-2 py-1 text-xs text-text"
+            >
               Export JSON
             </button>
             <label className="flex items-center gap-1 cursor-pointer">
               Import JSON
               <input type="file" accept=".json" onChange={handleImport} className="sr-only" />
             </label>
-            <button onClick={handleReset} aria-label="Reset to example">
+            <button
+              onClick={handleReset}
+              aria-label="Reset to example"
+              className="border border-border rounded-controls px-2 py-1 text-xs text-text"
+            >
               Reset to example
             </button>
-            <button onClick={handleNew} aria-label="New 2v2 scenario">
+            <button
+              onClick={handleNew}
+              aria-label="New 2v2 scenario"
+              className="border border-border rounded-controls px-2 py-1 text-xs text-text"
+            >
               New scenario
             </button>
           </div>
@@ -392,17 +406,17 @@ export function Editor({ mode, onModeChange }: EditorProps) {
               onBlur={() => {
                 isTyping.current = false;
               }}
-              className="w-20 text-sm border rounded px-1"
+              className="w-20 text-sm border border-border rounded-controls bg-surface px-1 py-0.5 text-text focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
               aria-label="Current time"
             />
-            <span className="text-xs text-muted">{maxT.toFixed(2)} s max</span>
+            <span className="text-xs text-muted-foreground">{maxT.toFixed(2)} s max</span>
             <button onClick={handleAddKeyframe} aria-label="Add keyframe at current time">
               Add keyframe
             </button>
           </div>
 
           {violations.length > 0 && (
-            <div className="p-2 border border-red-500/30 bg-red-500/10 rounded text-sm text-red-700 space-y-1">
+            <div className="p-2 border border-accent/30 bg-accent/10 rounded text-sm text-accent space-y-1">
               <div className="font-medium">Speed warnings</div>
               {violations.map((v, i) => (
                 <div key={i} className="flex items-center gap-1">
@@ -435,7 +449,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
                           step="0.01"
                           value={kf.t.toFixed(2)}
                           onChange={handleSetTime(i)}
-                          className="w-20 border rounded px-1 text-sm"
+                          className="w-20 border border-border rounded-controls bg-surface px-1 py-0.5 text-sm text-text focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
                           aria-label={`Keyframe ${i} time`}
                           onFocus={() => {
                             isTyping.current = true;
@@ -451,7 +465,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
                           value={kf.caption ?? ""}
                           maxLength={80}
                           onChange={handleCaption(i)}
-                          className="w-full border rounded px-1 text-sm"
+                          className="w-full border border-border rounded-controls bg-surface px-1 py-0.5 text-sm text-text focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
                           aria-label={`Keyframe ${i} caption`}
                           onFocus={() => {
                             isTyping.current = true;
@@ -460,7 +474,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
                             isTyping.current = false;
                           }}
                         />
-                        <span className="text-xs text-muted block">
+                        <span className="text-xs text-muted-foreground block">
                           {kf.caption?.length ?? 0}/80
                         </span>
                       </td>
@@ -470,7 +484,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
                           value={kf.tag ?? ""}
                           maxLength={30}
                           onChange={handleTag(i)}
-                          className="w-full border rounded px-1 text-sm"
+                          className="w-full border border-border rounded-controls bg-surface px-1 py-0.5 text-sm text-text focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
                           aria-label={`Keyframe ${i} tag`}
                           onFocus={() => {
                             isTyping.current = true;
@@ -479,7 +493,9 @@ export function Editor({ mode, onModeChange }: EditorProps) {
                             isTyping.current = false;
                           }}
                         />
-                        <span className="text-xs text-muted block">{kf.tag?.length ?? 0}/30</span>
+                        <span className="text-xs text-muted-foreground block">
+                          {kf.tag?.length ?? 0}/30
+                        </span>
                       </td>
                       <td className="p-2">
                         {players.map((pl) => (
@@ -497,7 +513,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
                       <td className="p-2">
                         <button
                           onClick={() => handleDuplicate(i)}
-                          className="px-2 py-1 border rounded text-xs"
+                          className="px-2 py-1 border border-border rounded-controls text-xs text-text"
                           aria-label="Duplicate keyframe"
                         >
                           dup
@@ -505,7 +521,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
                         <button
                           onClick={() => handleDelete(i)}
                           disabled={scenario.keyframes.length <= 2}
-                          className="px-2 py-1 border rounded text-xs text-red-600"
+                          className="px-2 py-1 border border-border rounded-controls text-xs text-destructive"
                           aria-label="Delete keyframe"
                         >
                           del
@@ -519,18 +535,18 @@ export function Editor({ mode, onModeChange }: EditorProps) {
           </div>
 
           {confirm === "reset" && (
-            <div className="p-2 border rounded bg-amber-50/50 text-amber-800 text-sm space-y-2">
+            <div className="p-2 border border-accent/30 bg-accent/10 rounded text-sm text-accent space-y-2">
               <div>Reset to the illustrative example? Current edits will be lost.</div>
               <div className="flex gap-2">
                 <button
                   onClick={doReset}
-                  className="bg-amber-500 text-white px-3 py-1 rounded text-sm"
+                  className="bg-accent text-background px-3 py-1 rounded-controls text-sm"
                 >
                   Confirm reset
                 </button>
                 <button
                   onClick={() => setConfirm(null)}
-                  className="border rounded px-3 py-1 text-sm"
+                  className="border border-border rounded-controls px-3 py-1 text-sm"
                 >
                   Cancel
                 </button>
@@ -538,18 +554,18 @@ export function Editor({ mode, onModeChange }: EditorProps) {
             </div>
           )}
           {confirm === "new" && (
-            <div className="p-2 border rounded bg-amber-50/50 text-amber-800 text-sm space-y-2">
+            <div className="p-2 border border-accent/30 bg-accent/10 rounded text-sm text-accent space-y-2">
               <div>Create a new 2v2 mini pitch scenario? Current edits will be lost.</div>
               <div className="flex gap-2">
                 <button
                   onClick={doNew}
-                  className="bg-amber-500 text-white px-3 py-1 rounded text-sm"
+                  className="bg-accent text-background px-3 py-1 rounded-controls text-sm"
                 >
                   Confirm new
                 </button>
                 <button
                   onClick={() => setConfirm(null)}
-                  className="border rounded px-3 py-1 text-sm"
+                  className="border border-border rounded-controls px-3 py-1 text-sm"
                 >
                   Cancel
                 </button>
@@ -563,14 +579,14 @@ export function Editor({ mode, onModeChange }: EditorProps) {
         <button type="button" disabled aria-pressed={false}>
           Tilt
         </button>
-        <span className="text-xs text-muted">Tilt is available in Replay</span>
+        <span className="text-xs text-muted-foreground">Tilt is available in Replay</span>
       </div>
 
       {mode === "Edit" && (
         <svg
           ref={svgRef}
           viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
-          className="h-80 w-full border"
+          className="h-80 w-full border border-border"
           style={{ touchAction: "none" }}
           role="group"
           aria-label="Editable tactical pitch"
@@ -625,7 +641,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
             cx={sample.ball.x}
             cy={sample.ball.y}
             r={0.6}
-            fill="#EDEBDD"
+            fill="#f2efe8"
             onPointerDown={(e) => handlePointerDown(e, "ball")}
             role="button"
             tabIndex={0}

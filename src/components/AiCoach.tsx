@@ -67,7 +67,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
   return (
     <section className="panel mt-10 rounded-panels p-6" aria-labelledby="ai-coach">
       <div className="mb-4 flex items-center gap-2">
-        <Sparkles size={18} className="text-gold" />
+        <Sparkles size={18} className="text-accent" />
         <h2 id="ai-coach" className="font-display text-3xl font-bold uppercase">
           AI Coach
         </h2>
@@ -86,7 +86,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
               rows={4}
               maxLength={AI_COACH_LIMITS.STRENGTHS_MAX}
               placeholder="e.g. Fast wingers, a tall target striker, strong ball-playing centre-backs, weak in central midfield…"
-              className="w-full rounded-controls border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
+              className="w-full rounded-controls border border-border bg-surface p-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
             />
           </label>
           <label className="block">
@@ -97,13 +97,13 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
               rows={3}
               maxLength={AI_COACH_LIMITS.GOALS_MAX}
               placeholder="e.g. Press high, win the ball back fast, attack down the flanks…"
-              className="w-full rounded-controls border border-border bg-background/60 p-3 text-sm outline-none focus:border-primary"
+              className="w-full rounded-controls border border-border bg-surface p-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
             />
           </label>
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-controls bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-controls bg-accent py-3 font-semibold text-background disabled:opacity-60"
           >
             {loading ? (
               <>
@@ -139,7 +139,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
           {advice ? (
             <div className="fade-up space-y-3">
               <div className="flex items-center gap-3">
-                <span className="rounded-full bg-primary px-3 py-1 font-mono text-sm font-bold text-primary-foreground">
+                <span className="rounded-full bg-accent px-3 py-1 font-mono text-sm font-bold text-background">
                   {advice.formation}
                 </span>
                 <h3 className="font-display text-2xl font-bold">{advice.headline}</h3>
@@ -148,7 +148,7 @@ export function AiCoach({ onApply }: { onApply: (advice: CoachAdvice) => void })
               <ul className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
                 {advice.positions.map((p) => (
                   <li key={p.id} className="flex gap-3 text-sm">
-                    <span className="w-10 shrink-0 font-mono text-xs font-bold text-gold">
+                    <span className="w-10 shrink-0 font-mono text-xs font-bold text-accent">
                       {label(p.id)}
                     </span>
                     <span className="text-muted-foreground">{p.instruction}</span>
