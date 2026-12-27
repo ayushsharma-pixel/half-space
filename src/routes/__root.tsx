@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { SiteNav } from "@/components/SiteNav";
+import { Footer } from "@/components/Footer";
 
 function NotFoundComponent() {
   return (
@@ -23,10 +24,7 @@ function NotFoundComponent() {
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-controls bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
+          <Link to="/" className="btn btn-primary">
             Go home
           </Link>
         </div>
@@ -54,16 +52,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-controls bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="btn btn-primary"
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-controls border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
+          <Link to="/" className="btn btn-outline">
             Go home
-          </a>
+          </Link>
         </div>
       </div>
     </div>
@@ -78,7 +73,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Half-Space - Beyond the Beautiful Game" },
       {
         name: "description",
-        content: "A cinematic football experience: tactics, dream squads and a football universe.",
+        content: "A football tactics editor and analyser.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -119,15 +114,13 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-controls focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-controls focus:bg-accent focus:text-background focus:outline-none focus:outline-2 focus:outline-accent focus:outline-offset-2 focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
       >
         Skip to main content
       </a>
       <SiteNav />
       <Outlet />
-      <footer className="border-t border-border py-8 text-center font-mono text-xs uppercase tracking-widest text-muted-foreground">
-        Half-Space · Beyond the Beautiful Game · Not affiliated with any club, league or competition
-      </footer>
+      <Footer />
     </QueryClientProvider>
   );
 }

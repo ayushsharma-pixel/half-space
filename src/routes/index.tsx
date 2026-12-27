@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { FormationPreview } from "@/components/FormationPreview";
-import { Footer } from "@/components/Footer";
 import { ScrollReveal } from "@/components/ScrollReveal";
 
 export const Route = createFileRoute("/")({
@@ -34,27 +33,18 @@ const sections = [
 function Home() {
   return (
     <main id="main-content" tabIndex={-1} className="focus:outline-none">
-      <section className="relative flex min-h-[100svh] items-end overflow-hidden">
-        <div className="absolute inset-0 h-full w-full bg-hero" />
-        <div className="floodlight pointer-events-none absolute -top-1/4 left-1/4 h-[80vh] w-1/2" />
-        <div className="bg-fade absolute inset-0" />
+      <section className="relative min-h-[100svh] items-end overflow-hidden">
         <div className="relative mx-auto w-full max-w-6xl px-5 pb-20 pt-40">
-          <p className="eyebrow fade-up text-gold">Est. 2026 · Football, reimagined</p>
-          <h1
-            className="fade-up mt-4 text-[18vw] font-extrabold uppercase leading-[0.82] sm:text-[9rem]"
-            style={{ animationDelay: "0.1s" }}
-          >
+          <p className="eyebrow mb-3">Est. 2026 · Football, reimagined</p>
+          <h1 className="mt-4 text-[18vw] font-extrabold uppercase leading-[0.82] sm:text-[9rem]">
             Half-Space
           </h1>
-          <p
-            className="fade-up mt-6 max-w-md text-lg text-muted-foreground"
-            style={{ animationDelay: "0.25s" }}
-          >
-            Beyond the Beautiful Game. A studio for tactics, squads and the stories behind them.
+          <p className="mt-6 max-w-md text-lg text-muted">
+            Beyond the Beautiful Game. A studio for tactics and the stories behind them.
           </p>
-          <div className="fade-up mt-8 flex flex-wrap gap-3" style={{ animationDelay: "0.4s" }}>
+          <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/tactical-lab" className="btn btn-primary">
-              Enter the Tactical Lab
+              Open the Board
             </Link>
           </div>
           <FormationPreview className="mt-20" />
@@ -66,20 +56,18 @@ function Home() {
           <Link
             key={s.to}
             to={s.to}
-            className="group fade-up relative overflow-hidden rounded-panels p-7 shadow-card transition-all duration-500 hover:-translate-y-1 hover:border-primary/50"
+            className="group relative overflow-hidden rounded-panels p-7 border border-border transition-colors hover:border-accent/50"
             style={{ animationDelay: `${0.1 * i}s` }}
           >
-            <div className="absolute -right-16 -top-16 h-40 w-40 rounded-full bg-primary/20 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
             <div className="flex items-start justify-between">
-              <span className="font-mono text-sm text-gold">{s.n}</span>
-              <ArrowUpRight className="text-muted-foreground transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary" />
+              <span className="font-mono text-sm text-muted">{s.n}</span>
+              <ArrowUpRight className="text-muted-foreground transition-colors group-hover:text-accent" />
             </div>
             <h2 className="mt-16 text-4xl font-bold uppercase">{s.title}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
           </Link>
         ))}
       </ScrollReveal>
-      <Footer />
     </main>
   );
 }

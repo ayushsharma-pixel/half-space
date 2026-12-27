@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { version } from "../../package.json";
 
-const navLinks = [
+const pageLinks = [
   { to: "/", label: "Home" },
   { to: "/board", label: "Board" },
   { to: "/tactical-lab", label: "Tactical Lab" },
@@ -8,73 +9,51 @@ const navLinks = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-surface mt-20 pt-12 pb-8">
+    <footer className="border-t border-accent bg-surface mt-20 pt-10 pb-8">
       <div className="mx-auto max-w-6xl px-5">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
-          <nav aria-label="Main">
-            <p className="font-mono text-[0.65rem] uppercase tracking-widest text-muted mb-4">
-              Navigation
+        <div className="grid gap-10 mb-8 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3 lg:gap-12">
+          <div>
+            <p className="font-display text-2xl font-bold uppercase tracking-tight">Half-Space</p>
+            <p className="mt-2 text-sm text-muted">Beyond the Beautiful Game.</p>
+            <p className="mt-4 text-xs text-muted">
+              Unofficial fan project. Not affiliated with any club, league or competition.
             </p>
+          </div>
+          <nav aria-label="Pages">
+            <p className="eyebrow mb-4">Pages</p>
             <ul className="space-y-2">
-              {navLinks.map((l) => (
+              {pageLinks.map((l) => (
                 <li key={l.to}>
-                  <Link
-                    to={l.to}
-                    className="link text-sm text-muted-foreground hover:text-foreground"
-                  >
+                  <Link to={l.to} className="link text-sm text-muted hover:text-text">
                     {l.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <nav aria-label="External">
-            <p className="font-mono text-[0.65rem] uppercase tracking-widest text-muted mb-4">
-              External
-            </p>
+          <nav aria-label="Licence and repository">
+            <p className="eyebrow mb-4">Licence &amp; repository</p>
             <ul className="space-y-2">
+              <li>
+                <a href="/LICENSE" className="link text-sm text-muted hover:text-text">
+                  MIT licence
+                </a>
+              </li>
               <li>
                 <a
                   href="https://github.com/ayushsharma-pixel/half-space"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="link text-sm text-muted-foreground hover:text-foreground"
+                  className="link text-sm text-muted hover:text-text"
                 >
                   GitHub repo
                 </a>
               </li>
               <li>
-                <a
-                  href="/LICENSE"
-                  className="link text-sm text-muted-foreground hover:text-foreground"
-                >
-                  MIT licence
-                </a>
+                <span className="text-sm text-muted">Version {version}</span>
               </li>
             </ul>
           </nav>
-        </div>
-        <div className="pt-8 border-t border-border/30 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>Unofficial fan project. Not affiliated with any club, league or competition.</p>
-          <p>
-            Built with{" "}
-            <a href="https://tanstack.com/start" className="text-foreground hover:underline">
-              TanStack Start
-            </a>
-            ,
-            <a href="https://react.dev" className="text-foreground hover:underline">
-              React
-            </a>
-            ,
-            <a href="https://tailwindcss.com" className="text-foreground hover:underline">
-              Tailwind CSS
-            </a>
-            and{" "}
-            <a href="https://bun.sh" className="text-foreground hover:underline">
-              Bun
-            </a>
-            .
-          </p>
         </div>
       </div>
     </footer>

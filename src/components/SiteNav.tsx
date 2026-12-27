@@ -80,10 +80,10 @@ export function SiteNav() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-4 lg:px-6">
         <Link to="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
           <span
-            className="grid h-8 w-8 place-items-center rounded-full border border-border text-emerald"
+            className="grid h-8 w-8 place-items-center rounded-full border border-border"
             aria-hidden
           >
-            <span className="h-3 w-3 rounded-full bg-emerald" />
+            <span className="h-3 w-3 rounded-full bg-accent" />
           </span>
           <span className="font-display text-xl font-bold tracking-wider">HALF-SPACE</span>
         </Link>
@@ -93,7 +93,7 @@ export function SiteNav() {
               key={l.to}
               to={l.to}
               activeOptions={{ exact: true }}
-              className="rounded-controls px-4 py-2 text-sm font-medium transition-colors hover:text-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[status=active]:bg-emerald data-[status=active]:text-background"
+              className="rounded-controls px-4 py-2 text-sm font-medium small-caps transition-colors border-b-2 border-transparent hover:text-accent focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 data-[status=active]:border-b-2 data-[status=active]:border-accent data-[status=active]:text-accent pb-2"
             >
               {l.label}
             </Link>
@@ -102,7 +102,7 @@ export function SiteNav() {
         <button
           ref={triggerRef}
           type="button"
-          className="-m-1 grid h-11 w-11 place-items-center rounded-full text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 focus-visible:ring-offset-background md:hidden"
+          className="-m-1 grid h-11 w-11 place-items-center rounded-full text-text focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 md:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mobile-nav"
@@ -124,7 +124,7 @@ export function SiteNav() {
               to={l.to}
               activeOptions={{ exact: true }}
               onClick={closeMenu}
-              className="font-display text-4xl font-bold uppercase text-text transition-colors hover:text-emerald data-[status=active]:text-emerald"
+              className="font-display text-4xl font-bold uppercase text-text transition-colors hover:text-accent data-[status=active]:text-accent"
             >
               {l.label}
             </Link>
@@ -160,7 +160,7 @@ export function PageHeader({
 
 export function SampleBadge() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-controls border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-emerald">
+    <span className="inline-flex items-center gap-1.5 rounded-controls border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-widest text-accent">
       Sample data · fictional · not live
     </span>
   );
