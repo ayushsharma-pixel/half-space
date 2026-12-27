@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Editor } from "@/components/board/Editor";
 import { SCENARIO_STORAGE_KEY } from "@/lib/scenario/persistence";
 
@@ -32,13 +32,15 @@ describe("Edit-mode team counters", () => {
       expect(kf.players).toHaveLength(scenario.players.length);
     }
     expect(screen.getByRole("status")).toHaveTextContent(/player 3/i);
-    expect(screen.getByText("3")).toBeTruthy();
+    const groupA = screen.getByRole("group", { name: "Team A players" });
+    expect(within(groupA).getByText("3")).toBeTruthy();
   });
 
   it("disables decrease at one with a visible reason", () => {
     render(<Editor mode="Edit" onModeChange={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Decrease Team A players" }));
-    fireEvent.click(screen.getByRole("button", { name: "Decrease Team A players" }));
+    // Example player moves across keyframes, so removal asks first.
+    fireEvent.click(screen.getByRole("button", { name: /Confirm remove/ }));
     const decreaseA = screen.getByRole("button", { name: "Decrease Team A players" });
     expect(decreaseA).toBeDisabled();
     expect(screen.getByText("Minimum 1")).toBeTruthy();

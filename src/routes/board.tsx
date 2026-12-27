@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { exampleScenario } from "@/lib/scenario/example";
+import { loadSavedScenario } from "@/lib/scenario/persistence";
 import type { Scenario } from "@/lib/scenario/schema";
 import { Editor } from "@/components/board/Editor";
 import { ReplayBoard } from "@/components/board/ReplayBoard";
@@ -18,8 +19,10 @@ function Board() {
     B: "#4DA3FF",
   });
   const [teamNames, setTeamNames] = useState({ A: "Team A", B: "Team B" });
-  const [teamSizes, setTeamSizes] = useState({ A: 2, B: 2 });
-  const [pitchSize, setPitchSize] = useState({ length: 40, width: 30 });
+  const [scenario, setScenario] = useState<Scenario>(() => loadSavedScenario() ?? exampleScenario);
+  const [pitchSize, setPitchSize] = useState<{ length: number; width: number }>(
+    () => scenario.pitch,
+  );
   const [trailEnabled, setTrailEnabled] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [tilt, setTilt] = useState(false);
@@ -50,41 +53,24 @@ function Board() {
     }
   }, [mode]);
 
-  const scenario: Scenario = {
-    ...exampleScenario,
-    pitch: pitchSize,
-    teams: exampleScenario.teams.map((t) => ({
-      ...t,
-      name: teamNames[t.id as "A" | "B"],
-      colour: teamColours[t.id as "A" | "B"],
-    })),
-    players: [
-      ...Array.from({ length: teamSizes.A }, (_, i) => ({
-        id: `a${i + 1}`,
-        team: "A",
-        label: `${i + 1}`,
-        number: i + 1,
-        role: (i === 0 ? "FWD" : "MID") as "FWD" | "MID",
+  const viewScenario: Scenario = useMemo(
+    () => ({
+      ...scenario,
+      pitch: pitchSize,
+      teams: scenario.teams.map((t) => ({
+        ...t,
+        name: teamNames[t.id as "A" | "B"] ?? t.name,
+        colour: teamColours[t.id as "A" | "B"] ?? t.colour,
       })),
-      ...Array.from({ length: teamSizes.B }, (_, i) => ({
-        id: `b${i + 1}`,
-        team: "B",
-        label: `${i + 1}`,
-        number: i + 1,
-        role: (i === 0 ? "DEF" : "MID") as "DEF" | "MID",
-      })),
-    ],
-    keyframes: exampleScenario.keyframes.map((kf) => ({
-      ...kf,
-      players: kf.players.filter(
-        (p) =>
-          (p.id.startsWith("a") && parseInt(p.id.slice(1), 10) <= teamSizes.A) ||
-          (p.id.startsWith("b") && parseInt(p.id.slice(1), 10) <= teamSizes.B),
-      ),
-    })),
+    }),
+    [scenario, pitchSize, teamColours, teamNames],
+  );
+
+  const handleScenarioChange = (next: Scenario) => {
+    setScenario((prev) => ({ ...prev, players: next.players }));
   };
 
-  const maxT = scenario.keyframes[scenario.keyframes.length - 1].t;
+  const maxT = viewScenario.keyframes[viewScenario.keyframes.length - 1].t;
 
   return (
     <main id="main-content" tabIndex={-1} className="p-6">
@@ -115,13 +101,12 @@ function Board() {
         <Editor mode={mode} onModeChange={setMode} />
       ) : (
         <ReplayBoard
-          scenario={scenario}
+          scenario={viewScenario}
           teamColours={teamColours}
           setTeamColours={setTeamColours}
           teamNames={teamNames}
           setTeamNames={setTeamNames}
-          teamSizes={teamSizes}
-          setTeamSizes={setTeamSizes}
+          onScenarioChange={handleScenarioChange}
           pitchSize={pitchSize}
           setPitchSize={setPitchSize}
           playing={playing}

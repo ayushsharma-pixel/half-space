@@ -119,10 +119,10 @@ describe("removePlayer", () => {
     if ("error" in base) throw new Error(base.error);
     const moved: Scenario = {
       ...base.scenario,
-      keyframes: base.scenario.keyframes.map((kf) => ({
+      keyframes: base.scenario.keyframes.map((kf, i) => ({
         ...kf,
         players: kf.players.map((p) =>
-          p.id === base.playerId ? { ...p, x: p.x + 10, y: p.y + 4 } : p,
+          p.id === base.playerId ? { ...p, x: p.x + i * 10, y: p.y + i * 4 } : p,
         ),
       })),
     };
@@ -136,23 +136,30 @@ describe("removePlayer", () => {
   });
 
   it("refuses to remove a player when it would empty a team", () => {
+    const aIds = new Set(
+      mkScenario()
+        .players.filter((p) => p.team === "A")
+        .map((p) => p.id),
+    );
     const twoA: Scenario = {
       ...mkScenario(),
       players: mkScenario().players.filter((p) => p.team !== "A"),
       keyframes: mkScenario().keyframes.map((kf) => ({
         ...kf,
-        players: kf.players.filter((p) => p.team !== "A"),
+        players: kf.players.filter((p) => !aIds.has(p.id)),
       })),
     };
-    // B still has two, so removing b2 would leave B with one; remove b1 instead leaves one too.
-    const res = removePlayer(twoA, "b1");
     // twoA has only team B with two players; removing b1 leaves B with one, which is allowed.
+    const res = removePlayer(twoA, "b1");
     if ("error" in res) throw new Error(res.error);
     expect(res.scenario.players.some((p) => p.id === "b1")).toBe(false);
     const onlyB: Scenario = {
       ...twoA,
       players: twoA.players.filter((p) => p.id === "b1"),
-      keyframes: twoA.keyframes.map((kf) => ({ ...kf, players: kf.players.filter((p) => p.id === "b1") })),
+      keyframes: twoA.keyframes.map((kf) => ({
+        ...kf,
+        players: kf.players.filter((p) => p.id === "b1"),
+      })),
     };
     const res2 = removePlayer(onlyB, "b1");
     expect("error" in res2).toBe(true);

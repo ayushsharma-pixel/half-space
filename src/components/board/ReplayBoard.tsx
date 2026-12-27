@@ -1,5 +1,6 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { sampleScenario } from "@/lib/scenario/sample";
+import { addPlayer, removePlayer } from "@/lib/scenario/edit";
 import { contrastColor } from "@/lib/geometry";
 import type { Scenario } from "@/lib/scenario/schema";
 import { MAX_TEAM_SIZE_OPEN } from "@/lib/scenario/constants";
@@ -27,8 +28,7 @@ interface ReplayBoardProps {
   setTeamColours: (u: (c: Record<"A" | "B", string>) => Record<"A" | "B", string>) => void;
   teamNames: { A: string; B: string };
   setTeamNames: (u: (n: { A: string; B: string }) => { A: string; B: string }) => void;
-  teamSizes: { A: number; B: number };
-  setTeamSizes: (u: (s: { A: number; B: number }) => { A: number; B: number }) => void;
+  onScenarioChange: (scenario: Scenario) => void;
   pitchSize: { length: number; width: number };
   setPitchSize: (p: { length: number; width: number }) => void;
   playing: boolean;
@@ -51,8 +51,7 @@ export function ReplayBoard({
   setTeamColours,
   teamNames,
   setTeamNames,
-  teamSizes,
-  setTeamSizes,
+  onScenarioChange,
   pitchSize,
   setPitchSize,
   playing,
@@ -71,8 +70,37 @@ export function ReplayBoard({
   const raf = useRef<number | null>(null);
   const last = useRef<number | null>(null);
   const trailRef = useRef<Map<string, { x: number; y: number; t: number }[]>>(new Map());
+  const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
 
   const sample = sampleScenario(scenario, time);
+
+  const teamCount = (teamId: "A" | "B") => scenario.players.filter((p) => p.team === teamId).length;
+
+  const handleTeamSizeChange = (teamId: "A" | "B", delta: number) => {
+    const count = teamCount(teamId);
+    if (delta > 0) {
+      if (count >= MAX_TEAM_SIZE_OPEN) return;
+      const res = addPlayer(scenario, teamId);
+      if ("error" in res) return;
+      onScenarioChange(res.scenario);
+      return;
+    }
+    if (count <= 1) return;
+    const target = scenario.players
+      .filter((p) => p.team === teamId)
+      .reduce((max, p) => (p.number > max.number ? p : max));
+    const res = removePlayer(scenario, target.id);
+    if ("error" in res) return;
+    if (res.distinctMovement) {
+      setPendingRemoval(target.id);
+      return;
+    }
+    onScenarioChange(res.scenario);
+  };
+
+  const pendingPlayer = pendingRemoval
+    ? scenario.players.find((p) => p.id === pendingRemoval)
+    : null;
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -130,13 +158,6 @@ export function ReplayBoard({
     setTeamNames((n) => ({ ...n, [teamId]: name.slice(0, 20) }));
   };
 
-  const handleTeamSizeChange = (teamId: "A" | "B", delta: number) => {
-    setTeamSizes((s) => {
-      const next = Math.min(MAX_TEAM_SIZE_OPEN, Math.max(1, s[teamId] + delta));
-      return { ...s, [teamId]: next };
-    });
-  };
-
   const handlePitchChange = (preset: { name: string; length: number; width: number }) => {
     setPitchSize({ length: preset.length, width: preset.width });
     setTime(0);
@@ -166,25 +187,28 @@ export function ReplayBoard({
               <label className="text-sm">Size:</label>
               <button
                 onClick={() => handleTeamSizeChange(team.id as "A" | "B", -1)}
-                disabled={teamSizes[team.id as "A" | "B"] <= 1}
-                aria-label="Decrease"
+                disabled={teamCount(team.id as "A" | "B") <= 1}
+                aria-label={`Decrease ${team.name} players`}
                 className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
               >
                 −
               </button>
               <span className="w-8 text-center" aria-live="polite">
-                {teamSizes[team.id as "A" | "B"]}
+                {teamCount(team.id as "A" | "B")}
               </span>
               <button
                 onClick={() => handleTeamSizeChange(team.id as "A" | "B", 1)}
-                disabled={teamSizes[team.id as "A" | "B"] >= MAX_TEAM_SIZE_OPEN}
-                aria-label="Increase"
+                disabled={teamCount(team.id as "A" | "B") >= MAX_TEAM_SIZE_OPEN}
+                aria-label={`Increase ${team.name} players`}
                 className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
               >
                 +
               </button>
-              {teamSizes[team.id as "A" | "B"] >= MAX_TEAM_SIZE_OPEN && (
-                <span className="text-xs text-muted-foreground">Max reached</span>
+              {teamCount(team.id as "A" | "B") <= 1 && (
+                <span className="text-xs text-muted-foreground">Minimum 1</span>
+              )}
+              {teamCount(team.id as "A" | "B") >= MAX_TEAM_SIZE_OPEN && (
+                <span className="text-xs text-muted-foreground">Maximum {MAX_TEAM_SIZE_OPEN}</span>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -216,6 +240,33 @@ export function ReplayBoard({
           </fieldset>
         ))}
       </div>
+
+      {pendingRemoval && pendingPlayer && (
+        <div className="mt-4 p-3 border border-accent/30 bg-accent/10 rounded text-sm text-accent space-y-2">
+          <div>
+            Remove {pendingPlayer.label ?? "this"} player? Their movement across keyframes is
+            distinct. This deletes them from every keyframe.
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                const res = removePlayer(scenario, pendingRemoval);
+                if (!("error" in res)) onScenarioChange(res.scenario);
+                setPendingRemoval(null);
+              }}
+              className="bg-accent text-background px-3 py-1 rounded-controls text-sm"
+            >
+              Confirm remove
+            </button>
+            <button
+              onClick={() => setPendingRemoval(null)}
+              className="border border-border rounded-controls px-3 py-1 text-sm"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-4 flex gap-4 flex-wrap">
         <fieldset className="flex items-center gap-2 border rounded p-2">

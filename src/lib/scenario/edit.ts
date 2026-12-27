@@ -1,4 +1,5 @@
 import type { Scenario, Keyframe } from "./schema";
+import { MAX_TEAM_SIZE_OPEN } from "./constants";
 import { sampleScenario } from "./sample";
 import { ScenarioSchema, checkScenarioSize } from "./schema";
 
@@ -166,6 +167,130 @@ export function setHighlight(
   const kf = { ...kfs[index], highlight: playerId };
   kfs[index] = kf;
   return { scenario: { ...scenario, keyframes: kfs }, error: null };
+}
+
+const MIN_PLAYER_GAP = 2;
+const MOVE_DISTANCE_TOLERANCE = 0.01;
+
+type Player = Scenario["players"][number];
+
+function teamPlayers(scenario: Scenario, teamId: "A" | "B"): Player[] {
+  return scenario.players.filter((p) => p.team === teamId);
+}
+
+function candidateSlots(
+  teamId: "A" | "B",
+  pitch: { length: number; width: number },
+): Array<{
+  x: number;
+  y: number;
+}> {
+  const slots: Array<{ x: number; y: number }> = [];
+  const cols = 4;
+  const rows = 3;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const side = teamId === "A" ? 1 : -1;
+      const fx = 0.5 + side * (0.05 + (c / (cols - 1)) * 0.4);
+      const fy = 0.15 + (r / (rows - 1)) * 0.7;
+      slots.push({ x: fx * pitch.length, y: fy * pitch.width });
+    }
+  }
+  return slots;
+}
+
+function pickPosition(scenario: Scenario, teamId: "A" | "B"): { x: number; y: number } | null {
+  const occupied: Array<{ x: number; y: number }> = [];
+  for (const pl of scenario.players) {
+    for (const kf of scenario.keyframes) {
+      const p = kf.players.find((k) => k.id === pl.id);
+      if (p) occupied.push({ x: p.x, y: p.y });
+    }
+  }
+  for (const kf of scenario.keyframes) occupied.push({ x: kf.ball.x, y: kf.ball.y });
+  for (const slot of candidateSlots(teamId, scenario.pitch)) {
+    if (occupied.every((o) => Math.hypot(slot.x - o.x, slot.y - o.y) >= MIN_PLAYER_GAP)) {
+      return slot;
+    }
+  }
+  return null;
+}
+
+export interface AddPlayerResult {
+  scenario: Scenario;
+  playerId: string;
+  number: number;
+}
+export interface AddPlayerError {
+  error: string;
+}
+export type AddPlayerOutcome = AddPlayerResult | AddPlayerError;
+
+export function addPlayer(scenario: Scenario, teamId: "A" | "B"): AddPlayerOutcome {
+  const team = scenario.teams.find((t) => t.id === teamId);
+  if (!team) return { error: "unknown team" };
+  if (teamPlayers(scenario, teamId).length >= MAX_TEAM_SIZE_OPEN) {
+    return { error: `Team ${team.name} is at the maximum of ${MAX_TEAM_SIZE_OPEN} players` };
+  }
+  const usedNumbers = new Set(teamPlayers(scenario, teamId).map((p) => p.number));
+  const usedIds = new Set(scenario.players.map((p) => p.id));
+  let number = 1;
+  while (usedNumbers.has(number) || usedIds.has(`${teamId.toLowerCase()}${number}`)) {
+    number++;
+  }
+  if (number > MAX_TEAM_SIZE_OPEN) {
+    return { error: `Team ${team.name} is at the maximum of ${MAX_TEAM_SIZE_OPEN} players` };
+  }
+  const position = pickPosition(scenario, teamId);
+  if (!position) return { error: `No free position for Team ${team.name}` };
+  const playerId = `${teamId.toLowerCase()}${number}`;
+  const player: Player = {
+    id: playerId,
+    team: teamId,
+    label: String(number),
+    number,
+    role: "MID",
+  };
+  const players = [...scenario.players, player];
+  const keyframes = scenario.keyframes.map((kf) => ({
+    ...kf,
+    players: [...kf.players, { id: playerId, x: position.x, y: position.y }],
+  }));
+  return { scenario: { ...scenario, players, keyframes }, playerId, number };
+}
+
+export interface RemovePlayerResult {
+  scenario: Scenario;
+  distinctMovement: boolean;
+}
+export interface RemovePlayerError {
+  error: string;
+}
+export type RemovePlayerOutcome = RemovePlayerResult | RemovePlayerError;
+
+export function removePlayer(scenario: Scenario, playerId: string): RemovePlayerOutcome {
+  const player = scenario.players.find((p) => p.id === playerId);
+  if (!player) return { error: "player not found" };
+  const remaining = scenario.players.filter((p) => p.team === player.team && p.id !== playerId);
+  if (remaining.length === 0) {
+    return { error: `Team ${player.team} needs at least one player` };
+  }
+  const positions: Array<{ x: number; y: number }> = [];
+  for (const kf of scenario.keyframes) {
+    const p = kf.players.find((pl) => pl.id === playerId);
+    if (p) positions.push({ x: p.x, y: p.y });
+  }
+  const distinctMovement =
+    positions.length > 1 &&
+    positions.some(
+      (p) => Math.hypot(p.x - positions[0].x, p.y - positions[0].y) > MOVE_DISTANCE_TOLERANCE,
+    );
+  const players = scenario.players.filter((p) => p.id !== playerId);
+  const keyframes = scenario.keyframes.map((kf) => ({
+    ...kf,
+    players: kf.players.filter((p) => p.id !== playerId),
+  }));
+  return { scenario: { ...scenario, players, keyframes }, distinctMovement };
 }
 
 export interface History {

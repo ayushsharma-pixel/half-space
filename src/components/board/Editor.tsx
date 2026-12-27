@@ -7,6 +7,7 @@ import { loadSavedScenario, saveScenario } from "@/lib/scenario/persistence";
 import type { Scenario } from "@/lib/scenario/schema";
 import {
   addKeyframe,
+  addPlayer,
   createHistory,
   deleteKeyframe,
   dragEntity,
@@ -16,12 +17,14 @@ import {
   historyRedo,
   historyUndo,
   importScenario,
+  removePlayer,
   setCaption,
   setHighlight,
   setKeyframeTime,
   setTag,
   type History,
 } from "@/lib/scenario/edit";
+import { MAX_TEAM_SIZE_OPEN } from "@/lib/scenario/constants";
 
 const STEP = 0.5;
 const SHIFT_STEP = 2;
@@ -78,6 +81,10 @@ export function Editor({ mode, onModeChange }: EditorProps) {
   const [time, setTime] = useState(0);
   const [announce, setAnnounce] = useState("");
   const [confirm, setConfirm] = useState<"reset" | "new" | null>(null);
+  const [pendingRemoval, setPendingRemoval] = useState<{
+    playerId: string;
+    teamId: "A" | "B";
+  } | null>(null);
   const [timeInput, setTimeInput] = useState("");
   const svgRef = useRef<SVGSVGElement>(null);
   const isTyping = useRef(false);
@@ -188,6 +195,42 @@ export function Editor({ mode, onModeChange }: EditorProps) {
     setScenario(next);
     setHistory(historyPush(history, next));
     setAnnounce("keyframe added");
+  };
+
+  const handleAddTeamPlayer = (teamId: "A" | "B") => {
+    const res = addPlayer(scenario, teamId);
+    if ("error" in res) {
+      setAnnounce(res.error);
+      return;
+    }
+    setScenario(res.scenario);
+    setHistory(historyPush(history, res.scenario));
+    setAnnounce(`Added player ${res.number} to ${teamId === "A" ? "Team A" : "Team B"}`);
+  };
+
+  const commitRemoval = (scenarioAfter: Scenario) => {
+    setScenario(scenarioAfter);
+    setHistory(historyPush(history, scenarioAfter));
+    setAnnounce("Player removed from every keyframe");
+  };
+
+  const handleRemoveTeamPlayer = (teamId: "A" | "B") => {
+    const teamPlayers = scenario.players.filter((p) => p.team === teamId);
+    if (teamPlayers.length <= 1) {
+      setAnnounce("Each team needs at least one player");
+      return;
+    }
+    const target = teamPlayers.reduce((max, p) => (p.number > max.number ? p : max));
+    const res = removePlayer(scenario, target.id);
+    if ("error" in res) {
+      setAnnounce(res.error);
+      return;
+    }
+    if (res.distinctMovement) {
+      setPendingRemoval({ playerId: target.id, teamId });
+      return;
+    }
+    commitRemoval(res.scenario);
   };
 
   const handleDuplicate = (index: number) => {
@@ -337,7 +380,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
           Edit
         </button>
         {mode === "Edit" && (
-          <span className="ml-4 text-xs text-muted-foreground" aria-live="polite">
+          <span role="status" aria-live="polite" className="ml-4 text-xs text-muted-foreground">
             {announce}
           </span>
         )}
@@ -390,6 +433,53 @@ export function Editor({ mode, onModeChange }: EditorProps) {
               New scenario
             </button>
           </div>
+
+          <section className="panel border rounded-panels p-3 space-y-2" aria-label="Team sizes">
+            <div className="font-medium">Team sizes</div>
+            {scenario.teams.map((team) => {
+              const count = scenario.players.filter((p) => p.team === team.id).length;
+              const atMax = count >= MAX_TEAM_SIZE_OPEN;
+              const atMin = count <= 1;
+              const teamId = team.id as "A" | "B";
+              return (
+                <div
+                  key={team.id}
+                  className="flex items-center gap-2"
+                  role="group"
+                  aria-label={`${team.name} players`}
+                >
+                  <span className="w-24 text-sm">{team.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveTeamPlayer(teamId)}
+                    disabled={atMin}
+                    aria-label={`Decrease ${team.name} players`}
+                    className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
+                  >
+                    −
+                  </button>
+                  <span className="w-8 text-center" aria-live="polite">
+                    {count}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleAddTeamPlayer(teamId)}
+                    disabled={atMax}
+                    aria-label={`Increase ${team.name} players`}
+                    className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
+                  >
+                    +
+                  </button>
+                  {atMin && <span className="text-xs text-muted-foreground">Minimum 1</span>}
+                  {atMax && (
+                    <span className="text-xs text-muted-foreground">
+                      Maximum {MAX_TEAM_SIZE_OPEN}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </section>
 
           <div className="flex items-center gap-2">
             <label className="text-sm">Time:</label>
@@ -565,6 +655,38 @@ export function Editor({ mode, onModeChange }: EditorProps) {
                 </button>
                 <button
                   onClick={() => setConfirm(null)}
+                  className="border border-border rounded-controls px-3 py-1 text-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+          {pendingRemoval && (
+            <div className="p-2 border border-accent/30 bg-accent/10 rounded text-sm text-accent space-y-2">
+              <div>
+                Remove{" "}
+                {scenario.players.find((p) => p.id === pendingRemoval.playerId)?.label ?? "this"}{" "}
+                player from {pendingRemoval.teamId === "A" ? "Team A" : "Team B"}? Their movement
+                across keyframes is distinct. This deletes them from every keyframe.
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    const res = removePlayer(scenario, pendingRemoval.playerId);
+                    if ("error" in res) {
+                      setAnnounce(res.error);
+                    } else {
+                      commitRemoval(res.scenario);
+                    }
+                    setPendingRemoval(null);
+                  }}
+                  className="bg-accent text-background px-3 py-1 rounded-controls text-sm"
+                >
+                  Confirm remove
+                </button>
+                <button
+                  onClick={() => setPendingRemoval(null)}
                   className="border border-border rounded-controls px-3 py-1 text-sm"
                 >
                   Cancel
