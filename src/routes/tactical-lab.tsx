@@ -5,6 +5,7 @@ import { Pitch } from "@/components/Pitch";
 import { PageHeader } from "@/components/SiteNav";
 import { AiCoach } from "@/components/AiCoach";
 import { formations, formationNames, type FormationName, type Slot } from "@/lib/formations";
+import { getStoredMarkerStyle, saveMarkerStyle, type MarkerStyle } from "@/lib/markerStyle";
 
 export const Route = createFileRoute("/tactical-lab")({
   head: () => ({
@@ -74,6 +75,11 @@ function TacticalLab() {
   const [zones, setZones] = useState(true);
   const [resetNotice, setResetNotice] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [markerShape, setMarkerShape] = useState<MarkerStyle>(getStoredMarkerStyle);
+
+  useEffect(() => {
+    saveMarkerStyle(markerShape);
+  }, [markerShape]);
 
   useEffect(() => {
     const stored = loadStoredState();
@@ -133,6 +139,7 @@ function TacticalLab() {
             selectedId={selected}
             onSelect={setSelected}
             showZones={zones}
+            shape={markerShape}
             onMove={(id, x, y) =>
               setMarkers((ms) => ms.map((m) => (m.id === id ? { ...m, x, y } : m)))
             }
@@ -173,6 +180,16 @@ function TacticalLab() {
                 className="flex-1 rounded-controls border border-border py-2 text-sm text-muted-foreground hover:text-text aria-pressed:border-accent aria-pressed:text-accent"
               >
                 Zones {zones ? "on" : "off"}
+              </button>
+            </div>
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMarkerShape((s) => (s === "shirt" ? "circle" : "shirt"))}
+                aria-pressed={markerShape === "shirt"}
+                className="flex-1 rounded-controls border border-border py-2 text-xs text-muted-foreground hover:text-text"
+              >
+                Markers: {markerShape === "shirt" ? "Shirt" : "Circle"}
               </button>
             </div>
           </div>

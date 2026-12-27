@@ -1,10 +1,11 @@
 import { useRef, useEffect, useState } from "react";
 import { sampleScenario } from "@/lib/scenario/sample";
 import { addPlayer, removePlayer } from "@/lib/scenario/edit";
-import { contrastColor } from "@/lib/geometry";
+import { getStoredMarkerStyle, saveMarkerStyle, type MarkerStyle } from "@/lib/markerStyle";
 import type { Scenario } from "@/lib/scenario/schema";
 import { MAX_TEAM_SIZE_OPEN } from "@/lib/scenario/constants";
 import { DEFAULT_TILT, tiltContainerTransform, tiltMarkerCounterTransform } from "@/lib/explainer";
+import { Marker, markerNumberColour } from "@/components/pitch/Marker";
 import { Goals } from "@/components/pitch/Goals";
 import { Backdrop } from "@/components/Backdrop";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
@@ -74,6 +75,11 @@ export function ReplayBoard({
   const last = useRef<number | null>(null);
   const trailRef = useRef<Map<string, { x: number; y: number; t: number }[]>>(new Map());
   const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
+  const [markerShape, setMarkerShape] = useState<MarkerStyle>(getStoredMarkerStyle);
+
+  useEffect(() => {
+    saveMarkerStyle(markerShape);
+  }, [markerShape]);
 
   const sample = sampleScenario(scenario, time);
   const M = GOAL_VIEWBOX_MARGIN;
@@ -302,19 +308,42 @@ export function ReplayBoard({
             )}
           </label>
         </fieldset>
+        <fieldset className="flex items-center gap-2 border rounded p-2">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <button
+              type="button"
+              onClick={() => setMarkerShape((s) => (s === "shirt" ? "circle" : "shirt"))}
+              aria-pressed={markerShape === "shirt"}
+              className="px-2 py-1 text-xs border rounded-controls"
+            >
+              {markerShape === "shirt" ? "Circle markers" : "Shirt markers"}
+            </button>
+            <span className="text-sm">Marker style</span>
+          </label>
+        </fieldset>
       </div>
 
       <div className="mt-4 flex gap-4 text-sm" role="img" aria-label="Team legend">
-        {scenario.teams.map((team) => (
-          <span
-            key={team.id}
-            className="flex items-center gap-1"
-            style={{ color: teamColours[team.id as "A" | "B"] }}
-          >
-            <span style={{ fontSize: "1.2em" }}>\u25CF</span>
-            {teamNames[team.id as "A" | "B"]}
-          </span>
-        ))}
+        {scenario.teams.map((team) => {
+          const teamId = team.id as "A" | "B";
+          const colour = teamColours[teamId];
+          const textColour = markerNumberColour(colour);
+          return (
+            <span key={team.id} className="flex items-center gap-2">
+              <Marker
+                x={0}
+                y={0}
+                teamId={teamId}
+                teamColour={colour}
+                textColour={textColour}
+                number={teamId === "A" ? "1" : "1"}
+                shape={markerShape}
+                facing={0}
+              />
+              {teamNames[teamId]}
+            </span>
+          );
+        })}
       </div>
 
       <div
@@ -359,8 +388,9 @@ export function ReplayBoard({
           {sample.players.map((p) => {
             const player = scenario.players.find((pl) => pl.id === p.id);
             const team = scenario.teams.find((t) => t.id === player?.team);
-            const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
-            const textColour = contrastColor(colour);
+            const teamId = (team?.id as "A" | "B") ?? "A";
+            const colour = team ? teamColours[teamId] : "#fff";
+            const textColour = markerNumberColour(colour);
             return (
               <g
                 key={p.id}
@@ -370,27 +400,16 @@ export function ReplayBoard({
                   ),
                 }}
               >
-                <circle cx={p.x} cy={p.y} r={1.2} fill={colour} />
-                <line
-                  x1={p.x}
-                  y1={p.y}
-                  x2={p.x + Math.cos(p.facing) * 2}
-                  y2={p.y + Math.sin(p.facing) * 2}
-                  stroke={textColour}
-                  strokeWidth={0.3}
-                />
-                <text
+                <Marker
                   x={p.x}
-                  y={p.y + 0.5}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fontSize="1.5"
-                  fill={textColour}
-                  fontFamily="monospace"
-                  fontWeight="bold"
-                >
-                  {player?.number ?? player?.label}
-                </text>
+                  y={p.y}
+                  teamId={teamId}
+                  teamColour={colour}
+                  textColour={textColour}
+                  number={player?.number ?? player?.label ?? p.id}
+                  shape={markerShape}
+                  facing={p.facing}
+                />
               </g>
             );
           })}

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { exampleScenario } from "@/lib/scenario/example";
 import { sampleScenario } from "@/lib/scenario/sample";
-import { contrastColor } from "@/lib/geometry";
 import { usePitchDrag } from "@/lib/usePitchDrag";
+import { Marker, markerNumberColour } from "@/components/pitch/Marker";
+import { getStoredMarkerStyle, saveMarkerStyle, type MarkerStyle } from "@/lib/markerStyle";
 import { Goals } from "@/components/pitch/Goals";
 import { Backdrop } from "@/components/Backdrop";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
@@ -89,6 +90,11 @@ export function Editor({ mode, onModeChange }: EditorProps) {
     teamId: "A" | "B";
   } | null>(null);
   const [timeInput, setTimeInput] = useState("");
+  const [markerShape, setMarkerShape] = useState<MarkerStyle>(getStoredMarkerStyle);
+
+  useEffect(() => {
+    saveMarkerStyle(markerShape);
+  }, [markerShape]);
   const svgRef = useRef<SVGSVGElement>(null);
   const isTyping = useRef(false);
 
@@ -393,6 +399,18 @@ export function Editor({ mode, onModeChange }: EditorProps) {
             {announce}
           </span>
         )}
+      </div>
+
+      <div className="mt-2 flex items-center gap-2 border rounded p-2 text-sm">
+        <button
+          type="button"
+          onClick={() => setMarkerShape((s) => (s === "shirt" ? "circle" : "shirt"))}
+          aria-pressed={markerShape === "shirt"}
+          className="px-2 py-1 border border-border rounded-controls bg-surface text-text"
+        >
+          Marker style: {markerShape === "shirt" ? "Shirt" : "Circle"}
+        </button>
+        <span className="text-xs text-muted-foreground">Remembered in localStorage</span>
       </div>
 
       {mode === "Edit" && (
@@ -735,43 +753,25 @@ export function Editor({ mode, onModeChange }: EditorProps) {
           {sample.players.map((p) => {
             const pl = scenario.players.find((pl) => pl.id === p.id);
             const team = pl ? scenario.teams.find((t) => t.id === pl.team) : null;
+            const teamId = (pl?.team as "A" | "B") ?? "A";
             const colour = team ? team.colour : "#999";
-            const textColour = contrastColor(colour);
+            const textColour = markerNumberColour(colour);
             const selected = selectedId === p.id;
             return (
-              <g
+              <Marker
                 key={p.id}
+                x={p.x}
+                y={p.y}
+                teamId={teamId}
+                teamColour={colour}
+                textColour={textColour}
+                number={pl?.number ?? p.id}
+                shape={markerShape}
+                selected={selected}
                 onPointerDown={(e) => handlePointerDown(e, p.id)}
-                role="button"
-                tabIndex={0}
-                aria-label={`Player ${pl?.number ?? p.id}, ${pl?.team ?? ""}, selected ${selected}`}
-                aria-pressed={selected}
-                className="cursor-pointer"
-              >
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r={1.2}
-                  fill={selected ? "#fff" : colour}
-                  stroke={textColour}
-                  strokeWidth={selected ? 0.15 : 0.08}
-                />
-                {selected && (
-                  <circle cx={p.x} cy={p.y} r={2} fill="none" stroke="#fff" strokeWidth="0.1" />
-                )}
-                <text
-                  x={p.x}
-                  y={p.y + 0.5}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fontSize="1.5"
-                  fill={textColour}
-                  fontFamily="monospace"
-                  fontWeight="bold"
-                >
-                  {pl?.number ?? p.id}
-                </text>
-              </g>
+                ariaLabel={`Player ${pl?.number ?? p.id}, ${pl?.team ?? ""}, selected ${selected}`}
+                ariaPressed={selected}
+              />
             );
           })}
           <circle

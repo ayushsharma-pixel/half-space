@@ -1,6 +1,8 @@
 import { useRef, type ReactNode } from "react";
 import type { Slot } from "@/lib/formations";
 import { usePitchDrag } from "@/lib/usePitchDrag";
+import { Marker, markerNumberColour } from "@/components/pitch/Marker";
+import { type MarkerStyle } from "@/lib/markerStyle";
 import { Backdrop } from "@/components/Backdrop";
 import { Goals } from "@/components/pitch/Goals";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
@@ -22,6 +24,7 @@ interface PitchProps {
   onSelect?: (id: string) => void;
   onMove?: (id: string, x: number, y: number) => void;
   showZones?: boolean;
+  shape?: MarkerStyle;
   children?: ReactNode;
 }
 
@@ -57,10 +60,17 @@ const shirtNumbers: Record<string, Record<string, number>> = {
   },
 };
 
-export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZones }: PitchProps) {
+export function Pitch({
+  markers,
+  formation,
+  selectedId,
+  onSelect,
+  onMove,
+  showZones,
+  shape = "shirt",
+}: PitchProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const {
-    dragId,
     handlePointerDown: hookPointerDown,
     handlePointerMove,
     handlePointerUp,
@@ -155,8 +165,9 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
       {markers.map((m) => {
         const { cx, cy } = toSvg(m);
         const active = selectedId === m.id;
-        const isGk = m.position === "GK";
-        const number = numbers[m.id];
+        const number = numbers[m.id] ?? m.label;
+        const textColour = markerNumberColour("#E5432D");
+
         const positionLabel =
           m.position === "GK"
             ? "Goalkeeper"
@@ -165,17 +176,20 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
               : m.position === "MID"
                 ? "Midfielder"
                 : "Forward";
-        const state = active ? "selected" : m.highlight === false ? "unassigned" : "assigned";
-        const unassigned = m.highlight === false;
 
         return (
-          <g
+          <Marker
             key={m.id}
-            transform={`translate(${cx} ${cy})`}
-            style={{
-              transition: dragId === m.id ? "none" : "transform 200ms ease-out",
-              transformOrigin: "center center",
-            }}
+            x={cx}
+            y={cy}
+            teamId="A"
+            teamColour="#E5432D"
+            textColour={textColour}
+            number={number}
+            shape={shape}
+            selected={active}
+            ariaLabel={`${positionLabel} ${number}, ${m.position}`}
+            ariaPressed={active}
             onPointerDown={(e) => {
               onSelect?.(m.id);
               if (onMove) hookPointerDown(e, m.id);
@@ -187,47 +201,7 @@ export function Pitch({ markers, formation, selectedId, onSelect, onMove, showZo
               if (e.key === "ArrowDown") moveSelected(0, 1);
               if (e.key === "Enter") onSelect?.(m.id);
             }}
-            role="button"
-            tabIndex={0}
-            aria-label={`${positionLabel} ${number ?? m.label}${m.name ? ` — ${m.name}` : ""}, ${state}`}
-            aria-pressed={active}
-          >
-            <circle r="14" fill="none" />
-            {active && <circle r={2} fill="none" stroke="#fff" strokeWidth="0.1" />}
-            <circle
-              r={3.1}
-              className={
-                unassigned
-                  ? "fill-muted stroke-pitch-line"
-                  : isGk
-                    ? "fill-background stroke-pitch-line"
-                    : "fill-accent stroke-background"
-              }
-              strokeWidth={0.5}
-              strokeDasharray={unassigned ? "0.8 0.6" : undefined}
-            />
-            <text
-              y={0.9}
-              textAnchor="middle"
-              className={unassigned ? "fill-background" : "fill-primary-foreground"}
-              style={{ font: "700 2.2px var(--font-display)" }}
-            >
-              {number ?? m.label}
-            </text>
-            {m.name && (
-              <text
-                y={6.2}
-                textAnchor="middle"
-                className="fill-background"
-                style={{ font: "600 2.1px var(--font-sans)", paintOrder: "stroke" }}
-                stroke="black"
-                strokeOpacity={0.6}
-                strokeWidth={0.5}
-              >
-                {m.name.split(" ").slice(-1)[0]}
-              </text>
-            )}
-          </g>
+          />
         );
       })}
     </svg>
