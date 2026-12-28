@@ -184,92 +184,92 @@ export function ReplayBoard({
       <PanelFrame>
         <Stage
           viewBox={{
-          x: -M,
-          y: -M,
-          width: scenario.pitch.length + 2 * M,
-          height: scenario.pitch.width + 2 * M,
-        }}
-      >
-        <div
-          className="w-full"
-          style={{
-            transform: tiltContainerTransform(
-              tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
-            ),
-            transformOrigin: "center",
+            x: -M,
+            y: -M,
+            width: scenario.pitch.length + 2 * M,
+            height: scenario.pitch.width + 2 * M,
           }}
         >
-          <svg
-            viewBox={`-${M} -${M} ${scenario.pitch.length + 2 * M} ${scenario.pitch.width + 2 * M}`}
-            className="h-full w-full border border-border"
-            role="group"
-            aria-label="Tactical pitch showing 2v2 give-and-go scenario"
+          <div
+            className="w-full"
+            style={{
+              transform: tiltContainerTransform(
+                tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
+              ),
+              transformOrigin: "center",
+            }}
           >
-            <Backdrop
-              length={scenario.pitch.length}
-              width={scenario.pitch.width}
-              orient="horizontal"
-              margin={M}
-            />
-            {trailEnabled && !reducedMotion && (
-              <g strokeWidth={0.4} opacity={0.3}>
-                {Array.from(trailRef.current.entries()).map(([id, points]) => {
-                  const player = scenario.players.find((pl) => pl.id === id);
-                  const team = scenario.teams.find((t) => t.id === player?.team);
-                  const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
-                  if (points.length < 2) return null;
-                  return (
-                    <polyline
-                      key={id}
-                      points={points.map((pt) => `${pt.x},${pt.y}`).join(" ")}
-                      fill="none"
-                      stroke={colour}
-                    />
-                  );
-                })}
-              </g>
-            )}
-            {orderedPlayers.map((p) => {
-              const player = scenario.players.find((pl) => pl.id === p.id);
-              const team = scenario.teams.find((t) => t.id === player?.team);
-              const teamId = (team?.id as "A" | "B") ?? "A";
-              const colour = team ? teamColours[teamId] : "#fff";
-              const textColour = markerNumberColour(colour);
-              return (
-                <g
-                  key={p.id}
-                  style={{
-                    transform: tiltMarkerCounterTransform(
-                      tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
-                    ),
-                  }}
-                >
-                  <Marker
-                    x={p.x}
-                    y={p.y}
-                    teamId={teamId}
-                    teamColour={colour}
-                    textColour={textColour}
-                    number={player?.number ?? player?.label ?? p.id}
-                    shape={markerShape}
-                    facing={p.facing}
-                    onPointerEnter={() => setFrontId(p.id)}
-                    onPointerLeave={() => setFrontId((f) => (f === p.id ? null : f))}
-                    onFocus={() => setFrontId(p.id)}
-                    onBlur={() => setFrontId((f) => (f === p.id ? null : f))}
-                  />
+            <svg
+              viewBox={`-${M} -${M} ${scenario.pitch.length + 2 * M} ${scenario.pitch.width + 2 * M}`}
+              className="h-full w-full border border-border"
+              role="group"
+              aria-label="Tactical pitch showing 2v2 give-and-go scenario"
+            >
+              <Backdrop
+                length={scenario.pitch.length}
+                width={scenario.pitch.width}
+                orient="horizontal"
+                margin={M}
+              />
+              {trailEnabled && !reducedMotion && (
+                <g strokeWidth={0.4} opacity={0.3}>
+                  {Array.from(trailRef.current.entries()).map(([id, points]) => {
+                    const player = scenario.players.find((pl) => pl.id === id);
+                    const team = scenario.teams.find((t) => t.id === player?.team);
+                    const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
+                    if (points.length < 2) return null;
+                    return (
+                      <polyline
+                        key={id}
+                        points={points.map((pt) => `${pt.x},${pt.y}`).join(" ")}
+                        fill="none"
+                        stroke={colour}
+                      />
+                    );
+                  })}
                 </g>
-              );
-            })}
-            <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#f2efe8" />
-            <Goals
-              length={scenario.pitch.length}
-              width={scenario.pitch.width}
-              orient="horizontal"
-            />
-          </svg>
-        </div>
-      </Stage>
+              )}
+              {orderedPlayers.map((p) => {
+                const player = scenario.players.find((pl) => pl.id === p.id);
+                const team = scenario.teams.find((t) => t.id === player?.team);
+                const teamId = (team?.id as "A" | "B") ?? "A";
+                const colour = team ? teamColours[teamId] : "#fff";
+                const textColour = markerNumberColour(colour);
+                return (
+                  <g
+                    key={p.id}
+                    style={{
+                      transform: tiltMarkerCounterTransform(
+                        tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
+                      ),
+                    }}
+                  >
+                    <Marker
+                      x={p.x}
+                      y={p.y}
+                      teamId={teamId}
+                      teamColour={colour}
+                      textColour={textColour}
+                      number={player?.number ?? player?.label ?? p.id}
+                      shape={markerShape}
+                      facing={p.facing}
+                      onPointerEnter={() => setFrontId(p.id)}
+                      onPointerLeave={() => setFrontId((f) => (f === p.id ? null : f))}
+                      onFocus={() => setFrontId(p.id)}
+                      onBlur={() => setFrontId((f) => (f === p.id ? null : f))}
+                    />
+                  </g>
+                );
+              })}
+              <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#f2efe8" />
+              <Goals
+                length={scenario.pitch.length}
+                width={scenario.pitch.width}
+                orient="horizontal"
+              />
+            </svg>
+          </div>
+        </Stage>
       </PanelFrame>
 
       <PlaybackBar

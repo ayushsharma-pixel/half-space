@@ -33,12 +33,7 @@ function crowdPattern(): ReactNode {
   );
 }
 
-function standBand(
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-): ReactNode {
+function standBand(x: number, y: number, w: number, h: number): ReactNode {
   // Silhouette peaks across the width, like the reference.
   const peaks = 8;
   const seg = w / peaks;
@@ -57,7 +52,16 @@ function standBand(
   );
 }
 
-function beamPolygon(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number): ReactNode {
+function beamPolygon(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  x3: number,
+  y3: number,
+): ReactNode {
   return (
     <polygon
       className="bd-detail"
@@ -154,16 +158,84 @@ export function Backdrop({
         <defs>{crowdPattern()}</defs>
         <rect x={vbX} y={vbY} width={vbW} height={vbH} fill={GROUND} />
         <rect x={vbX} y={vbY} width={vbW} height={skyH} fill={SKY} />
-        <circle cx={length * 0.82} cy={vbY + width * 0.14} r={width * 0.05} fill={MOON} stroke="#000" strokeWidth={0.14} />
-        <circle cx={length * 0.82 + width * 0.025} cy={vbY + width * 0.12} r={width * 0.045} fill={SKY} />
-        <polygon className="bd-detail" points={`${length * 0.62},${vbY + width * 0.08} ${length * 0.72},${vbY + width * 0.06} ${length * 0.8},${vbY + width * 0.08} ${length * 0.78},${vbY + width * 0.1} ${length * 0.64},${vbY + width * 0.11}`} fill={CLOUD} stroke="#000" strokeWidth={0.08} />
-        <rect x={length * 0.38} y={vbY + width * 0.1} width={width * 0.02} height={skyH - width * 0.1} fill="#000" stroke="#f2efe8" strokeWidth={0.06} />
-        <rect x={length * 0.38 - width * 0.04} y={vbY + width * 0.08} width={width * 0.1} height={width * 0.03} fill="#f2efe8" stroke="#000" strokeWidth={0.08} />
-        <rect x={length * 0.78} y={vbY + width * 0.1} width={width * 0.02} height={skyH - width * 0.1} fill="#000" stroke="#f2efe8" strokeWidth={0.06} />
-        <rect x={length * 0.78 - width * 0.035} y={vbY + width * 0.08} width={width * 0.09} height={width * 0.03} fill="#f2efe8" stroke="#000" strokeWidth={0.08} />
+        <circle
+          cx={length * 0.82}
+          cy={vbY + width * 0.14}
+          r={width * 0.05}
+          fill={MOON}
+          stroke="#000"
+          strokeWidth={0.14}
+        />
+        <circle
+          cx={length * 0.82 + width * 0.025}
+          cy={vbY + width * 0.12}
+          r={width * 0.045}
+          fill={SKY}
+        />
+        <polygon
+          className="bd-detail"
+          points={`${length * 0.62},${vbY + width * 0.08} ${length * 0.72},${vbY + width * 0.06} ${length * 0.8},${vbY + width * 0.08} ${length * 0.78},${vbY + width * 0.1} ${length * 0.64},${vbY + width * 0.11}`}
+          fill={CLOUD}
+          stroke="#000"
+          strokeWidth={0.08}
+        />
+        <rect
+          x={length * 0.38}
+          y={vbY + width * 0.1}
+          width={width * 0.02}
+          height={skyH - width * 0.1}
+          fill="#000"
+          stroke="#f2efe8"
+          strokeWidth={0.06}
+        />
+        <rect
+          x={length * 0.38 - width * 0.04}
+          y={vbY + width * 0.08}
+          width={width * 0.1}
+          height={width * 0.03}
+          fill="#f2efe8"
+          stroke="#000"
+          strokeWidth={0.08}
+        />
+        <rect
+          x={length * 0.78}
+          y={vbY + width * 0.1}
+          width={width * 0.02}
+          height={skyH - width * 0.1}
+          fill="#000"
+          stroke="#f2efe8"
+          strokeWidth={0.06}
+        />
+        <rect
+          x={length * 0.78 - width * 0.035}
+          y={vbY + width * 0.08}
+          width={width * 0.09}
+          height={width * 0.03}
+          fill="#f2efe8"
+          stroke="#000"
+          strokeWidth={0.08}
+        />
         {standBand(vbX, standY, vbW, standH)}
-        {beamPolygon(length * 0.38, vbY + width * 0.1, length * 0.38 + width * 0.1, vbY + width * 0.1, length * 0.6, vbH, length * 0.45, vbH)}
-        {beamPolygon(length * 0.78, vbY + width * 0.1, length * 0.78 + width * 0.09, vbY + width * 0.1, length * 0.7, vbH, length * 0.55, vbH)}
+        {beamPolygon(
+          length * 0.38,
+          vbY + width * 0.1,
+          length * 0.38 + width * 0.1,
+          vbY + width * 0.1,
+          length * 0.6,
+          vbH,
+          length * 0.45,
+          vbH,
+        )}
+        {beamPolygon(
+          length * 0.78,
+          vbY + width * 0.1,
+          length * 0.78 + width * 0.09,
+          vbY + width * 0.1,
+          length * 0.7,
+          vbH,
+          length * 0.55,
+          vbH,
+        )}
         {captionNode}
         {speedLineNodes}
       </g>
@@ -175,8 +247,20 @@ export function Backdrop({
       <defs>{crowdPattern()}</defs>
       <rect x={vbX} y={vbY} width={vbW} height={vbH} fill={GROUND} />
       <rect x={vbX} y={vbY} width={vbW} height={skyH} fill={SKY} />
-      <circle cx={length * 0.82} cy={vbY + width * 0.14} r={width * 0.05} fill={MOON} stroke="#000" strokeWidth={0.14} />
-      <circle cx={length * 0.82 + width * 0.025} cy={vbY + width * 0.12} r={width * 0.045} fill={SKY} />
+      <circle
+        cx={length * 0.82}
+        cy={vbY + width * 0.14}
+        r={width * 0.05}
+        fill={MOON}
+        stroke="#000"
+        strokeWidth={0.14}
+      />
+      <circle
+        cx={length * 0.82 + width * 0.025}
+        cy={vbY + width * 0.12}
+        r={width * 0.045}
+        fill={SKY}
+      />
       {standBand(vbX, standY, vbW, standH)}
       {captionNode}
       {speedLineNodes}

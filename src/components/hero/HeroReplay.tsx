@@ -272,11 +272,36 @@ export function HeroReplay() {
                 </text>
                 {showingLines && (
                   <g className="sfx-lines">
-                    <line x1={highlighted.x - 2} y1={highlighted.y + 3} x2={highlighted.x - 7} y2={highlighted.y + 1} />
-                    <line x1={highlighted.x - 1} y1={highlighted.y + 4} x2={highlighted.x - 6} y2={highlighted.y + 4} />
-                    <line x1={highlighted.x} y1={highlighted.y + 5} x2={highlighted.x - 5} y2={highlighted.y + 5} />
-                    <line x1={highlighted.x + 1} y1={highlighted.y + 4} x2={highlighted.x - 4} y2={highlighted.y + 4} />
-                    <line x1={highlighted.x + 2} y1={highlighted.y + 3} x2={highlighted.x - 3} y2={highlighted.y + 1} />
+                    <line
+                      x1={highlighted.x - 2}
+                      y1={highlighted.y + 3}
+                      x2={highlighted.x - 7}
+                      y2={highlighted.y + 1}
+                    />
+                    <line
+                      x1={highlighted.x - 1}
+                      y1={highlighted.y + 4}
+                      x2={highlighted.x - 6}
+                      y2={highlighted.y + 4}
+                    />
+                    <line
+                      x1={highlighted.x}
+                      y1={highlighted.y + 5}
+                      x2={highlighted.x - 5}
+                      y2={highlighted.y + 5}
+                    />
+                    <line
+                      x1={highlighted.x + 1}
+                      y1={highlighted.y + 4}
+                      x2={highlighted.x - 4}
+                      y2={highlighted.y + 4}
+                    />
+                    <line
+                      x1={highlighted.x + 2}
+                      y1={highlighted.y + 3}
+                      x2={highlighted.x - 3}
+                      y2={highlighted.y + 1}
+                    />
                   </g>
                 )}
               </g>
