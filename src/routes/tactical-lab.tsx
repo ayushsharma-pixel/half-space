@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { RotateCcw } from "lucide-react";
 import { Pitch } from "@/components/Pitch";
+import { PanelFrame } from "@/components/panel/PanelFrame";
 import { PageHeader } from "@/components/SiteNav";
 import { AiCoach } from "@/components/AiCoach";
 import { formations, formationNames, type FormationName, type Slot } from "@/lib/formations";
@@ -133,17 +134,19 @@ function TacticalLab() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_320px] items-start">
         <div className="relative aspect-[74/111] w-full max-w-3xl">
-          <Pitch
-            markers={markers}
-            formation={formation}
-            selectedId={selected}
-            onSelect={setSelected}
-            showZones={zones}
-            shape={markerShape}
-            onMove={(id, x, y) =>
-              setMarkers((ms) => ms.map((m) => (m.id === id ? { ...m, x, y } : m)))
-            }
-          />
+          <PanelFrame>
+            <Pitch
+              markers={markers}
+              formation={formation}
+              selectedId={selected}
+              onSelect={setSelected}
+              showZones={zones}
+              shape={markerShape}
+              onMove={(id, x, y) =>
+                setMarkers((ms) => ms.map((m) => (m.id === id ? { ...m, x, y } : m)))
+              }
+            />
+          </PanelFrame>
         </div>
 
         <aside className="space-y-4">

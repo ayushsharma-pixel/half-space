@@ -11,6 +11,7 @@ import { Backdrop } from "@/components/Backdrop";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
 import { Stage } from "@/components/board/Stage";
 import { PlaybackBar } from "@/components/board/PlaybackBar";
+import { PanelFrame } from "@/components/panel/PanelFrame";
 
 const COLOUR_SWATCHES = [
   "#E5432D",
@@ -180,8 +181,9 @@ export function ReplayBoard({
 
   return (
     <div className="space-y-3">
-      <Stage
-        viewBox={{
+      <PanelFrame>
+        <Stage
+          viewBox={{
           x: -M,
           y: -M,
           width: scenario.pitch.length + 2 * M,
@@ -268,6 +270,7 @@ export function ReplayBoard({
           </svg>
         </div>
       </Stage>
+      </PanelFrame>
 
       <PlaybackBar
         playing={playing}

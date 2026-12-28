@@ -406,3 +406,114 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Comic-panel frame: 4px off-white border, thin ink outer line, cut top-right corner. */
+.panel-frame {
+  position: relative;
+  border: 4px solid var(--text);
+  outline: 2px solid #000;
+  outline-offset: 0;
+  background: var(--background);
+  clip-path: polygon(0 0, 100% 0, 100% 91%, 100% 100%, 0 100%);
+}
+@media (max-width: 479px) {
+  .panel-frame {
+    clip-path: none;
+    border-radius: var(--radius-panels);
+  }
+}
+
+/* Caption box: parallelogram, 3px ink border, off-white fill, red tag bar, dark headline. */
+.caption-box {
+  position: relative;
+  background: #f2efe8;
+  border: 3px solid #000;
+  color: #0a0b0c;
+  clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+  margin: 0.75rem 1rem 0 1rem;
+  max-width: 34rem;
+}
+.caption-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0.75rem;
+}
+.caption-tag-bar {
+  display: inline-block;
+  width: 5px;
+  height: 14px;
+  background: #e5432d;
+}
+.caption-tag-text {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #0a0b0c;
+}
+.caption-headline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin: 0 0.75rem 0.75rem 0.75rem;
+  color: #0a0b0c;
+}
+
+/* Sound-effect word and speed lines (explainer SFX). CSS animation only. */
+.sfx-word {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  fill: #e5432d;
+  stroke: #000;
+  stroke-width: 6;
+  paint-order: stroke fill markers;
+  animation: sfx-fade 900ms ease-out both;
+  pointer-events: none;
+}
+@keyframes sfx-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.sfx-lines {
+  stroke: #f2efe8;
+  stroke-width: 1.5;
+  opacity: 0.6;
+  animation: sfx-lines 400ms ease-out both;
+  pointer-events: none;
+}
+@keyframes sfx-lines {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 0.6;
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sfx-word,
+  .sfx-lines {
+    animation: none !important;
+    display: none !important;
+  }
+}
+
+/* Screentone corner dots (fade mask - the only gradient allowed). */
+.screentone {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at 100% 0%, #000 30%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 30%, transparent 70%);
+}
