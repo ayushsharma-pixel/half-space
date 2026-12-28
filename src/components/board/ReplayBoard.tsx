@@ -9,6 +9,8 @@ import { Marker, markerNumberColour } from "@/components/pitch/Marker";
 import { Goals } from "@/components/pitch/Goals";
 import { Backdrop } from "@/components/Backdrop";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
+import { Stage } from "@/components/board/Stage";
+import { PlaybackBar } from "@/components/board/PlaybackBar";
 
 const COLOUR_SWATCHES = [
   "#E5432D",
@@ -76,6 +78,8 @@ export function ReplayBoard({
   const trailRef = useRef<Map<string, { x: number; y: number; t: number }[]>>(new Map());
   const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
   const [markerShape, setMarkerShape] = useState<MarkerStyle>(getStoredMarkerStyle);
+  const [frontId, setFrontId] = useState<string | null>(null);
+  const [loop, setLoop] = useState(false);
 
   useEffect(() => {
     saveMarkerStyle(markerShape);
@@ -113,36 +117,30 @@ export function ReplayBoard({
     : null;
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const handler = () => {
-      /* reduced motion handled by parent */
-    };
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  useEffect(() => {
     if (!playing || reducedMotion) return;
-    const loop = (now: number) => {
+    const loopFn = (now: number) => {
       if (last.current == null) last.current = now;
       const dt = (now - last.current) / 1000;
       last.current = now;
       setTime((t) => {
         const nt = t + dt * speed;
         if (nt >= maxT) {
+          if (loop) {
+            return 0;
+          }
           setPlaying(false);
           return maxT;
         }
         return nt;
       });
-      raf.current = requestAnimationFrame(loop);
+      raf.current = requestAnimationFrame(loopFn);
     };
-    raf.current = requestAnimationFrame(loop);
+    raf.current = requestAnimationFrame(loopFn);
     return () => {
       if (raf.current) cancelAnimationFrame(raf.current);
       last.current = null;
     };
-  }, [playing, speed, maxT, reducedMotion, setTime, setPlaying]);
+  }, [playing, speed, maxT, reducedMotion, setTime, setPlaying, loop]);
 
   useEffect(() => {
     if (!trailEnabled || reducedMotion) {
@@ -174,81 +172,284 @@ export function ReplayBoard({
     setPlaying(false);
   };
 
+  const orderedPlayers = [...sample.players].sort((a, b) => {
+    if (a.id === frontId) return 1;
+    if (b.id === frontId) return -1;
+    return 0;
+  });
+
   return (
-    <>
-      <div className="mt-4 flex flex-wrap gap-4">
-        {scenario.teams.map((team) => (
-          <fieldset
-            key={team.id}
-            className="panel flex flex-col gap-2 border border-border rounded-panels p-3 min-w-[200px]"
+    <div className="space-y-3">
+      <Stage
+        viewBox={{
+          x: -M,
+          y: -M,
+          width: scenario.pitch.length + 2 * M,
+          height: scenario.pitch.width + 2 * M,
+        }}
+      >
+        <div
+          className="w-full"
+          style={{
+            transform: tiltContainerTransform(
+              tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
+            ),
+            transformOrigin: "center",
+          }}
+        >
+          <svg
+            viewBox={`-${M} -${M} ${scenario.pitch.length + 2 * M} ${scenario.pitch.width + 2 * M}`}
+            className="h-full w-full border border-border"
+            role="group"
+            aria-label="Tactical pitch showing 2v2 give-and-go scenario"
           >
-            <legend className="text-sm font-medium">{team.name}</legend>
-            <div className="flex items-center gap-2">
-              <label className="text-sm">Name:</label>
-              <input
-                type="text"
-                value={teamNames[team.id as "A" | "B"]}
-                onChange={(e) => handleTeamNameChange(team.id as "A" | "B", e.target.value)}
-                maxLength={20}
-                className="flex-1 border border-border rounded-controls bg-surface px-2 py-1 text-sm text-text focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-sm">Size:</label>
-              <button
-                onClick={() => handleTeamSizeChange(team.id as "A" | "B", -1)}
-                disabled={teamCount(team.id as "A" | "B") <= 1}
-                aria-label={`Decrease ${team.name} players`}
-                className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
-              >
-                −
-              </button>
-              <span className="w-8 text-center" aria-live="polite">
-                {teamCount(team.id as "A" | "B")}
-              </span>
-              <button
-                onClick={() => handleTeamSizeChange(team.id as "A" | "B", 1)}
-                disabled={teamCount(team.id as "A" | "B") >= MAX_TEAM_SIZE_OPEN}
-                aria-label={`Increase ${team.name} players`}
-                className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
-              >
-                +
-              </button>
-              {teamCount(team.id as "A" | "B") <= 1 && (
-                <span className="text-xs text-muted-foreground">Minimum 1</span>
-              )}
-              {teamCount(team.id as "A" | "B") >= MAX_TEAM_SIZE_OPEN && (
-                <span className="text-xs text-muted-foreground">Maximum {MAX_TEAM_SIZE_OPEN}</span>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-sm">Colour:</label>
-              <div className="flex gap-1" role="group" aria-label={`${team.name} colour`}>
-                {COLOUR_SWATCHES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => handleColourChange(team.id as "A" | "B", c)}
-                    style={{
-                      backgroundColor: c,
-                      width: 24,
-                      height: 24,
-                      borderRadius: 2,
-                      border: "1px solid var(--border)",
-                    }}
-                    className={
-                      teamColours[team.id as "A" | "B"] === c
-                        ? "outline-2 outline-accent outline-offset-2"
-                        : ""
-                    }
-                    aria-pressed={teamColours[team.id as "A" | "B"] === c}
-                    aria-label={`${team.name} colour ${c}`}
+            <Backdrop
+              length={scenario.pitch.length}
+              width={scenario.pitch.width}
+              orient="horizontal"
+              margin={M}
+            />
+            {trailEnabled && !reducedMotion && (
+              <g strokeWidth={0.4} opacity={0.3}>
+                {Array.from(trailRef.current.entries()).map(([id, points]) => {
+                  const player = scenario.players.find((pl) => pl.id === id);
+                  const team = scenario.teams.find((t) => t.id === player?.team);
+                  const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
+                  if (points.length < 2) return null;
+                  return (
+                    <polyline
+                      key={id}
+                      points={points.map((pt) => `${pt.x},${pt.y}`).join(" ")}
+                      fill="none"
+                      stroke={colour}
+                    />
+                  );
+                })}
+              </g>
+            )}
+            {orderedPlayers.map((p) => {
+              const player = scenario.players.find((pl) => pl.id === p.id);
+              const team = scenario.teams.find((t) => t.id === player?.team);
+              const teamId = (team?.id as "A" | "B") ?? "A";
+              const colour = team ? teamColours[teamId] : "#fff";
+              const textColour = markerNumberColour(colour);
+              return (
+                <g
+                  key={p.id}
+                  style={{
+                    transform: tiltMarkerCounterTransform(
+                      tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
+                    ),
+                  }}
+                >
+                  <Marker
+                    x={p.x}
+                    y={p.y}
+                    teamId={teamId}
+                    teamColour={colour}
+                    textColour={textColour}
+                    number={player?.number ?? player?.label ?? p.id}
+                    shape={markerShape}
+                    facing={p.facing}
+                    onPointerEnter={() => setFrontId(p.id)}
+                    onPointerLeave={() => setFrontId((f) => (f === p.id ? null : f))}
+                    onFocus={() => setFrontId(p.id)}
+                    onBlur={() => setFrontId((f) => (f === p.id ? null : f))}
                   />
-                ))}
-              </div>
+                </g>
+              );
+            })}
+            <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#f2efe8" />
+            <Goals
+              length={scenario.pitch.length}
+              width={scenario.pitch.width}
+              orient="horizontal"
+            />
+          </svg>
+        </div>
+      </Stage>
+
+      <PlaybackBar
+        playing={playing}
+        setPlaying={setPlaying}
+        speed={speed}
+        setSpeed={setSpeed}
+        time={time}
+        setTime={setTime}
+        maxT={maxT}
+        onRestart={() => {
+          setPlaying(false);
+          setTime(0);
+        }}
+        onToggleTilt={onToggleTilt}
+        onToggleLoop={() => setLoop((l) => !l)}
+        tilt={tilt}
+        loop={loop}
+      />
+
+      <details className="panel border border-border rounded-panels">
+        <summary className="cursor-pointer p-3 text-sm font-medium">Settings</summary>
+        <div className="space-y-3 p-3">
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">Teams</summary>
+            <div className="mt-2 flex flex-wrap gap-4">
+              {scenario.teams.map((team) => (
+                <fieldset
+                  key={team.id}
+                  className="panel flex flex-col gap-2 border border-border rounded-panels p-3 min-w-[200px]"
+                >
+                  <legend className="text-sm font-medium">{team.name}</legend>
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm">Name:</label>
+                    <input
+                      type="text"
+                      value={teamNames[team.id as "A" | "B"]}
+                      onChange={(e) => handleTeamNameChange(team.id as "A" | "B", e.target.value)}
+                      maxLength={20}
+                      className="flex-1 border border-border rounded-controls bg-surface px-2 py-1 text-sm text-text focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm">Size:</label>
+                    <button
+                      onClick={() => handleTeamSizeChange(team.id as "A" | "B", -1)}
+                      disabled={teamCount(team.id as "A" | "B") <= 1}
+                      aria-label={`Decrease ${team.name} players`}
+                      className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
+                    >
+                      −
+                    </button>
+                    <span className="w-8 text-center" aria-live="polite">
+                      {teamCount(team.id as "A" | "B")}
+                    </span>
+                    <button
+                      onClick={() => handleTeamSizeChange(team.id as "A" | "B", 1)}
+                      disabled={teamCount(team.id as "A" | "B") >= MAX_TEAM_SIZE_OPEN}
+                      aria-label={`Increase ${team.name} players`}
+                      className="px-2 py-1 border border-border rounded-controls bg-surface text-sm text-text disabled:opacity-50"
+                    >
+                      +
+                    </button>
+                    {teamCount(team.id as "A" | "B") <= 1 && (
+                      <span className="text-xs text-muted-foreground">Minimum 1</span>
+                    )}
+                    {teamCount(team.id as "A" | "B") >= MAX_TEAM_SIZE_OPEN && (
+                      <span className="text-xs text-muted-foreground">
+                        Maximum {MAX_TEAM_SIZE_OPEN}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm">Colour:</label>
+                    <div className="flex gap-1" role="group" aria-label={`${team.name} colour`}>
+                      {COLOUR_SWATCHES.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => handleColourChange(team.id as "A" | "B", c)}
+                          style={{
+                            backgroundColor: c,
+                            width: 24,
+                            height: 24,
+                            borderRadius: 2,
+                            border: "1px solid var(--border)",
+                          }}
+                          className={
+                            teamColours[team.id as "A" | "B"] === c
+                              ? "outline-2 outline-accent outline-offset-2"
+                              : ""
+                          }
+                          aria-pressed={teamColours[team.id as "A" | "B"] === c}
+                          aria-label={`${team.name} colour ${c}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </fieldset>
+              ))}
             </div>
-          </fieldset>
-        ))}
+          </details>
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">Pitch</summary>
+            <div className="mt-2 flex flex-wrap gap-4">
+              <fieldset className="flex items-center gap-2 border rounded p-2">
+                <legend className="text-sm font-medium">Pitch preset</legend>
+                {PITCH_PRESETS.map((preset) => (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    onClick={() => handlePitchChange(preset)}
+                    className={`px-3 py-1 text-sm rounded-controls border border-border bg-surface text-text ${
+                      pitchSize.length === preset.length
+                        ? "bg-accent text-background border-accent"
+                        : ""
+                    }`}
+                  >
+                    {preset.name} ({preset.length}×{preset.width})
+                  </button>
+                ))}
+              </fieldset>
+              <fieldset className="flex items-center gap-2 border rounded p-2">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={trailEnabled}
+                    onChange={(e) => setTrailEnabled(e.target.checked)}
+                    disabled={reducedMotion}
+                  />
+                  <span className="text-sm">Show trails</span>
+                  {reducedMotion && (
+                    <span className="text-xs text-muted-foreground">(off in reduced motion)</span>
+                  )}
+                </label>
+              </fieldset>
+              <fieldset className="flex items-center gap-2 border rounded p-2">
+                <span className="text-sm">Markers:</span>
+                <div className="flex" role="group" aria-label="Marker style">
+                  <button
+                    type="button"
+                    onClick={() => setMarkerShape("shirt")}
+                    aria-pressed={markerShape === "shirt"}
+                    className={`px-2 py-1 text-xs border rounded-l-controls ${markerShape === "shirt" ? "bg-accent text-background border-accent" : "bg-surface text-text border-border"}`}
+                  >
+                    Shirt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMarkerShape("circle")}
+                    aria-pressed={markerShape === "circle"}
+                    className={`px-2 py-1 text-xs border rounded-r-controls ${markerShape === "circle" ? "bg-accent text-background border-accent" : "bg-surface text-text border-border"}`}
+                  >
+                    Circle markers
+                  </button>
+                </div>
+              </fieldset>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <div className="mt-4 flex gap-4 text-sm" role="img" aria-label="Team legend">
+        {scenario.teams.map((team) => {
+          const teamId = team.id as "A" | "B";
+          const colour = teamColours[teamId];
+          const textColour = markerNumberColour(colour);
+          return (
+            <span key={team.id} className="flex items-center gap-2">
+              <Marker
+                x={0}
+                y={0}
+                teamId={teamId}
+                teamColour={colour}
+                textColour={textColour}
+                number=""
+                shape={markerShape}
+                facing={0}
+              />
+              {teamNames[teamId]}
+            </span>
+          );
+        })}
       </div>
 
       {pendingRemoval && pendingPlayer && (
@@ -277,187 +478,6 @@ export function ReplayBoard({
           </div>
         </div>
       )}
-
-      <div className="mt-4 flex gap-4 flex-wrap">
-        <fieldset className="flex items-center gap-2 border rounded p-2">
-          <legend className="text-sm font-medium">Pitch</legend>
-          {PITCH_PRESETS.map((preset) => (
-            <button
-              key={preset.name}
-              type="button"
-              onClick={() => handlePitchChange(preset)}
-              className={`px-3 py-1 text-sm rounded-controls border border-border bg-surface text-text ${
-                pitchSize.length === preset.length ? "bg-accent text-background border-accent" : ""
-              }`}
-            >
-              {preset.name} ({preset.length}×{preset.width})
-            </button>
-          ))}
-        </fieldset>
-        <fieldset className="flex items-center gap-2 border rounded p-2">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={trailEnabled}
-              onChange={(e) => setTrailEnabled(e.target.checked)}
-              disabled={reducedMotion}
-            />
-            <span className="text-sm">Enabled</span>
-            {reducedMotion && (
-              <span className="text-xs text-muted-foreground">(off in reduced motion)</span>
-            )}
-          </label>
-        </fieldset>
-        <fieldset className="flex items-center gap-2 border rounded p-2">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <button
-              type="button"
-              onClick={() => setMarkerShape((s) => (s === "shirt" ? "circle" : "shirt"))}
-              aria-pressed={markerShape === "shirt"}
-              className="px-2 py-1 text-xs border rounded-controls"
-            >
-              {markerShape === "shirt" ? "Circle markers" : "Shirt markers"}
-            </button>
-            <span className="text-sm">Marker style</span>
-          </label>
-        </fieldset>
-      </div>
-
-      <div className="mt-4 flex gap-4 text-sm" role="img" aria-label="Team legend">
-        {scenario.teams.map((team) => {
-          const teamId = team.id as "A" | "B";
-          const colour = teamColours[teamId];
-          const textColour = markerNumberColour(colour);
-          return (
-            <span key={team.id} className="flex items-center gap-2">
-              <Marker
-                x={0}
-                y={0}
-                teamId={teamId}
-                teamColour={colour}
-                textColour={textColour}
-                number={teamId === "A" ? "1" : "1"}
-                shape={markerShape}
-                facing={0}
-              />
-              {teamNames[teamId]}
-            </span>
-          );
-        })}
-      </div>
-
-      <div
-        className="mt-4"
-        style={{
-          transform: tiltContainerTransform(
-            tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
-          ),
-          transformOrigin: "center",
-        }}
-      >
-        <svg
-          viewBox={`-${M} -${M} ${scenario.pitch.length + 2 * M} ${scenario.pitch.width + 2 * M}`}
-          className="h-80 w-full border border-border"
-          role="group"
-          aria-label="Tactical pitch showing 2v2 give-and-go scenario"
-        >
-          <Backdrop
-            length={scenario.pitch.length}
-            width={scenario.pitch.width}
-            orient="horizontal"
-            margin={M}
-          />
-          {trailEnabled && !reducedMotion && (
-            <g strokeWidth={0.4} opacity={0.3}>
-              {Array.from(trailRef.current.entries()).map(([id, points]) => {
-                const player = scenario.players.find((pl) => pl.id === id);
-                const team = scenario.teams.find((t) => t.id === player?.team);
-                const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
-                if (points.length < 2) return null;
-                return (
-                  <polyline
-                    key={id}
-                    points={points.map((pt) => `${pt.x},${pt.y}`).join(" ")}
-                    fill="none"
-                    stroke={colour}
-                  />
-                );
-              })}
-            </g>
-          )}
-          {sample.players.map((p) => {
-            const player = scenario.players.find((pl) => pl.id === p.id);
-            const team = scenario.teams.find((t) => t.id === player?.team);
-            const teamId = (team?.id as "A" | "B") ?? "A";
-            const colour = team ? teamColours[teamId] : "#fff";
-            const textColour = markerNumberColour(colour);
-            return (
-              <g
-                key={p.id}
-                style={{
-                  transform: tiltMarkerCounterTransform(
-                    tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
-                  ),
-                }}
-              >
-                <Marker
-                  x={p.x}
-                  y={p.y}
-                  teamId={teamId}
-                  teamColour={colour}
-                  textColour={textColour}
-                  number={player?.number ?? player?.label ?? p.id}
-                  shape={markerShape}
-                  facing={p.facing}
-                />
-              </g>
-            );
-          })}
-          <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#f2efe8" />
-          <Goals length={scenario.pitch.length} width={scenario.pitch.width} orient="horizontal" />
-        </svg>
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button onClick={() => setPlaying((p) => !p)} disabled={reducedMotion && !playing}>
-          {playing ? "Pause" : reducedMotion ? "Play (reduced motion)" : "Play"}
-        </button>
-        <button
-          onClick={() => {
-            setPlaying(false);
-            setTime(0);
-          }}
-        >
-          Restart
-        </button>
-        {[0.25, 0.5, 1, 2].map((s) => (
-          <button
-            key={s}
-            onClick={() => setSpeed(s)}
-            className={`border border-border rounded-controls px-2 py-1 text-sm text-text ${speed === s ? "font-bold underline text-accent" : ""}`}
-          >
-            {s}x
-          </button>
-        ))}
-        <button onClick={onToggleTilt} aria-pressed={tilt}>
-          {tilt ? "Top-down" : "Tilted"}
-        </button>
-      </div>
-
-      <input
-        type="range"
-        min={0}
-        max={maxT}
-        step={0.01}
-        value={time}
-        onChange={(e) => setTime(Number(e.target.value))}
-        className="mt-4 w-full"
-        style={{ accentColor: "var(--accent)" }}
-        aria-label="Playback position"
-      />
-      <p className="mt-2 font-mono text-sm" aria-live="polite">
-        {time.toFixed(2)}s
-      </p>
 
       <div className="panel mt-4 p-3 border border-border rounded-panels">
         <h3 className="font-medium mb-2">Speed limits in force</h3>
@@ -498,6 +518,6 @@ export function ReplayBoard({
           </ul>
         </div>
       )}
-    </>
+    </div>
   );
 }

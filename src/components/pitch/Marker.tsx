@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { useContext } from "react";
 import { type MarkerStyle } from "@/lib/markerStyle";
 import { contrastColor } from "@/lib/geometry";
+import { MarkerScaleContext } from "@/lib/markerScaleContext";
 
 const SHIRT_PATH = "M -3 0 L -3 4 L -2 5 L 2 5 L 3 4 L 3 0 L 2 -1.5 L 0 -3 L -2 -1.5 Z";
 const COLLAR_STRIPE = "M -2 -1.5 L 2 -1.5";
@@ -45,8 +47,8 @@ export function Marker({
   selected = false,
   highlighted = false,
   facing = 0,
-  diameterPx = 44,
-  scale = 1,
+  diameterPx,
+  scale,
   onPointerDown,
   onKeyDown,
   onPointerEnter,
@@ -57,11 +59,14 @@ export function Marker({
   ariaPressed = false,
   interactive = true,
 }: MarkerProps): ReactNode {
+  const ctx = useContext(MarkerScaleContext);
+  const d = diameterPx ?? ctx?.diameterPx ?? 44;
+  const sc = scale ?? ctx?.scale ?? 1;
   const isTeamB = teamId === "B";
   const isShirt = shape === "shirt";
   const showRing = selected || highlighted;
-  const s = scale > 0 ? diameterPx / (SHIRT_BASE_WIDTH * scale) : 1;
-  const hitR = scale > 0 ? 22 / scale : 3;
+  const s = sc > 0 ? d / (SHIRT_BASE_WIDTH * sc) : 1;
+  const hitR = sc > 0 ? 22 / sc : 3;
 
   return (
     <g
@@ -83,26 +88,16 @@ export function Marker({
       <g transform={`scale(${s})`}>
         {isShirt ? (
           <>
-            <path
-              d={SHIRT_PATH}
-              fill={teamColour}
-              stroke={textColour}
-              strokeWidth={9 / diameterPx}
-            />
+            <path d={SHIRT_PATH} fill={teamColour} stroke={textColour} strokeWidth={9 / d} />
             {isTeamB && (
-              <path
-                d={COLLAR_STRIPE}
-                fill="none"
-                stroke={textColour}
-                strokeWidth={10 / diameterPx}
-              />
+              <path d={COLLAR_STRIPE} fill="none" stroke={textColour} strokeWidth={10 / d} />
             )}
           </>
         ) : (
-          <circle r={1.6 * s} fill={teamColour} stroke={textColour} strokeWidth={8 / diameterPx} />
+          <circle r={1.6 * s} fill={teamColour} stroke={textColour} strokeWidth={8 / d} />
         )}
 
-        {showRing && <circle r={2.6 * s} fill="none" stroke="#fff" strokeWidth={10 / diameterPx} />}
+        {showRing && <circle r={2.6 * s} fill="none" stroke="#fff" strokeWidth={10 / d} />}
 
         <text
           x="0"
@@ -124,7 +119,7 @@ export function Marker({
           x2={Math.cos(facing) * 2 * s}
           y2={Math.sin(facing) * 2 * s}
           stroke={textColour}
-          strokeWidth={8 / diameterPx}
+          strokeWidth={8 / d}
           pointerEvents="none"
         />
       </g>
