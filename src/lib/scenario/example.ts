@@ -27,6 +27,7 @@ export const exampleScenario: Scenario = {
       caption: "B builds from the back; A's forwards angle their press",
       tag: "Step 1 — Trigger",
       highlight: "a1",
+      sfx: "Press!",
       links: [{ from: "a1", to: "a2", style: "dashed" }],
       zones: [{ x: 8, y: 8, width: 8, height: 8, label: "Trap zone", kind: "danger" }],
     },
@@ -42,6 +43,7 @@ export const exampleScenario: Scenario = {
       caption: "B's defender forced inside; A2 cuts the passing lane",
       tag: "Step 2 — Intercept",
       highlight: "a2",
+      sfx: "Cut!",
       links: [
         { from: "a1", to: "b1", style: "solid" },
         { from: "a2", to: "b1", style: "broken" },
@@ -60,6 +62,7 @@ export const exampleScenario: Scenario = {
       caption: "Turnover! A1 wins the ball and drives forward",
       tag: "Step 3 — Turnover",
       highlight: "a1",
+      sfx: "Trap!",
       links: [{ from: "a1", to: "a2", style: "dashed" }],
       zones: [{ x: 16, y: 6, width: 10, height: 10, label: "Counter zone", kind: "space" }],
     },

@@ -34,6 +34,12 @@ export function annotationsAt(scenario: Scenario, t: number): Keyframe | undefin
   return latest;
 }
 
+// Sound-effect word active at time t: the sfx of the keyframe currently in effect.
+// Returns undefined when no keyframe in effect carries an sfx.
+export function activeSfx(scenario: Scenario, t: number): string | undefined {
+  return annotationsAt(scenario, t)?.sfx;
+}
+
 // Build line segments for annotation links, endpoints at sampled player positions.
 export function linkSegments(players: SampledPlayer[], links: Link[] | undefined): LinkSegment[] {
   if (!links) return [];

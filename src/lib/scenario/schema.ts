@@ -58,6 +58,7 @@ const KeyframeSchema = z.object({
   highlight: z.string().optional(),
   links: z.array(LinkSchema).max(12).optional(),
   zones: z.array(ZoneSchema).max(6).optional(),
+  sfx: z.string().max(12).optional(),
 });
 
 const SpeedLimitsSchema = z.object({
@@ -140,6 +141,9 @@ export function validateExplainerFields(scenario: Scenario): string[] {
           errors.push(`keyframe ${kf.t}: zone ${zone.label} outside pitch`);
         }
       }
+    }
+    if (kf.sfx && kf.sfx.length > 12) {
+      errors.push(`keyframe ${kf.t}: sfx exceeds 12 characters`);
     }
   }
   return errors;

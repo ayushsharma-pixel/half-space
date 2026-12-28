@@ -49,6 +49,7 @@ Per keyframe optional fields:
 - `highlight` (playerId)
 - `links` (max 12): `[{ from, to, style: solid | dashed | broken }]`
 - `zones` (max 6): `[{ x, y, width, height, label, kind: space | danger }]`
+- `sfx` (max 12 chars): a sound-effect word shown briefly when the keyframe becomes current.
 
 Annotations apply from their keyframe until the next one. All ids must exist and shapes stay inside the pitch.
 
@@ -100,7 +101,8 @@ A pure TypeScript module with no React.
 
 ## 8b. Backdrop and goals
 
-- A `<Backdrop />` component (SVG and CSS) renders behind the pitch on the Board, Tactical Lab and the Home hero: a hard-edged cel night sky (#121415) with a red moon/sun (#e5432d), ink-outlined stands (thick #000 strokes) with a halftone-dot crowd, and flat floodlight beams as soft red shapes. Flat colours use the reel tokens plus two muted stand tones (#1c2126, #242a32); the ground stays near-black (#0a0b0c) so the pitch and markers read clearly.
+- A `<Backdrop />` component (SVG and CSS) renders the comic-panel art band across the top 25 to 30% of the stage on the Board, Tactical Lab and the Home hero: a sky band (#14161A), a saturated red crescent moon (#E5432D, not dimmed) cut from two circles, a hard-edged cloud polygon (#1E2127, thick #000 outline), a stand silhouette with thick ink outline and a halftone-dot crowd (an SVG pattern), and two floodlight pylons with flat beam polygons at 6% opacity over the pitch. Flat colours use the reel tokens plus two muted stand tones (#1c2126, #242a32); the ground stays near-black (#0a0b0c) so the pitch and markers read clearly. Nothing decorative sits beside the goals or over the pitch except the beams. Detail layers (clouds, beams) hide below 480 px. All layers are static with no per-frame work.
+- Screentone: a faint halftone dot pattern in the panel corners, revealed by a fade mask (the only gradient allowed), decorative and aria-hidden.
 - Goals: two posts, a back frame just beyond the goal line, and a faint cross-hatch net at each end of the pitch. Goal width comes from one pure, tested function (`goalWidth`, src/lib/pitch/goals.ts): 7.32 m on pitches at least 44 m wide, otherwise proportional with a documented 2 m minimum.
 - A 4 m margin sits around the pitch in the viewBox so the goals are visible outside the lines. Pointer conversion (`clientToPitch`) accounts for the viewBox origin, so it stays correct in top-down and tilted views; players and the ball are clamped to the pitch, not the margin.
 - Contrast over the backdrop: pitch lines 7.60:1 (pitch) / 9.71:1 (ground), goal posts 13.85:1, marker 4.85:1 over ground; the net is faint (2.25:1) and aria-hidden by design. Number-on-marker is 3.54:1, limited by the fixed Team A red (#E5432D).
