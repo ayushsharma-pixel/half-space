@@ -73,7 +73,7 @@ function Board() {
   const maxT = viewScenario.keyframes[viewScenario.keyframes.length - 1].t;
 
   return (
-    <main id="main-content" tabIndex={-1} className="p-6">
+    <main id="main-content" tabIndex={-1} className="p-6 pt-20">
       <h1 className="text-2xl font-bold">Board</h1>
       <p className="text-sm text-muted-foreground">Illustrative example</p>
 

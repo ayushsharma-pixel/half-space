@@ -3,6 +3,8 @@ import type { Slot } from "@/lib/formations";
 import { usePitchDrag } from "@/lib/usePitchDrag";
 import { Marker, markerNumberColour } from "@/components/pitch/Marker";
 import { type MarkerStyle } from "@/lib/markerStyle";
+import { useStageSize } from "@/lib/useStageSize";
+import { lineStrokeWidth } from "@/lib/markerSize";
 import { Backdrop } from "@/components/Backdrop";
 import { Goals } from "@/components/pitch/Goals";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
@@ -60,6 +62,11 @@ const shirtNumbers: Record<string, Record<string, number>> = {
   },
 };
 
+const PITCH_FILL = "#1e252b";
+const PITCH_LINE = "rgba(255, 255, 255, 0.85)";
+const SHOW_PENALTY_MIN_LENGTH = 60;
+const SHOW_PENALTY_MIN_WIDTH = 40;
+
 export function Pitch({
   markers,
   formation,
@@ -70,6 +77,9 @@ export function Pitch({
   shape = "shirt",
 }: PitchProps) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const { ref: stageRef, width: stageWidth, scale } = useStageSize(VIEWBOX);
+  const diameterPx = stageWidth > 0 ? Math.min(44, Math.max(26, stageWidth * 0.06)) : 44;
+  const stroke = lineStrokeWidth(scale);
   const {
     handlePointerDown: hookPointerDown,
     handlePointerMove,
@@ -100,110 +110,128 @@ export function Pitch({
   };
 
   const numbers = shirtNumbers[formation] ?? {};
+  const showPenalty = W >= SHOW_PENALTY_MIN_WIDTH && H >= SHOW_PENALTY_MIN_LENGTH;
 
   return (
-    <svg
-      ref={svgRef}
-      viewBox={`${-M} ${-M} ${W + 2 * M} ${H + 2 * M}`}
-      className="h-full w-full touch-none select-none"
-      style={{ touchAction: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
-      role="group"
-      aria-label={`Tactical pitch showing ${formation} formation with ${markers.length} player positions`}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      onLostPointerCapture={handlePointerUp}
-      onContextMenu={(e) => e.preventDefault()}
-    >
-      <Backdrop length={H} width={W} orient="vertical" margin={M} />
-      <defs>
-        <pattern id="stripes" width={W} height={10.5} patternUnits="userSpaceOnUse">
-          <rect width={W} height={5.25} className="fill-pitch" />
-          <rect y={5.25} width={W} height={5.25} fill="#33373e" opacity={0.45} />
-        </pattern>
-      </defs>
+    <div ref={stageRef} className="h-full w-full">
+      <svg
+        ref={svgRef}
+        viewBox={`${-M} ${-M} ${W + 2 * M} ${H + 2 * M}`}
+        className="h-full w-full touch-none select-none"
+        style={{ touchAction: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
+        role="group"
+        aria-label={`Tactical pitch showing ${formation} formation with ${markers.length} player positions`}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onLostPointerCapture={handlePointerUp}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <Backdrop length={H} width={W} orient="vertical" margin={M} />
+        <defs>
+          <pattern id="stripes" width={W} height={10.5} patternUnits="userSpaceOnUse">
+            <rect width={W} height={5.25} className="fill-pitch" />
+            <rect y={5.25} width={W} height={5.25} fill="#33373e" opacity={0.05} />
+          </pattern>
+        </defs>
 
-      <rect x={-M} y={-M} width={W + 2 * M} height={H + 2 * M} rx={2} className="fill-background" />
-      <rect width={W} height={H} fill="url(#stripes)" />
+        <rect
+          x={-M}
+          y={-M}
+          width={W + 2 * M}
+          height={H + 2 * M}
+          rx={2}
+          className="fill-background"
+        />
+        <rect width={W} height={H} fill={PITCH_FILL} />
 
-      {showZones && (
-        <g
-          className="stroke-pitch-line"
-          strokeDasharray="0.6 1"
-          strokeWidth={0.15}
-          fill="none"
-          opacity={0.6}
-        >
-          <line x1={W / 3} y1={0} x2={W / 3} y2={H} />
-          <line x1={(2 * W) / 3} y1={0} x2={(2 * W) / 3} y2={H} />
-          <line x1={0} y1={H / 3} x2={W} y2={H / 3} />
-          <line x1={0} y1={(2 * H) / 3} x2={W} y2={(2 * H) / 3} />
+        {showZones && (
+          <g
+            className="stroke-pitch-line"
+            strokeDasharray="0.6 1"
+            strokeWidth={stroke}
+            fill="none"
+            opacity={0.6}
+          >
+            <line x1={W / 3} y1={0} x2={W / 3} y2={H} />
+            <line x1={(2 * W) / 3} y1={0} x2={(2 * W) / 3} y2={H} />
+            <line x1={0} y1={H / 3} x2={W} y2={H / 3} />
+            <line x1={0} y1={(2 * H) / 3} x2={W} y2={(2 * H) / 3} />
+          </g>
+        )}
+
+        <g stroke={PITCH_LINE} strokeWidth={stroke} fill="none">
+          <rect width={W} height={H} />
+          <line x1={0} y1={H / 2} x2={W} y2={H / 2} />
+          <circle cx={W / 2} cy={H / 2} r={9.15} />
+          <circle cx={W / 2} cy={H / 2} r={0.4} className="fill-pitch-line" />
+          {showPenalty && (
+            <>
+              {[0, H].map((gy) => {
+                const dir = gy === 0 ? 1 : -1;
+                return (
+                  <g key={gy}>
+                    <rect x={W / 2 - 16.5} y={gy === 0 ? 0 : H - 16.5} width={33} height={16.5} />
+                    <rect x={W / 2 - 5.5} y={gy === 0 ? 0 : H - 5.5} width={11} height={5.5} />
+                    <circle cx={W / 2} cy={gy + dir * 11} r={0.4} className="fill-pitch-line" />
+                    <path
+                      d={`M ${W / 2 - 7.3} ${gy + dir * 16.5} A 9.15 9.15 0 0 ${
+                        gy === 0 ? 0 : 1
+                      } ${W / 2 + 7.3} ${gy + dir * 16.5}`}
+                    />
+                  </g>
+                );
+              })}
+            </>
+          )}
         </g>
-      )}
+        <Goals length={H} width={W} orient="vertical" />
 
-      <g className="stroke-pitch-line" strokeWidth={0.3} fill="none">
-        <rect width={W} height={H} />
-        <line x1={0} y1={H / 2} x2={W} y2={H / 2} />
-        <circle cx={W / 2} cy={H / 2} r={9.15} />
-        <circle cx={W / 2} cy={H / 2} r={0.4} className="fill-pitch-line" />
-        {[0, H].map((gy) => {
-          const dir = gy === 0 ? 1 : -1;
+        {markers.map((m) => {
+          const { cx, cy } = toSvg(m);
+          const active = selectedId === m.id;
+          const number = numbers[m.id] ?? m.label;
+          const textColour = markerNumberColour("#E5432D");
+
+          const positionLabel =
+            m.position === "GK"
+              ? "Goalkeeper"
+              : m.position === "DEF"
+                ? "Defender"
+                : m.position === "MID"
+                  ? "Midfielder"
+                  : "Forward";
+
           return (
-            <g key={gy}>
-              <rect x={W / 2 - 16.5} y={gy === 0 ? 0 : H - 16.5} width={33} height={16.5} />
-              <rect x={W / 2 - 5.5} y={gy === 0 ? 0 : H - 5.5} width={11} height={5.5} />
-              <circle cx={W / 2} cy={gy + dir * 11} r={0.4} className="fill-pitch-line" />
-              <path
-                d={`M ${W / 2 - 7.3} ${gy + dir * 16.5} A 9.15 9.15 0 0 ${gy === 0 ? 0 : 1} ${W / 2 + 7.3} ${gy + dir * 16.5}`}
-              />
-            </g>
+            <Marker
+              key={m.id}
+              x={cx}
+              y={cy}
+              teamId="A"
+              teamColour="#E5432D"
+              textColour={textColour}
+              number={number}
+              shape={shape}
+              selected={active}
+              diameterPx={diameterPx}
+              scale={scale}
+              ariaLabel={`${positionLabel} ${number}, ${m.position}`}
+              ariaPressed={active}
+              onPointerDown={(e) => {
+                onSelect?.(m.id);
+                if (onMove) hookPointerDown(e, m.id);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft") moveSelected(-1, 0);
+                if (e.key === "ArrowRight") moveSelected(1, 0);
+                if (e.key === "ArrowUp") moveSelected(0, -1);
+                if (e.key === "ArrowDown") moveSelected(0, 1);
+                if (e.key === "Enter") onSelect?.(m.id);
+              }}
+            />
           );
         })}
-      </g>
-      <Goals length={H} width={W} orient="vertical" />
-
-      {markers.map((m) => {
-        const { cx, cy } = toSvg(m);
-        const active = selectedId === m.id;
-        const number = numbers[m.id] ?? m.label;
-        const textColour = markerNumberColour("#E5432D");
-
-        const positionLabel =
-          m.position === "GK"
-            ? "Goalkeeper"
-            : m.position === "DEF"
-              ? "Defender"
-              : m.position === "MID"
-                ? "Midfielder"
-                : "Forward";
-
-        return (
-          <Marker
-            key={m.id}
-            x={cx}
-            y={cy}
-            teamId="A"
-            teamColour="#E5432D"
-            textColour={textColour}
-            number={number}
-            shape={shape}
-            selected={active}
-            ariaLabel={`${positionLabel} ${number}, ${m.position}`}
-            ariaPressed={active}
-            onPointerDown={(e) => {
-              onSelect?.(m.id);
-              if (onMove) hookPointerDown(e, m.id);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") moveSelected(-1, 0);
-              if (e.key === "ArrowRight") moveSelected(1, 0);
-              if (e.key === "ArrowUp") moveSelected(0, -1);
-              if (e.key === "ArrowDown") moveSelected(0, 1);
-              if (e.key === "Enter") onSelect?.(m.id);
-            }}
-          />
-        );
-      })}
-    </svg>
+      </svg>
+    </div>
   );
 }

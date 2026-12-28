@@ -4,6 +4,7 @@ import { contrastColor } from "@/lib/geometry";
 
 const SHIRT_PATH = "M -3 0 L -3 4 L -2 5 L 2 5 L 3 4 L 3 0 L 2 -1.5 L 0 -3 L -2 -1.5 Z";
 const COLLAR_STRIPE = "M -2 -1.5 L 2 -1.5";
+const SHIRT_BASE_WIDTH = 6;
 
 export interface MarkerProps {
   x: number;
@@ -16,8 +17,14 @@ export interface MarkerProps {
   selected?: boolean;
   highlighted?: boolean;
   facing?: number;
+  diameterPx?: number;
+  scale?: number;
   onPointerDown?: (e: React.PointerEvent<SVGGElement>) => void;
   onKeyDown?: (e: React.KeyboardEvent<SVGGElement>) => void;
+  onPointerEnter?: (e: React.PointerEvent<SVGGElement>) => void;
+  onPointerLeave?: (e: React.PointerEvent<SVGGElement>) => void;
+  onFocus?: (e: React.FocusEvent<SVGGElement>) => void;
+  onBlur?: (e: React.FocusEvent<SVGGElement>) => void;
   ariaLabel?: string;
   ariaPressed?: boolean;
   interactive?: boolean;
@@ -38,8 +45,14 @@ export function Marker({
   selected = false,
   highlighted = false,
   facing = 0,
+  diameterPx = 44,
+  scale = 1,
   onPointerDown,
   onKeyDown,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
   ariaLabel,
   ariaPressed = false,
   interactive = true,
@@ -47,80 +60,74 @@ export function Marker({
   const isTeamB = teamId === "B";
   const isShirt = shape === "shirt";
   const showRing = selected || highlighted;
+  const s = scale > 0 ? diameterPx / (SHIRT_BASE_WIDTH * scale) : 1;
+  const hitR = scale > 0 ? 22 / scale : 3;
 
   return (
     <g
       transform={`translate(${x} ${y})`}
       onPointerDown={interactive ? onPointerDown : undefined}
       onKeyDown={interactive ? onKeyDown : undefined}
+      onPointerEnter={interactive ? onPointerEnter : undefined}
+      onPointerLeave={interactive ? onPointerLeave : undefined}
+      onFocus={interactive ? onFocus : undefined}
+      onBlur={interactive ? onBlur : undefined}
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
       aria-label={ariaLabel}
       aria-pressed={interactive ? ariaPressed : undefined}
       className={interactive ? "cursor-pointer" : undefined}
     >
-      <circle r="3" fill="none" pointerEvents="all" />
+      <circle r={hitR} fill="none" pointerEvents="all" />
 
-      {isShirt ? (
-        <>
-          <path
-            d={SHIRT_PATH}
-            fill={teamColour}
-            stroke={textColour}
-            strokeWidth="0.08"
-            vectorEffect="non-scaling-stroke"
-          />
-          {isTeamB && (
+      <g transform={`scale(${s})`}>
+        {isShirt ? (
+          <>
             <path
-              d={COLLAR_STRIPE}
-              fill="none"
+              d={SHIRT_PATH}
+              fill={teamColour}
               stroke={textColour}
-              strokeWidth="0.1"
-              vectorEffect="non-scaling-stroke"
+              strokeWidth={9 / diameterPx}
             />
-          )}
-        </>
-      ) : (
-        <circle
-          r="1.6"
-          fill={teamColour}
+            {isTeamB && (
+              <path
+                d={COLLAR_STRIPE}
+                fill="none"
+                stroke={textColour}
+                strokeWidth={10 / diameterPx}
+              />
+            )}
+          </>
+        ) : (
+          <circle r={1.6 * s} fill={teamColour} stroke={textColour} strokeWidth={8 / diameterPx} />
+        )}
+
+        {showRing && <circle r={2.6 * s} fill="none" stroke="#fff" strokeWidth={10 / diameterPx} />}
+
+        <text
+          x="0"
+          y="0.3"
+          textAnchor="middle"
+          dominantBaseline="central"
+          style={{
+            font: `700 3px var(--font-display)`,
+            fill: textColour,
+          }}
+          pointerEvents="none"
+        >
+          {number}
+        </text>
+
+        <line
+          x1="0"
+          y1="0"
+          x2={Math.cos(facing) * 2 * s}
+          y2={Math.sin(facing) * 2 * s}
           stroke={textColour}
-          strokeWidth="0.08"
-          vectorEffect="non-scaling-stroke"
+          strokeWidth={8 / diameterPx}
+          pointerEvents="none"
         />
-      )}
-
-      {showRing && (
-        <circle
-          r="2.6"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="0.1"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
-
-      <text
-        x="0"
-        y="0.3"
-        textAnchor="middle"
-        dominantBaseline="central"
-        style={{ font: "700 11px var(--font-mono)", fill: textColour }}
-        pointerEvents="none"
-      >
-        {number}
-      </text>
-
-      <line
-        x1="0"
-        y1="0"
-        x2={Math.cos(facing) * 2}
-        y2={Math.sin(facing) * 2}
-        stroke={textColour}
-        strokeWidth="0.07"
-        vectorEffect="non-scaling-stroke"
-        pointerEvents="none"
-      />
+      </g>
     </g>
   );
 }

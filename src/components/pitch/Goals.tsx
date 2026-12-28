@@ -8,7 +8,7 @@ interface GoalsProps {
 }
 
 const POST_WIDTH = 0.5;
-const NET_OPACITY = 0.25;
+const NET_OPACITY = 0.3;
 const POST_COLOUR = "#f2efe8";
 const FRAME_COLOUR = "#16191c";
 const FRAME_STROKE = "#3a4148";
