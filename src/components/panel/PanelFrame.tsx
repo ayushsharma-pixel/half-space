@@ -8,6 +8,7 @@ export interface PanelFrameProps {
 export function PanelFrame({ children, className }: PanelFrameProps): ReactNode {
   return (
     <div className={`panel-frame ${className ?? ""}`} role="region" aria-label="Comic panel">
+      <div className="screentone" aria-hidden="true" />
       {children}
     </div>
   );
