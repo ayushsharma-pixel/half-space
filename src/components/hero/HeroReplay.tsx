@@ -9,9 +9,14 @@ import {
   DEFAULT_TILT,
 } from "@/lib/explainer";
 import { Marker, markerNumberColour } from "@/components/pitch/Marker";
+import { Backdrop } from "@/components/Backdrop";
+import { Goals } from "@/components/pitch/Goals";
+import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
+import { shouldPauseHero } from "@/lib/heroPause";
 
 export function HeroReplay() {
   const maxT = exampleScenario.keyframes[exampleScenario.keyframes.length - 1].t;
+  const M = GOAL_VIEWBOX_MARGIN;
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(
@@ -22,6 +27,9 @@ export function HeroReplay() {
   const raf = useRef<number | null>(null);
   const last = useRef<number | null>(null);
   const announced = useRef<string | undefined>(undefined);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
   const [live, setLive] = useState("");
 
   useEffect(() => {
@@ -48,7 +56,33 @@ export function HeroReplay() {
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (!playing) return;
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) setOnScreen(e.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const handler = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", handler);
+    setTabVisible(!document.hidden);
+    return () => document.removeEventListener("visibilitychange", handler);
+  }, []);
+
+  const pausedByVisibility = shouldPauseHero({
+    offScreen: !onScreen,
+    tabHidden: !tabVisible,
+  });
+
+  useEffect(() => {
+    if (!playing || pausedByVisibility) return;
     const loop = (now: number) => {
       if (last.current == null) last.current = now;
       const dt = (now - last.current) / 1000;
@@ -65,7 +99,7 @@ export function HeroReplay() {
       if (raf.current) cancelAnimationFrame(raf.current);
       last.current = null;
     };
-  }, [playing, maxT]);
+  }, [playing, maxT, pausedByVisibility]);
 
   useEffect(() => {
     const annotation = annotationsAt(exampleScenario, time);
@@ -88,7 +122,7 @@ export function HeroReplay() {
   const tilt = { ...DEFAULT_TILT, enabled: true };
 
   return (
-    <div className="hero-replay">
+    <div className="hero-replay" ref={containerRef}>
       <div className="sr-only" aria-live="polite">
         {live}
       </div>
@@ -103,12 +137,13 @@ export function HeroReplay() {
       </div>
       <div className="hero-pitch-wrap">
         <svg
-          viewBox="0 0 40 30"
+          viewBox={`${-M} ${-M} ${40 + 2 * M} ${30 + 2 * M}`}
           className="hero-pitch"
           style={{ transform: tiltContainerTransform(tilt), transformOrigin: "center" }}
           role="group"
           aria-label="Interactive explainer pitch looping the built-in example"
         >
+          <Backdrop length={40} width={30} orient="horizontal" margin={M} />
           <rect width={40} height={30} className="fill-pitch" />
           <line x1={0} y1={15} x2={40} y2={15} className="stroke-pitch-line" strokeWidth={0.3} />
           <circle
@@ -137,6 +172,7 @@ export function HeroReplay() {
             strokeWidth={0.3}
             fill="none"
           />
+          <Goals length={40} width={30} orient="horizontal" />
           {segments.map((s, i) => (
             <line
               key={i}
