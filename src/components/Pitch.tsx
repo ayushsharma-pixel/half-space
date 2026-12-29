@@ -4,7 +4,8 @@ import { usePitchDrag } from "@/lib/usePitchDrag";
 import { Marker, markerNumberColour } from "@/components/pitch/Marker";
 import { type MarkerStyle } from "@/lib/markerStyle";
 import { useStageSize } from "@/lib/useStageSize";
-import { lineStrokeWidth } from "@/lib/markerSize";
+import { PitchMarkings } from "@/lib/pitch/markings";
+import { pitchStrokeWidth, PITCH_FILL } from "@/lib/pitch/markingsStyle";
 import { Backdrop } from "@/components/Backdrop";
 import { Goals } from "@/components/pitch/Goals";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
@@ -62,11 +63,6 @@ const shirtNumbers: Record<string, Record<string, number>> = {
   },
 };
 
-const PITCH_FILL = "#1e252b";
-const PITCH_LINE = "rgba(255, 255, 255, 0.85)";
-const SHOW_PENALTY_MIN_LENGTH = 60;
-const SHOW_PENALTY_MIN_WIDTH = 40;
-
 export function Pitch({
   markers,
   formation,
@@ -79,7 +75,7 @@ export function Pitch({
   const svgRef = useRef<SVGSVGElement>(null);
   const { ref: stageRef, width: stageWidth, scale } = useStageSize(VIEWBOX);
   const diameterPx = stageWidth > 0 ? Math.min(44, Math.max(26, stageWidth * 0.06)) : 44;
-  const stroke = lineStrokeWidth(scale);
+  const strokeWidth = pitchStrokeWidth(scale);
   const {
     handlePointerDown: hookPointerDown,
     handlePointerMove,
@@ -110,8 +106,6 @@ export function Pitch({
   };
 
   const numbers = shirtNumbers[formation] ?? {};
-  const showPenalty = W >= SHOW_PENALTY_MIN_WIDTH && H >= SHOW_PENALTY_MIN_LENGTH;
-
   return (
     <div ref={stageRef} className="h-full w-full">
       <svg
@@ -149,7 +143,7 @@ export function Pitch({
           <g
             className="stroke-pitch-line"
             strokeDasharray="0.6 1"
-            strokeWidth={stroke}
+            strokeWidth={strokeWidth}
             fill="none"
             opacity={0.6}
           >
@@ -160,31 +154,7 @@ export function Pitch({
           </g>
         )}
 
-        <g stroke={PITCH_LINE} strokeWidth={stroke} fill="none">
-          <rect width={W} height={H} />
-          <line x1={0} y1={H / 2} x2={W} y2={H / 2} />
-          <circle cx={W / 2} cy={H / 2} r={9.15} />
-          <circle cx={W / 2} cy={H / 2} r={0.4} className="fill-pitch-line" />
-          {showPenalty && (
-            <>
-              {[0, H].map((gy) => {
-                const dir = gy === 0 ? 1 : -1;
-                return (
-                  <g key={gy}>
-                    <rect x={W / 2 - 16.5} y={gy === 0 ? 0 : H - 16.5} width={33} height={16.5} />
-                    <rect x={W / 2 - 5.5} y={gy === 0 ? 0 : H - 5.5} width={11} height={5.5} />
-                    <circle cx={W / 2} cy={gy + dir * 11} r={0.4} className="fill-pitch-line" />
-                    <path
-                      d={`M ${W / 2 - 7.3} ${gy + dir * 16.5} A 9.15 9.15 0 0 ${
-                        gy === 0 ? 0 : 1
-                      } ${W / 2 + 7.3} ${gy + dir * 16.5}`}
-                    />
-                  </g>
-                );
-              })}
-            </>
-          )}
-        </g>
+        <PitchMarkings length={W} width={H} strokeWidth={strokeWidth} />
         <Goals length={H} width={W} orient="vertical" />
 
         {markers.map((m) => {

@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from "react";
+import { useContext, useRef, useEffect, useState } from "react";
 import { sampleScenario } from "@/lib/scenario/sample";
 import { addPlayer, removePlayer } from "@/lib/scenario/edit";
 import { getStoredMarkerStyle, saveMarkerStyle, type MarkerStyle } from "@/lib/markerStyle";
@@ -12,6 +12,9 @@ import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
 import { Stage } from "@/components/board/Stage";
 import { PlaybackBar } from "@/components/board/PlaybackBar";
 import { PanelFrame } from "@/components/panel/PanelFrame";
+import { MarkerScaleContext } from "@/lib/markerScaleContext";
+import { PitchMarkings } from "@/lib/pitch/markings";
+import { pitchStrokeWidth, PITCH_FILL } from "@/lib/pitch/markingsStyle";
 
 const COLOUR_SWATCHES = [
   "#E5432D",
@@ -88,6 +91,9 @@ export function ReplayBoard({
 
   const sample = sampleScenario(scenario, time);
   const M = GOAL_VIEWBOX_MARGIN;
+  const scaleCtx = useContext(MarkerScaleContext);
+  const replayScale = scaleCtx?.scale ?? 1;
+  const replayStrokeWidth = pitchStrokeWidth(replayScale);
 
   const teamCount = (teamId: "A" | "B") => scenario.players.filter((p) => p.team === teamId).length;
 
@@ -210,6 +216,18 @@ export function ReplayBoard({
                 width={scenario.pitch.width}
                 orient="horizontal"
                 margin={M}
+              />
+              <rect
+                x={0}
+                y={0}
+                width={scenario.pitch.length}
+                height={scenario.pitch.width}
+                fill={PITCH_FILL}
+              />
+              <PitchMarkings
+                length={scenario.pitch.length}
+                width={scenario.pitch.width}
+                strokeWidth={replayStrokeWidth}
               />
               {trailEnabled && !reducedMotion && (
                 <g strokeWidth={0.4} opacity={0.3}>
