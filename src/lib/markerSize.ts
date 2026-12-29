@@ -7,7 +7,7 @@ export function markerDiameter(pitchPxWidth: number, multiplier = 1): number {
 
 export function ballDiameter(pitchPxWidth: number, multiplier = 1): number {
   const w = pitchPxWidth > 0 ? pitchPxWidth : 34;
-  return Math.min(16, Math.max(8, w * 0.015 * multiplier));
+  return Math.min(16, Math.max(8, w * 0.012 * multiplier));
 }
 
 export function lineStrokeWidth(scale: number): number {

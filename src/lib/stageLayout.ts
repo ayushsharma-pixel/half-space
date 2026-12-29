@@ -33,11 +33,23 @@ export function computeStageLayout(
   return { widthPx, heightPx, pxPerMetre, pitchRectPx, goalMarginPx };
 }
 
-export function toPx(xMetres: number, yMetres: number, pxPerMetre: number, originX = 0, originY = 0): { x: number; y: number } {
+export function toPx(
+  xMetres: number,
+  yMetres: number,
+  pxPerMetre: number,
+  originX = 0,
+  originY = 0,
+): { x: number; y: number } {
   return { x: originX + xMetres * pxPerMetre, y: originY + yMetres * pxPerMetre };
 }
 
-export function toMetres(xPx: number, yPx: number, pxPerMetre: number, originX = 0, originY = 0): { x: number; y: number } {
+export function toMetres(
+  xPx: number,
+  yPx: number,
+  pxPerMetre: number,
+  originX = 0,
+  originY = 0,
+): { x: number; y: number } {
   if (pxPerMetre === 0) return { x: 0, y: 0 };
   return { x: (xPx - originX) / pxPerMetre, y: (yPx - originY) / pxPerMetre };
 }
