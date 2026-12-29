@@ -73,10 +73,10 @@ describe("Replay stage rendering", () => {
     expect(lines.length).toBeGreaterThan(0);
   });
 
-  it("renders the panel frame and backdrop", () => {
+  it("renders the panel frame and pitch fill", () => {
     render(<ReplayBoard {...baseProps} />);
     expect(screen.getByRole("region", { name: "Comic panel" })).toBeTruthy();
-    expect(document.querySelector(".bd-backdrop")).not.toBeNull();
+    expect(document.querySelector('rect[fill="#1e252b"]')).not.toBeNull();
   });
 
   it("renders every marker filled with its team colour", () => {

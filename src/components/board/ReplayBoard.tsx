@@ -1,24 +1,15 @@
-import { useContext, useRef, useEffect, useState } from "react";
-import { sampleScenario } from "@/lib/scenario/sample";
+import { useRef, useEffect, useState } from "react";
 import { addPlayer, removePlayer } from "@/lib/scenario/edit";
+import { sampleScenario } from "@/lib/scenario/sample";
 import { getStoredMarkerStyle, saveMarkerStyle, type MarkerStyle } from "@/lib/markerStyle";
 import type { Scenario } from "@/lib/scenario/schema";
 import { MAX_TEAM_SIZE_OPEN } from "@/lib/scenario/constants";
-import { DEFAULT_TILT, tiltContainerTransform, tiltMarkerCounterTransform } from "@/lib/explainer";
 import { Marker, markerNumberColour } from "@/components/pitch/Marker";
-import { Goals } from "@/components/pitch/Goals";
-import { Backdrop } from "@/components/Backdrop";
-import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
-import { Stage } from "@/components/board/Stage";
-import { PlaybackBar } from "@/components/board/PlaybackBar";
 import { PanelFrame } from "@/components/panel/PanelFrame";
-import { MarkerScaleContext } from "@/lib/markerScaleContext";
-import { PitchMarkings } from "@/lib/pitch/markings";
-import { pitchStrokeWidth, PITCH_FILL } from "@/lib/pitch/markingsStyle";
-import { pxPerUnit } from "@/lib/stageScale";
+import { PixelStage } from "@/components/stage/PixelStage";
+import { PlaybackBar } from "@/components/board/PlaybackBar";
 import { loadMarkerSize, saveMarkerSize } from "@/lib/markerSizeSetting";
 import type { MarkerSize } from "@/lib/markerSizeSetting";
-import { markerSizeMultiplier, ballDiameter } from "@/lib/markerSize";
 
 const COLOUR_SWATCHES = [
   "#E5432D",
@@ -99,15 +90,6 @@ export function ReplayBoard({
   }, [markerShape]);
 
   const sample = sampleScenario(scenario, time);
-  const M = GOAL_VIEWBOX_MARGIN;
-  const scaleCtx = useContext(MarkerScaleContext);
-  const replayScale = scaleCtx?.scale ?? 1;
-  const replayStrokeWidth = pitchStrokeWidth(replayScale);
-  const markerMult = markerSizeMultiplier(markerSize);
-  const replayStageWidth = replayScale > 0 ? replayScale * (scenario.pitch.length + 2 * M) : 0;
-  const replayBallR =
-    replayScale > 0 ? ballDiameter(replayStageWidth, markerMult) / (2 * replayScale) : 0.6;
-  const replayPpu = pxPerUnit(replayStageWidth, scenario.pitch.length + 2 * M);
 
   const teamCount = (teamId: "A" | "B") => scenario.players.filter((p) => p.team === teamId).length;
 
@@ -163,22 +145,6 @@ export function ReplayBoard({
     };
   }, [playing, speed, maxT, reducedMotion, setTime, setPlaying, loop]);
 
-  useEffect(() => {
-    if (!trailEnabled || reducedMotion) {
-      trailRef.current.clear();
-      return;
-    }
-    for (const p of sample.players) {
-      const arr = trailRef.current.get(p.id) ?? [];
-      arr.push({ x: p.x, y: p.y, t: time });
-      const cutoff = time - 2;
-      trailRef.current.set(
-        p.id,
-        arr.filter((pt) => pt.t >= cutoff),
-      );
-    }
-  }, [sample.players, time, trailEnabled, reducedMotion]);
-
   const handleColourChange = (teamId: "A" | "B", colour: string) => {
     setTeamColours((c) => ({ ...c, [teamId]: colour }));
   };
@@ -193,118 +159,22 @@ export function ReplayBoard({
     setPlaying(false);
   };
 
-  const orderedPlayers = [...sample.players].sort((a, b) => {
-    if (a.id === frontId) return 1;
-    if (b.id === frontId) return -1;
-    return 0;
-  });
-
   return (
     <div className="space-y-3">
       <PanelFrame>
-        <Stage
-          viewBox={{
-            x: -M,
-            y: -M,
-            width: scenario.pitch.length + 2 * M,
-            height: scenario.pitch.width + 2 * M,
-          }}
-          markerMultiplier={markerMult}
-        >
-          <div
-            className="w-full"
-            style={{
-              transform: tiltContainerTransform(
-                tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
-              ),
-              transformOrigin: "center",
-            }}
-          >
-            <svg
-              viewBox={`-${M} -${M} ${scenario.pitch.length + 2 * M} ${scenario.pitch.width + 2 * M}`}
-              className="h-full w-full border border-border"
-              role="group"
-              aria-label="Tactical pitch showing 2v2 give-and-go scenario"
-            >
-              <Backdrop
-                length={scenario.pitch.length}
-                width={scenario.pitch.width}
-                orient="horizontal"
-                margin={M}
-              />
-              <rect
-                x={0}
-                y={0}
-                width={scenario.pitch.length}
-                height={scenario.pitch.width}
-                fill={PITCH_FILL}
-              />
-              <PitchMarkings
-                length={scenario.pitch.length}
-                width={scenario.pitch.width}
-                strokeWidth={replayStrokeWidth}
-                pxPerUnit={replayPpu}
-              />
-              {trailEnabled && !reducedMotion && (
-                <g strokeWidth={0.4} opacity={0.3}>
-                  {Array.from(trailRef.current.entries()).map(([id, points]) => {
-                    const player = scenario.players.find((pl) => pl.id === id);
-                    const team = scenario.teams.find((t) => t.id === player?.team);
-                    const colour = team ? teamColours[team.id as "A" | "B"] : "#fff";
-                    if (points.length < 2) return null;
-                    return (
-                      <polyline
-                        key={id}
-                        points={points.map((pt) => `${pt.x},${pt.y}`).join(" ")}
-                        fill="none"
-                        stroke={colour}
-                      />
-                    );
-                  })}
-                </g>
-              )}
-              {orderedPlayers.map((p) => {
-                const player = scenario.players.find((pl) => pl.id === p.id);
-                const team = scenario.teams.find((t) => t.id === player?.team);
-                const teamId = (team?.id as "A" | "B") ?? "A";
-                const colour = team ? teamColours[teamId] : "#fff";
-                const textColour = markerNumberColour(colour);
-                return (
-                  <g
-                    key={p.id}
-                    style={{
-                      transform: tiltMarkerCounterTransform(
-                        tilt ? DEFAULT_TILT : { ...DEFAULT_TILT, enabled: false },
-                      ),
-                    }}
-                  >
-                    <Marker
-                      x={p.x}
-                      y={p.y}
-                      teamId={teamId}
-                      teamColour={colour}
-                      textColour={textColour}
-                      number={player?.number ?? player?.label ?? p.id}
-                      shape={markerShape}
-                      facing={p.facing}
-                      onPointerEnter={() => setFrontId(p.id)}
-                      onPointerLeave={() => setFrontId((f) => (f === p.id ? null : f))}
-                      onFocus={() => setFrontId(p.id)}
-                      onBlur={() => setFrontId((f) => (f === p.id ? null : f))}
-                    />
-                  </g>
-                );
-              })}
-              <circle cx={sample.ball.x} cy={sample.ball.y} r={replayBallR} fill="#f2efe8" />
-              <Goals
-                length={scenario.pitch.length}
-                width={scenario.pitch.width}
-                orient="horizontal"
-                pxPerUnit={replayPpu}
-              />
-            </svg>
-          </div>
-        </Stage>
+        <PixelStage
+          scenario={scenario}
+          time={time}
+          teamColours={teamColours}
+          markerShape={markerShape}
+          markerSize={markerSize}
+          tilt={tilt}
+          trailEnabled={trailEnabled}
+          reducedMotion={reducedMotion}
+          trailRef={trailRef}
+          frontId={frontId}
+          setFrontId={setFrontId}
+        />
       </PanelFrame>
 
       <PlaybackBar
