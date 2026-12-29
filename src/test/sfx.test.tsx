@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { z } from "zod";
 import { ScenarioSchema } from "@/lib/scenario/schema";
 import { activeSfx } from "@/lib/explainer";
 import { exampleScenario } from "@/lib/scenario/example";

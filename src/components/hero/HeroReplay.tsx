@@ -15,6 +15,8 @@ import { Backdrop } from "@/components/Backdrop";
 import { Goals } from "@/components/pitch/Goals";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
 import { shouldPauseHero } from "@/lib/heroPause";
+import { useStageSize } from "@/lib/useStageSize";
+import { markerDiameter } from "@/lib/markerSize";
 import { PanelFrame } from "@/components/panel/PanelFrame";
 import { CaptionBox } from "@/components/panel/CaptionBox";
 
@@ -148,6 +150,14 @@ export function HeroReplay() {
 
   const tilt = { ...DEFAULT_TILT, enabled: true };
 
+  const replayViewBox = { x: -M, y: -M, width: 40 + 2 * M, height: 30 + 2 * M };
+  const {
+    ref: replayStageRef,
+    width: replayWidth,
+    scale: replayScale,
+  } = useStageSize(replayViewBox);
+  const replayDiameterPx = replayWidth > 0 ? markerDiameter(replayWidth) : 44;
+
   const now = performance.now();
   const showingSfx = !!sfx && now - sfx.started < 900 && !reducedMotion;
   const showingLines = !!sfx && now - sfx.started < 400 && !reducedMotion;
@@ -157,7 +167,7 @@ export function HeroReplay() {
     <div className="hero-replay" ref={containerRef}>
       <PanelFrame>
         <CaptionBox tag={annotation?.tag} caption={annotation?.caption} />
-        <div className="hero-pitch-wrap">
+        <div className="hero-pitch-wrap" ref={replayStageRef}>
           <svg
             viewBox={`${-M} ${-M} ${40 + 2 * M} ${30 + 2 * M}`}
             className="hero-pitch"
@@ -253,6 +263,8 @@ export function HeroReplay() {
                   facing={p.facing}
                   highlighted={isHighlighted}
                   interactive={false}
+                  diameterPx={replayDiameterPx}
+                  scale={replayScale}
                 />
               );
             })}

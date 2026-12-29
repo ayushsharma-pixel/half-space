@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { exampleScenario } from "@/lib/scenario/example";
 import { sampleScenario } from "@/lib/scenario/sample";
 import { usePitchDrag } from "@/lib/usePitchDrag";
+import { useStageSize } from "@/lib/useStageSize";
+import { markerDiameter } from "@/lib/markerSize";
 import { Marker, markerNumberColour } from "@/components/pitch/Marker";
 import { getStoredMarkerStyle, saveMarkerStyle, type MarkerStyle } from "@/lib/markerStyle";
 import { Goals } from "@/components/pitch/Goals";
@@ -167,6 +169,8 @@ export function Editor({ mode, onModeChange }: EditorProps) {
     width: scenario.pitch.length + 2 * M,
     height: scenario.pitch.width + 2 * M,
   };
+  const { ref: editorStageRef, width: editorWidth, scale: editorScale } = useStageSize(viewBox);
+  const editorDiameterPx = editorWidth > 0 ? markerDiameter(editorWidth) : 44;
   const {
     handlePointerDown: hookPointerDown,
     handlePointerMove,
@@ -732,62 +736,70 @@ export function Editor({ mode, onModeChange }: EditorProps) {
       </div>
 
       {mode === "Edit" && (
-        <svg
-          ref={svgRef}
-          viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
-          className="h-80 w-full border border-border"
-          style={{ touchAction: "none" }}
-          role="group"
-          aria-label="Editable tactical pitch"
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onPointerLeave={handlePointerUp}
-        >
-          <Backdrop
-            length={scenario.pitch.length}
-            width={scenario.pitch.width}
-            orient="horizontal"
-            margin={M}
-          />
-          {sample.players.map((p) => {
-            const pl = scenario.players.find((pl) => pl.id === p.id);
-            const team = pl ? scenario.teams.find((t) => t.id === pl.team) : null;
-            const teamId = (pl?.team as "A" | "B") ?? "A";
-            const colour = team ? team.colour : "#999";
-            const textColour = markerNumberColour(colour);
-            const selected = selectedId === p.id;
-            return (
-              <Marker
-                key={p.id}
-                x={p.x}
-                y={p.y}
-                teamId={teamId}
-                teamColour={colour}
-                textColour={textColour}
-                number={pl?.number ?? p.id}
-                shape={markerShape}
-                selected={selected}
-                onPointerDown={(e) => handlePointerDown(e, p.id)}
-                ariaLabel={`Player ${pl?.number ?? p.id}, ${pl?.team ?? ""}, selected ${selected}`}
-                ariaPressed={selected}
-              />
-            );
-          })}
-          <circle
-            cx={sample.ball.x}
-            cy={sample.ball.y}
-            r={0.6}
-            fill="#f2efe8"
-            onPointerDown={(e) => handlePointerDown(e, "ball")}
-            role="button"
-            tabIndex={0}
-            aria-label={`Ball, selected ${selectedId === "ball"}`}
-            aria-pressed={selectedId === "ball"}
-            className="cursor-pointer"
-          />
-          <Goals length={scenario.pitch.length} width={scenario.pitch.width} orient="horizontal" />
-        </svg>
+        <div ref={editorStageRef} className="w-full">
+          <svg
+            ref={svgRef}
+            viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
+            className="h-80 w-full border border-border"
+            style={{ touchAction: "none" }}
+            role="group"
+            aria-label="Editable tactical pitch"
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onPointerLeave={handlePointerUp}
+          >
+            <Backdrop
+              length={scenario.pitch.length}
+              width={scenario.pitch.width}
+              orient="horizontal"
+              margin={M}
+            />
+            {sample.players.map((p) => {
+              const pl = scenario.players.find((pl) => pl.id === p.id);
+              const team = pl ? scenario.teams.find((t) => t.id === pl.team) : null;
+              const teamId = (pl?.team as "A" | "B") ?? "A";
+              const colour = team ? team.colour : "#999";
+              const textColour = markerNumberColour(colour);
+              const selected = selectedId === p.id;
+              return (
+                <Marker
+                  key={p.id}
+                  x={p.x}
+                  y={p.y}
+                  teamId={teamId}
+                  teamColour={colour}
+                  textColour={textColour}
+                  number={pl?.number ?? p.id}
+                  shape={markerShape}
+                  selected={selected}
+                  diameterPx={editorDiameterPx}
+                  scale={editorScale}
+                  onPointerDown={(e) => handlePointerDown(e, p.id)}
+                  ariaLabel={`Player ${pl?.number ?? p.id}, ${pl?.team ?? ""}, selected ${selected}`}
+                  ariaPressed={selected}
+                />
+              );
+            })}
+            <circle
+              cx={sample.ball.x}
+              cy={sample.ball.y}
+              r={0.6}
+              fill="#f2efe8"
+              onPointerDown={(e) => handlePointerDown(e, "ball")}
+              role="button"
+              tabIndex={0}
+              aria-label={`Ball, selected ${selectedId === "ball"}`}
+              aria-pressed={selectedId === "ball"}
+              className="cursor-pointer"
+            />
+            <Goals
+              length={scenario.pitch.length}
+              width={scenario.pitch.width}
+              orient="horizontal"
+            />
+          </svg>
+        </div>
       )}
     </div>
   );
