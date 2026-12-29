@@ -10,7 +10,7 @@ export const Route = createFileRoute("/board")({
   component: Board,
 });
 
-function Board() {
+export function Board() {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [time, setTime] = useState(0);
