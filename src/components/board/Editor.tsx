@@ -3,9 +3,11 @@ import { exampleScenario } from "@/lib/scenario/example";
 import { sampleScenario } from "@/lib/scenario/sample";
 import { usePitchDrag } from "@/lib/usePitchDrag";
 import { useStageSize } from "@/lib/useStageSize";
-import { markerDiameter } from "@/lib/markerSize";
 import { Marker, markerNumberColour } from "@/components/pitch/Marker";
 import { getStoredMarkerStyle, saveMarkerStyle, type MarkerStyle } from "@/lib/markerStyle";
+import { loadMarkerSize, saveMarkerSize } from "@/lib/markerSizeSetting";
+import type { MarkerSize } from "@/lib/markerSizeSetting";
+import { markerDiameter, markerSizeMultiplier, ballDiameter } from "@/lib/markerSize";
 import { Goals } from "@/components/pitch/Goals";
 import { Backdrop } from "@/components/Backdrop";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
@@ -93,6 +95,11 @@ export function Editor({ mode, onModeChange }: EditorProps) {
   } | null>(null);
   const [timeInput, setTimeInput] = useState("");
   const [markerShape, setMarkerShape] = useState<MarkerStyle>(getStoredMarkerStyle);
+  const [markerSize, setMarkerSize] = useState<MarkerSize>(() => loadMarkerSize());
+
+  useEffect(() => {
+    saveMarkerSize(markerSize);
+  }, [markerSize]);
 
   useEffect(() => {
     saveMarkerStyle(markerShape);
@@ -170,7 +177,13 @@ export function Editor({ mode, onModeChange }: EditorProps) {
     height: scenario.pitch.width + 2 * M,
   };
   const { ref: editorStageRef, width: editorWidth, scale: editorScale } = useStageSize(viewBox);
-  const editorDiameterPx = editorWidth > 0 ? markerDiameter(editorWidth) : 44;
+  const editorMarkerMult = markerSizeMultiplier(markerSize);
+  const editorDiameterPx =
+    editorWidth > 0 ? markerDiameter(editorWidth, editorMarkerMult) : 44 * editorMarkerMult;
+  const editorBallR =
+    editorScale > 0
+      ? ballDiameter(editorWidth > 0 ? editorWidth : 34, editorMarkerMult) / (2 * editorScale)
+      : 0.6;
   const {
     handlePointerDown: hookPointerDown,
     handlePointerMove,
@@ -415,6 +428,24 @@ export function Editor({ mode, onModeChange }: EditorProps) {
           Marker style: {markerShape === "shirt" ? "Shirt" : "Circle"}
         </button>
         <span className="text-xs text-muted-foreground">Remembered in localStorage</span>
+        <div className="flex items-center gap-2" role="group" aria-label="Marker size">
+          <span className="text-sm">Marker size:</span>
+          {(["small", "medium", "large"] as MarkerSize[]).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setMarkerSize(s)}
+              aria-pressed={markerSize === s}
+              className={`px-2 py-1 text-xs border border-border rounded-controls ${
+                markerSize === s
+                  ? "bg-accent text-background border-accent"
+                  : "bg-surface text-text"
+              }`}
+            >
+              {s.charAt(0).toUpperCase() + s.slice(1)}
+            </button>
+          ))}
+        </div>
       </div>
 
       {mode === "Edit" && (
@@ -784,7 +815,7 @@ export function Editor({ mode, onModeChange }: EditorProps) {
             <circle
               cx={sample.ball.x}
               cy={sample.ball.y}
-              r={0.6}
+              r={editorBallR}
               fill="#f2efe8"
               onPointerDown={(e) => handlePointerDown(e, "ball")}
               role="button"

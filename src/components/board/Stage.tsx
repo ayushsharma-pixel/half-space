@@ -7,11 +7,12 @@ import { useStageSize } from "@/lib/useStageSize";
 interface StageProps {
   children: ReactNode;
   viewBox: ViewBox;
+  markerMultiplier?: number;
 }
 
-export function Stage({ children, viewBox }: StageProps): ReactNode {
+export function Stage({ children, viewBox, markerMultiplier = 1 }: StageProps): ReactNode {
   const { ref, width, scale } = useStageSize(viewBox);
-  const diameterPx = width > 0 ? markerDiameter(width) : 44;
+  const diameterPx = width > 0 ? markerDiameter(width, markerMultiplier) : 44 * markerMultiplier;
   return (
     <MarkerScaleProvider value={{ diameterPx, scale }}>
       <div

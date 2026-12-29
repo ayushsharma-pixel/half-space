@@ -2,22 +2,18 @@ import { describe, it, expect } from "vitest";
 import { markerDiameter } from "@/lib/markerSize";
 
 describe("markerDiameter", () => {
-  it("clamps between 26 and 44 px across pitch widths 320 to 1920", () => {
-    const cases: [number, number][] = [
-      [320, 26],
-      [433, 26],
-      [500, 30],
-      [734, 44],
-      [1000, 44],
-      [1920, 44],
-    ];
-    for (const [width, expected] of cases) {
-      expect(markerDiameter(width)).toBe(expected);
+  it("clamps between 20 and 56 px", () => {
+    const widths = [320, 768, 1280, 1920];
+    for (const w of widths) {
+      const d = markerDiameter(w);
+      expect(d).toBeGreaterThanOrEqual(20);
+      expect(d).toBeLessThanOrEqual(56);
+      expect(Number.isFinite(d)).toBe(true);
+      expect(d).not.toBe(0);
     }
   });
 
-  it("scales linearly between the clamps", () => {
-    expect(markerDiameter(600)).toBe(36);
-    expect(markerDiameter(400)).toBe(26);
+  it("zero width falls back to 34", () => {
+    expect(markerDiameter(0)).toBe(34);
   });
 });

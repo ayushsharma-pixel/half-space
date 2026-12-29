@@ -6,6 +6,8 @@ import { type MarkerStyle } from "@/lib/markerStyle";
 import { useStageSize } from "@/lib/useStageSize";
 import { PitchMarkings } from "@/lib/pitch/markings";
 import { pitchStrokeWidth, PITCH_FILL } from "@/lib/pitch/markingsStyle";
+import { loadMarkerSize } from "@/lib/markerSizeSetting";
+import { markerDiameter, markerSizeMultiplier } from "@/lib/markerSize";
 import { Backdrop } from "@/components/Backdrop";
 import { Goals } from "@/components/pitch/Goals";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
@@ -74,7 +76,8 @@ export function Pitch({
 }: PitchProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const { ref: stageRef, width: stageWidth, scale } = useStageSize(VIEWBOX);
-  const diameterPx = stageWidth > 0 ? Math.min(44, Math.max(26, stageWidth * 0.06)) : 44;
+  const markerMult = markerSizeMultiplier(loadMarkerSize());
+  const diameterPx = markerDiameter(stageWidth, markerMult);
   const strokeWidth = pitchStrokeWidth(scale);
   const {
     handlePointerDown: hookPointerDown,

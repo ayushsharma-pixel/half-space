@@ -60,8 +60,8 @@ describe("Stage marker scaling", () => {
     const screenWidth = 6 * s * scale;
     const expected = markerDiameter(width);
 
-    expect(screenWidth).toBeGreaterThanOrEqual(26);
-    expect(screenWidth).toBeLessThanOrEqual(44);
+    expect(screenWidth).toBeGreaterThanOrEqual(20);
+    expect(screenWidth).toBeLessThanOrEqual(56);
     expect(screenWidth).toBeCloseTo(expected);
     // Not the fallback (scale=1) which would produce a huge shirt.
     expect(s).not.toBeCloseTo(44 / 6);

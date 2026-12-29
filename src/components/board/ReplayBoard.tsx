@@ -15,6 +15,9 @@ import { PanelFrame } from "@/components/panel/PanelFrame";
 import { MarkerScaleContext } from "@/lib/markerScaleContext";
 import { PitchMarkings } from "@/lib/pitch/markings";
 import { pitchStrokeWidth, PITCH_FILL } from "@/lib/pitch/markingsStyle";
+import { loadMarkerSize, saveMarkerSize } from "@/lib/markerSizeSetting";
+import type { MarkerSize } from "@/lib/markerSizeSetting";
+import { markerSizeMultiplier, ballDiameter } from "@/lib/markerSize";
 
 const COLOUR_SWATCHES = [
   "#E5432D",
@@ -82,6 +85,11 @@ export function ReplayBoard({
   const trailRef = useRef<Map<string, { x: number; y: number; t: number }[]>>(new Map());
   const [pendingRemoval, setPendingRemoval] = useState<string | null>(null);
   const [markerShape, setMarkerShape] = useState<MarkerStyle>(getStoredMarkerStyle);
+  const [markerSize, setMarkerSize] = useState<MarkerSize>(() => loadMarkerSize());
+
+  useEffect(() => {
+    saveMarkerSize(markerSize);
+  }, [markerSize]);
   const [frontId, setFrontId] = useState<string | null>(null);
   const [loop, setLoop] = useState(false);
 
@@ -94,6 +102,10 @@ export function ReplayBoard({
   const scaleCtx = useContext(MarkerScaleContext);
   const replayScale = scaleCtx?.scale ?? 1;
   const replayStrokeWidth = pitchStrokeWidth(replayScale);
+  const markerMult = markerSizeMultiplier(markerSize);
+  const replayStageWidth = replayScale > 0 ? replayScale * (scenario.pitch.length + 2 * M) : 0;
+  const replayBallR =
+    replayScale > 0 ? ballDiameter(replayStageWidth, markerMult) / (2 * replayScale) : 0.6;
 
   const teamCount = (teamId: "A" | "B") => scenario.players.filter((p) => p.team === teamId).length;
 
@@ -195,6 +207,7 @@ export function ReplayBoard({
             width: scenario.pitch.length + 2 * M,
             height: scenario.pitch.width + 2 * M,
           }}
+          markerMultiplier={markerMult}
         >
           <div
             className="w-full"
@@ -279,7 +292,7 @@ export function ReplayBoard({
                   </g>
                 );
               })}
-              <circle cx={sample.ball.x} cy={sample.ball.y} r={0.6} fill="#f2efe8" />
+              <circle cx={sample.ball.x} cy={sample.ball.y} r={replayBallR} fill="#f2efe8" />
               <Goals
                 length={scenario.pitch.length}
                 width={scenario.pitch.width}
@@ -443,6 +456,28 @@ export function ReplayBoard({
                   >
                     Circle markers
                   </button>
+                </div>
+              </fieldset>
+              <fieldset className="flex items-center gap-2 border rounded p-2">
+                <span className="text-sm">Marker size:</span>
+                <div className="flex" role="group" aria-label="Marker size">
+                  {(["small", "medium", "large"] as MarkerSize[]).map((s, i) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setMarkerSize(s)}
+                      aria-pressed={markerSize === s}
+                      className={`px-2 py-1 text-xs border ${
+                        i === 0 ? "rounded-l-controls" : i === 2 ? "rounded-r-controls" : ""
+                      } ${
+                        markerSize === s
+                          ? "bg-accent text-background border-accent"
+                          : "bg-surface text-text border-border"
+                      }`}
+                    >
+                      {s.charAt(0).toUpperCase() + s.slice(1)}
+                    </button>
+                  ))}
                 </div>
               </fieldset>
             </div>

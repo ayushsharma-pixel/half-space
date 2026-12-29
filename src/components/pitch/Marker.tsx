@@ -66,7 +66,7 @@ export function Marker({
   const isShirt = shape === "shirt";
   const showRing = selected || highlighted;
   const s = sc > 0 ? d / (SHIRT_BASE_WIDTH * sc) : 1;
-  const hitR = sc > 0 ? 22 / sc : 3;
+  const hitR = sc > 0 ? Math.max(d, 44) / (2 * sc) : 3;
 
   return (
     <g

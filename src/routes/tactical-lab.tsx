@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/SiteNav";
 import { AiCoach } from "@/components/AiCoach";
 import { formations, formationNames, type FormationName, type Slot } from "@/lib/formations";
 import { getStoredMarkerStyle, saveMarkerStyle, type MarkerStyle } from "@/lib/markerStyle";
+import { loadMarkerSize, saveMarkerSize } from "@/lib/markerSizeSetting";
+import type { MarkerSize } from "@/lib/markerSizeSetting";
 
 export const Route = createFileRoute("/tactical-lab")({
   head: () => ({
@@ -77,6 +79,11 @@ function TacticalLab() {
   const [resetNotice, setResetNotice] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [markerShape, setMarkerShape] = useState<MarkerStyle>(getStoredMarkerStyle);
+  const [markerSize, setMarkerSize] = useState<MarkerSize>(() => loadMarkerSize());
+
+  useEffect(() => {
+    saveMarkerSize(markerSize);
+  }, [markerSize]);
 
   useEffect(() => {
     saveMarkerStyle(markerShape);
@@ -194,6 +201,26 @@ function TacticalLab() {
               >
                 Markers: {markerShape === "shirt" ? "Shirt" : "Circle"}
               </button>
+            </div>
+            <div className="mt-3 flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">Marker size:</span>
+              <div className="flex flex-1 gap-1" role="group" aria-label="Marker size">
+                {(["small", "medium", "large"] as MarkerSize[]).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setMarkerSize(s)}
+                    aria-pressed={markerSize === s}
+                    className={`flex-1 rounded-controls border py-1 text-xs ${
+                      markerSize === s
+                        ? "bg-accent text-background border-accent"
+                        : "border-border text-muted-foreground hover:text-text"
+                    }`}
+                  >
+                    {s.charAt(0).toUpperCase() + s.slice(1)}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
