@@ -15,6 +15,7 @@ import { PanelFrame } from "@/components/panel/PanelFrame";
 import { MarkerScaleContext } from "@/lib/markerScaleContext";
 import { PitchMarkings } from "@/lib/pitch/markings";
 import { pitchStrokeWidth, PITCH_FILL } from "@/lib/pitch/markingsStyle";
+import { pxPerUnit } from "@/lib/stageScale";
 import { loadMarkerSize, saveMarkerSize } from "@/lib/markerSizeSetting";
 import type { MarkerSize } from "@/lib/markerSizeSetting";
 import { markerSizeMultiplier, ballDiameter } from "@/lib/markerSize";
@@ -106,6 +107,7 @@ export function ReplayBoard({
   const replayStageWidth = replayScale > 0 ? replayScale * (scenario.pitch.length + 2 * M) : 0;
   const replayBallR =
     replayScale > 0 ? ballDiameter(replayStageWidth, markerMult) / (2 * replayScale) : 0.6;
+  const replayPpu = pxPerUnit(replayStageWidth, scenario.pitch.length + 2 * M);
 
   const teamCount = (teamId: "A" | "B") => scenario.players.filter((p) => p.team === teamId).length;
 
@@ -241,6 +243,7 @@ export function ReplayBoard({
                 length={scenario.pitch.length}
                 width={scenario.pitch.width}
                 strokeWidth={replayStrokeWidth}
+                pxPerUnit={replayPpu}
               />
               {trailEnabled && !reducedMotion && (
                 <g strokeWidth={0.4} opacity={0.3}>
@@ -297,6 +300,7 @@ export function ReplayBoard({
                 length={scenario.pitch.length}
                 width={scenario.pitch.width}
                 orient="horizontal"
+                pxPerUnit={replayPpu}
               />
             </svg>
           </div>

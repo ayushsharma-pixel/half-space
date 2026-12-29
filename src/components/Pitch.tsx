@@ -8,6 +8,7 @@ import { PitchMarkings } from "@/lib/pitch/markings";
 import { pitchStrokeWidth, PITCH_FILL } from "@/lib/pitch/markingsStyle";
 import { loadMarkerSize } from "@/lib/markerSizeSetting";
 import { markerDiameter, markerSizeMultiplier } from "@/lib/markerSize";
+import { pxPerUnit } from "@/lib/stageScale";
 import { Backdrop } from "@/components/Backdrop";
 import { Goals } from "@/components/pitch/Goals";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
@@ -79,6 +80,7 @@ export function Pitch({
   const markerMult = markerSizeMultiplier(loadMarkerSize());
   const diameterPx = markerDiameter(stageWidth, markerMult);
   const strokeWidth = pitchStrokeWidth(scale);
+  const ppu = pxPerUnit(stageWidth, VIEWBOX.width);
   const {
     handlePointerDown: hookPointerDown,
     handlePointerMove,
@@ -157,8 +159,8 @@ export function Pitch({
           </g>
         )}
 
-        <PitchMarkings length={W} width={H} strokeWidth={strokeWidth} />
-        <Goals length={H} width={W} orient="vertical" />
+        <PitchMarkings length={W} width={H} strokeWidth={strokeWidth} pxPerUnit={ppu} />
+        <Goals length={H} width={W} orient="vertical" pxPerUnit={ppu} />
 
         {markers.map((m) => {
           const { cx, cy } = toSvg(m);

@@ -17,6 +17,7 @@ import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
 import { shouldPauseHero } from "@/lib/heroPause";
 import { useStageSize } from "@/lib/useStageSize";
 import { markerDiameter } from "@/lib/markerSize";
+import { pxPerUnit } from "@/lib/stageScale";
 import { PanelFrame } from "@/components/panel/PanelFrame";
 import { CaptionBox } from "@/components/panel/CaptionBox";
 
@@ -157,6 +158,7 @@ export function HeroReplay() {
     scale: replayScale,
   } = useStageSize(replayViewBox);
   const replayDiameterPx = replayWidth > 0 ? markerDiameter(replayWidth) : 44;
+  const replayPpu = pxPerUnit(replayWidth, 40 + 2 * M);
 
   const now = performance.now();
   const showingSfx = !!sfx && now - sfx.started < 900 && !reducedMotion;
@@ -204,7 +206,7 @@ export function HeroReplay() {
               strokeWidth={0.3}
               fill="none"
             />
-            <Goals length={40} width={30} orient="horizontal" />
+            <Goals length={40} width={30} orient="horizontal" pxPerUnit={replayPpu} />
             {segments.map((s, i) => (
               <line
                 key={i}
