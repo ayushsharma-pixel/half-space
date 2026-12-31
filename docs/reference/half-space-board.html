@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Half-Space board prototype</title>
+<meta name="claude:search" content="A football tactics board prototype. Replay a four-step pressing trap with captions and sound-effect words, then switch to edit mode to drag players on each step, add or remove players per team, and resize the markers. Styled like a dark comic panel with a cut corner, red and blue shirts, and a stadium sky band.">
+<style>
+:root{--bg:#0A0B0C;--sf:#121415;--cr:#F2EFE8;--rd:#E5432D;--mt:#9A9890;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--cr);font:15px/1.4 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #2a2d2f}
+h1{font:800 24px/1 Impact,'Arial Narrow',sans-serif;letter-spacing:.04em;margin:0}
+header span{color:var(--mt);font-size:13px}
+main{max-width:1040px;margin:0 auto;padding:16px}
+.frame{background:var(--cr);padding:5px;clip-path:polygon(0 0,calc(100% - 56px) 0,100% 56px,100% 100%,0 100%)}
+.inner{background:var(--bg);position:relative;clip-path:polygon(0 0,calc(100% - 53px) 0,100% 53px,100% 100%,0 100%)}
+.cap{position:absolute;left:12px;top:12px;z-index:2;max-width:62%;background:var(--cr);color:#0A0B0C;border:3px solid #000;padding:8px 28px 8px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.tag{font:700 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;border-left:5px solid var(--rd);padding-left:7px}
+.hd{font:800 clamp(16px,3vw,26px)/1.1 Impact,'Arial Narrow',sans-serif;margin-top:5px}
+svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+svg *{vector-effect:non-scaling-stroke}
+.sfx{position:absolute;right:9%;top:24%;z-index:2;font:italic 800 clamp(24px,5vw,46px) Impact,'Arial Narrow',sans-serif;color:var(--rd);-webkit-text-stroke:6px #000;paint-order:stroke;opacity:0;pointer-events:none}
+.sfx.on{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.1)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.sfx.on{animation:none}}
+.bar,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{margin:12px 0}
+button,select,input{font:inherit;color:var(--cr);background:var(--sf);border:1px solid #6b6e70;border-radius:2px;padding:8px 12px;min-height:40px}
+button:hover{border-color:var(--cr)}
+button.pri{background:var(--rd);color:#0A0B0C;border-color:var(--rd);font-weight:700}
+button[aria-pressed=true]{border-color:var(--rd);color:var(--rd)}
+button:disabled{opacity:.4}
+:focus-visible{outline:2px solid var(--rd);outline-offset:2px}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--rd);padding:0}
+.panel{background:var(--sf);border:1px solid #2a2d2f;border-radius:6px;padding:12px;margin-top:12px;display:grid;gap:10px}
+.lab{color:var(--mt);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.row input[type=text]{flex:1;min-width:150px}
+.hint{color:var(--mt);font-size:13px;margin:0}
+</style>
+</head>
+<body>
+<header><h1>HALF-SPACE</h1><span>Board prototype</span></header>
+<main>
+<div class="frame"><div class="inner">
+<div class="cap" aria-live="polite"><div class="tag" id="tag"></div><div class="hd" id="hd"></div></div>
+<div class="sfx" id="sfx" aria-hidden="true"></div>
+<svg id="st" viewBox="0 0 1000 660" role="group" aria-label="Tactics pitch"><g id="base"></g><g id="dyn"></g></svg>
+</div></div>
+<div class="bar">
+<button class="pri" id="play">Play</button>
+<button id="rs">Restart</button>
+<select id="spd" aria-label="Speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
+<input type="range" id="scrub" min="0" value="0" aria-label="Timeline">
+<span id="steps" class="row" role="group" aria-label="Steps"></span>
+<button id="edit" aria-pressed="false">Edit</button>
+</div>
+<p class="hint" id="hint">Illustrative example. Press Play, or switch to Edit to drag players on the selected step.</p>
+<section class="panel" id="tools" hidden>
+<div class="row"><span class="lab">Team A</span><button data-rm="0" aria-label="Remove a Team A player">−</button><b id="n0"></b><button data-add="0" aria-label="Add a Team A player">+</button>
+<span class="lab" style="margin-left:14px">Team B</span><button data-rm="1" aria-label="Remove a Team B player">−</button><b id="n1"></b><button data-add="1" aria-label="Add a Team B player">+</button>
+<span class="lab" style="margin-left:14px">Marker size</span><select id="sz" aria-label="Marker size"><option value=".75">Small</option><option value="1" selected>Medium</option><option value="1.3">Large</option></select></div>
+<div class="row"><span class="lab">Step</span><button id="addS">Add step after</button><button id="delS">Delete step</button><button id="reset">Reset example</button></div>
+<div class="row"><input type="text" id="itag" maxlength="30" placeholder="Tag" aria-label="Tag"><input type="text" id="icap" maxlength="80" placeholder="Caption" aria-label="Caption"><input type="text" id="isfx" maxlength="12" placeholder="Sound word" aria-label="Sound word"></div>
+<p class="hint" id="msg" aria-live="polite">Drag a shirt or use the arrow keys (Shift for bigger steps).</p>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),PX=140,PY=150,PW=720,PH=480,KEY='hs-board-v2',MAX=6;
+const X=v=>PX+v*PW,Y=v=>PY+v*PH,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function seed(){
+const pl=[];for(let k=0;k<2;k++)for(let n=1;n<=3;n++)pl.push({id:'AB'[k]+n,t:k,n});
+const mk=(tag,cap,sfx,a,b,ball,ring,link,zone)=>{const pos={};a.forEach((p,i)=>pos['A'+(i+1)]=p);b.forEach((p,i)=>pos['B'+(i+1)]=p);return{tag,cap,sfx,pos,ball,ring,link,zone}};
+return{pl,steps:[
+mk('Step 1 — Setup','A builds from the back.','',[[.1,.5],[.3,.28],[.3,.72]],[[.62,.5],[.55,.3],[.55,.7]],[.3,.28],null,null,null),
+mk('Step 2 — Trigger','B1 presses the ball.','Press!',[[.12,.5],[.34,.3],[.32,.72]],[[.44,.34],[.5,.56],[.56,.72]],[.34,.3],'B1',['B1','B2'],null),
+mk('Step 3 — Cut the lane','B2 closes the pass back.','Cut!',[[.16,.5],[.32,.36],[.4,.74]],[[.36,.4],[.4,.56],[.52,.72]],[.32,.36],'B2',['B1','B2'],[.16,.44,.2,.2,'Space']),
+mk('Step 4 — Turnover','B wins it in the trap.','Trap!',[[.2,.5],[.3,.4],[.42,.74]],[[.3,.42],[.36,.5],[.5,.7]],[.34,.46],'B1',['B1','B2'],null)]}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&Array.isArray(d.pl)&&Array.isArray(d.steps)&&d.steps.length>1&&d.pl.length>1&&d.steps.every(s=>Array.isArray(s.ball)&&d.pl.every(p=>Array.isArray(s.pos[p.id])))?d:null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||seed(),t=0,play=false,edit=false,size=1,speed=1,last=0,drag=null,dirty=1,shown=-1,focusId=null;
+const svg=$('#st'),N=()=>S.steps.length,ease=f=>f*f*(3-2*f);
+const nm=k=>k?'Team B':'Team A';
+function at(t){const i=Math.min(Math.floor(t+1e-6),N()-1),j=Math.min(i+1,N()-1),f=ease(clamp(t-i,0,1)),a=S.steps[i],b=S.steps[j],L=(p,q)=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f],pos={};S.pl.forEach(p=>pos[p.id]=L(a.pos[p.id],b.pos[p.id]));return{i,pos,ball:L(a.ball,b.ball),s:a}}
+$('#base').innerHTML=`<defs><pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.5" fill="#F2EFE8" opacity=".4"/></pattern><pattern id="net" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#F2EFE8" stroke-width="1" opacity=".5"/></pattern><path id="sh" d="M-9,-10L-4,-13Q0,-9 4,-13L9,-10L14,-4L9,0L7,-3L7,12L-7,12L-7,-3L-9,0L-14,-4Z"/></defs>
+<rect width="1000" height="660" fill="#0A0B0C"/><rect width="1000" height="128" fill="#14161A"/>
+<circle cx="860" cy="64" r="34" fill="#E5432D" stroke="#000" stroke-width="3"/><circle cx="876" cy="56" r="30" fill="#14161A" stroke="none"/>
+<polygon points="430,40 470,32 500,40 520,48 420,52" fill="#1E2127" stroke="#000" stroke-width="2"/>
+<rect x="300" y="58" width="5" height="70" fill="#000" stroke="#F2EFE8"/><rect x="288" y="48" width="29" height="11" fill="#F2EFE8" stroke="#000" stroke-width="2"/>
+<rect x="700" y="58" width="5" height="70" fill="#000" stroke="#F2EFE8"/><rect x="688" y="48" width="29" height="11" fill="#F2EFE8" stroke="#000" stroke-width="2"/>
+<path d="M0 128V92l90 8 100-14 120 10 130-14 140 12 150-8 100 10 170-6V128z" fill="#101216" stroke="#000" stroke-width="3"/><path d="M0 128V92l90 8 100-14 120 10 130-14 140 12 150-8 100 10 170-6V128z" fill="url(#ht)" stroke="none"/>
+<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" fill="#1E252B" stroke="none"/>
+${[1,3,5].map(i=>`<rect x="${PX+PW/6*i}" y="${PY}" width="${PW/6}" height="${PH}" fill="#232B31" stroke="none"/>`).join('')}
+<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" fill="none" stroke="#D8D6CE" stroke-width="2"/>
+<line x1="${PX+PW/2}" y1="${PY}" x2="${PX+PW/2}" y2="${PY+PH}" stroke="#D8D6CE" stroke-width="2"/>
+<circle cx="${PX+PW/2}" cy="${PY+PH/2}" r="110" fill="none" stroke="#D8D6CE" stroke-width="2"/><circle cx="${PX+PW/2}" cy="${PY+PH/2}" r="3" fill="#D8D6CE" stroke="none"/>
+<rect x="${PX-26}" y="${PY+PH/2-51}" width="26" height="102" fill="url(#net)" stroke="#F2EFE8" stroke-width="3"/><rect x="${PX+PW}" y="${PY+PH/2-51}" width="26" height="102" fill="url(#net)" stroke="#F2EFE8" stroke-width="3"/>
+<polygon points="288,59 317,59 380,430 220,430" fill="#F2EFE8" opacity=".06" stroke="none"/><polygon points="688,59 717,59 780,430 620,430" fill="#F2EFE8" opacity=".06" stroke="none"/>`;
+function cur(){return edit?Math.round(t):at(t).i}
+function showCap(i){$('#tag').textContent=S.steps[i].tag||'';$('#hd').textContent=S.steps[i].cap||''}
+function sfx(w){const e=$('#sfx');e.textContent=w;e.classList.remove('on');void e.offsetWidth;if(!rm)e.classList.add('on')}
+function draw(){
+const {i,pos,ball,s}=at(t),W=svg.getBoundingClientRect().width||1000,r=W/1000,D=clamp(.045*W,26,46)*size,k=D/28/r,hit=Math.max(D,44)/2/r;
+let o='';
+if(s.zone){const z=s.zone;o+=`<rect x="${X(z[0])}" y="${Y(z[1])}" width="${z[2]*PW}" height="${z[3]*PH}" fill="#E5432D" fill-opacity=".12" stroke="#E5432D" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${X(z[0])+8}" y="${Y(z[1])+20/r}" font-size="${13/r}" fill="#E5432D" font-family="system-ui,sans-serif" stroke="none">${z[4]}</text>`}
+if(s.link&&pos[s.link[0]]&&pos[s.link[1]]){const a=pos[s.link[0]],b=pos[s.link[1]];o+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="#E5432D" stroke-width="2" stroke-dasharray="6 4"/>`}
+if(s.ring&&pos[s.ring]){const a=pos[s.ring];o+=`<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="${D*.78/r}" fill="none" stroke="#E5432D" stroke-width="2"/>`}
+S.pl.forEach(p=>{const a=pos[p.id],col=p.t?'#4DA3FF':'#E5432D';
+o+=`<g data-id="${p.id}" transform="translate(${X(a[0])} ${Y(a[1])})" tabindex="${edit?0:-1}" role="button" aria-label="${nm(p.t)} player ${p.n}" style="cursor:${edit?'grab':'default'}"><circle r="${hit}" fill="transparent" stroke="none"/><g transform="scale(${k})"><use href="#sh" fill="${col}" stroke="#000" stroke-width="2.5"/>${p.t?'<path d="M-4,-13Q0,-9 4,-13" stroke="#F2EFE8" stroke-width="2" fill="none"/>':''}<text y="8" text-anchor="middle" font-size="12" font-weight="800" fill="#0A0B0C" font-family="Impact,Arial Narrow,sans-serif" stroke="none">${p.n}</text></g></g>`});
+o+=`<g data-id="ball" transform="translate(${X(ball[0])} ${Y(ball[1])})"><circle r="${hit*.6}" fill="transparent" stroke="none"/><circle r="${5.5/r}" fill="#F2EFE8" stroke="#000" stroke-width="2"/></g>`;
+$('#dyn').innerHTML=o;
+if(focusId){const f=svg.querySelector(`[data-id="${focusId}"]`);if(f)f.focus()}
+if(i!==shown){showCap(i);if(play&&shown>=0&&s.sfx)sfx(s.sfx);shown=i}
+$('#scrub').value=Math.round(t*100);
+}
+function ui(){$('#play').textContent=play?'Pause':'Play';$('#play').disabled=edit;$('#edit').setAttribute('aria-pressed',edit);$('#tools').hidden=!edit;
+$('#hint').textContent=edit?'Edit mode: drag players or the ball on the selected step. Playback blends between steps.':'Illustrative example. Press Play, or switch to Edit to drag players on the selected step.';
+const c=cur();$('#steps').innerHTML=S.steps.map((_,i)=>`<button data-step="${i}" aria-pressed="${i===c}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+$('#scrub').max=(N()-1)*100;$('#n0').textContent=S.pl.filter(p=>!p.t).length;$('#n1').textContent=S.pl.filter(p=>p.t).length;
+const s=S.steps[Math.min(c,N()-1)];$('#itag').value=s.tag||'';$('#icap').value=s.cap||'';$('#isfx').value=s.sfx||'';dirty=1}
+function say(m){$('#msg').textContent=m}
+function tick(ts){if(play){t+=(ts-last)/1600*speed;if(t>=N()-1){t=N()-1;play=false;ui()}}last=ts;if(play||dirty){dirty=0;draw()}requestAnimationFrame(tick)}
+$('#play').onclick=()=>{if(edit)return;if(t>=N()-1)t=0;play=!play;last=performance.now();ui()};
+$('#rs').onclick=()=>{t=0;shown=-1;ui()};
+$('#spd').onchange=e=>speed=+e.target.value;
+$('#scrub').oninput=e=>{play=false;t=+e.target.value/100;if(edit)t=Math.round(t);ui()};
+$('#edit').onclick=()=>{edit=!edit;play=false;if(edit)t=Math.round(t);focusId=null;ui()};
+$('#sz').onchange=e=>{size=+e.target.value;dirty=1};
+$('#steps').onclick=e=>{const b=e.target.closest('[data-step]');if(!b)return;play=false;t=+b.dataset.step;shown=-1;ui()};
+function add(k){const c=S.pl.filter(p=>p.t===k);if(c.length>=MAX)return say(nm(k)+' is at the maximum of '+MAX+' players.');const n=Math.max(0,...c.map(p=>p.n))+1,id='AB'[k]+n,y=.12+((c.length*.37)%1)*.76,x=k?.78:.22;S.pl.push({id,t:k,n});S.steps.forEach(s=>s.pos[id]=[x,y]);say(nm(k)+' now has '+(c.length+1)+' players.');save();ui()}
+function rem(k){const c=S.pl.filter(p=>p.t===k);if(c.length<=1)return say(nm(k)+' needs at least 1 player.');const p=c[c.length-1];S.pl=S.pl.filter(q=>q!==p);S.steps.forEach(s=>{delete s.pos[p.id];if(s.ring===p.id)s.ring=null;if(s.link&&s.link.includes(p.id))s.link=null});say(nm(k)+' now has '+(c.length-1)+' players.');save();ui()}
+$('#tools').onclick=e=>{const a=e.target.closest('[data-add]'),r=e.target.closest('[data-rm]');if(a)add(+a.dataset.add);if(r)rem(+r.dataset.rm)};
+$('#addS').onclick=()=>{const i=cur(),s=JSON.parse(JSON.stringify(S.steps[i]));s.tag='Step '+(i+2);s.cap='New step';s.sfx='';S.steps.splice(i+1,0,s);t=i+1;shown=-1;say('Step added.');save();ui()};
+$('#delS').onclick=()=>{if(N()<=2)return say('At least 2 steps are needed.');const i=cur();S.steps.splice(i,1);t=Math.min(i,N()-1);shown=-1;say('Step deleted.');save();ui()};
+$('#reset').onclick=()=>{if(!confirm('Reset to the example? Your edits will be lost.'))return;S=seed();t=0;shown=-1;say('Reset.');save();ui()};
+[['#itag','tag'],['#icap','cap'],['#isfx','sfx']].forEach(([q,f])=>$(q).oninput=e=>{S.steps[cur()][f]=e.target.value;showCap(cur());save()});
+function pt(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())}
+function setP(id,x,y){const s=S.steps[cur()],v=[clamp(x,0,1),clamp(y,0,1)];if(id==='ball')s.ball=v;else s.pos[id]=v;dirty=1}
+function getP(id){const s=S.steps[cur()];return id==='ball'?s.ball:s.pos[id]}
+svg.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-id]');if(!edit||!g)return;const p=pt(e),c=getP(g.dataset.id);drag={id:g.dataset.id,dx:X(c[0])-p.x,dy:Y(c[1])-p.y};focusId=null;svg.setPointerCapture(e.pointerId);e.preventDefault()});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);setP(drag.id,(p.x+drag.dx-PX)/PW,(p.y+drag.dy-PY)/PH)});
+const end=()=>{if(drag){drag=null;save()}};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+svg.addEventListener('keydown',e=>{const g=e.target.closest('[data-id]');if(!edit||!g||!e.key.startsWith('Arrow'))return;const d=e.shiftKey?.04:.01,c=getP(g.dataset.id),dx=e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0,dy=e.key==='ArrowDown'?d:e.key==='ArrowUp'?-d:0;focusId=g.dataset.id;setP(g.dataset.id,c[0]+dx,c[1]+dy);save();e.preventDefault()});
+addEventListener('resize',()=>dirty=1);
+ui();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
