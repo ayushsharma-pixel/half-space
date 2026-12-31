@@ -11,7 +11,7 @@ import { markerDiameter, markerSizeMultiplier, ballDiameter } from "@/lib/marker
 import { Goals } from "@/components/pitch/Goals";
 import { Backdrop } from "@/components/Backdrop";
 import { GOAL_VIEWBOX_MARGIN } from "@/lib/pitch/goals";
-import { loadSavedScenario, saveScenario } from "@/lib/scenario/persistence";
+import { useScenario } from "@/lib/scenario/scenarioStore";
 import type { Scenario } from "@/lib/scenario/schema";
 import {
   addKeyframe,
@@ -83,7 +83,7 @@ interface EditorProps {
 }
 
 export function Editor({ mode, onModeChange }: EditorProps) {
-  const [scenario, setScenario] = useState<Scenario>(() => loadSavedScenario() ?? exampleScenario);
+  const { scenario, setScenario } = useScenario();
   const [history, setHistory] = useState<History>(createHistory(scenario));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [time, setTime] = useState(0);
@@ -106,10 +106,6 @@ export function Editor({ mode, onModeChange }: EditorProps) {
   }, [markerShape]);
   const svgRef = useRef<SVGSVGElement>(null);
   const isTyping = useRef(false);
-
-  useEffect(() => {
-    if (mode === "Edit") saveScenario(scenario);
-  }, [scenario, mode]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

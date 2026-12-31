@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { exampleScenario } from "@/lib/scenario/example";
-import { loadSavedScenario } from "@/lib/scenario/persistence";
+import { useScenario } from "@/lib/scenario/scenarioStore";
 import type { Scenario } from "@/lib/scenario/schema";
 import { Editor } from "@/components/board/Editor";
 import { ReplayBoard } from "@/components/board/ReplayBoard";
@@ -19,7 +18,7 @@ export function Board() {
     B: "#4DA3FF",
   });
   const [teamNames, setTeamNames] = useState({ A: "Team A", B: "Team B" });
-  const [scenario, setScenario] = useState<Scenario>(() => loadSavedScenario() ?? exampleScenario);
+  const { scenario, setScenario } = useScenario();
   const [pitchSize, setPitchSize] = useState<{ length: number; width: number }>(
     () => scenario.pitch,
   );
@@ -67,7 +66,7 @@ export function Board() {
   );
 
   const handleScenarioChange = (next: Scenario) => {
-    setScenario((prev) => ({ ...prev, players: next.players }));
+    setScenario(next);
   };
 
   const maxT = viewScenario.keyframes[viewScenario.keyframes.length - 1].t;

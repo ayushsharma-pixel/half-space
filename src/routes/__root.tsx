@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { SiteNav } from "@/components/SiteNav";
 import { Footer } from "@/components/Footer";
+import { ScenarioStoreProvider } from "@/lib/scenario/scenarioStore";
 
 function NotFoundComponent() {
   return (
@@ -111,16 +112,17 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-controls focus:bg-accent focus:text-background focus:outline-none focus:outline-2 focus:outline-accent focus:outline-offset-2 focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
-      >
-        Skip to main content
-      </a>
-      <SiteNav />
-      <Outlet />
-      <Footer />
+      <ScenarioStoreProvider>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-controls focus:bg-accent focus:text-background focus:outline-none focus:outline-2 focus:outline-accent focus:outline-offset-2 focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+        >
+          Skip to main content
+        </a>
+        <SiteNav />
+        <Outlet />
+        <Footer />
+      </ScenarioStoreProvider>
     </QueryClientProvider>
   );
 }
