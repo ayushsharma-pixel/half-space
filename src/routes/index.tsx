@@ -1,11 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { HeroReplay } from "@/components/hero/HeroReplay";
-import {
-  BoardIllustration,
-  ExplainerIllustration,
-  LabIllustration,
-} from "@/components/home/HomeSections";
+import { BoardIllustration } from "@/components/home/HomeSections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -77,9 +73,6 @@ function Home() {
               <Link to="/board" className="btn btn-primary">
                 Open the Board
               </Link>
-              <Link to="/tactical-lab" className="btn btn-outline">
-                Try Tactical Lab
-              </Link>
             </div>
           </div>
           <div className="hero-visual">
@@ -100,22 +93,6 @@ function Home() {
             illustration={<BoardIllustration className="h-full w-full" />}
             to="/board"
             cta="Open the Board"
-          />
-          <SectionCard
-            n="02"
-            title="Explainer captions"
-            text="Each step carries a caption, a tag and the links that explain the play."
-            illustration={<ExplainerIllustration className="h-full w-full" />}
-            to="/board"
-            cta="See the example"
-          />
-          <SectionCard
-            n="03"
-            title="Tactical Lab"
-            text="Pick a formation and drag markers into position on a live pitch."
-            illustration={<LabIllustration className="h-full w-full" />}
-            to="/tactical-lab"
-            cta="Open Tactical Lab"
           />
         </div>
       </section>

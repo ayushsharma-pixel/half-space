@@ -1,9 +1,0 @@
-﻿// Shared constants for AI Coach - used by both frontend and server
-export const AI_COACH_LIMITS = {
-  STRENGTHS_MIN: 10,
-  STRENGTHS_MAX: 500,
-  GOALS_MIN: 5,
-  GOALS_MAX: 300,
-} as const;
-
-export type AiCoachLimits = typeof AI_COACH_LIMITS;

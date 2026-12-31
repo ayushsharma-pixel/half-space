@@ -10,8 +10,8 @@ Written 13 December 2026 so the project can be rebuilt after a laptop reset. Sav
 
 ## 2. Product
 
-- An interactive football tactics editor and analyser with moving figures. Editor first. 2D now, 3D playback later.
-- Small-sided by default (2v2 up to 6v6). Set pieces (corners, free kicks) allow up to 11 per side.
+- An interactive football tactics board with moving figures. 2D now, 3D playback later.
+- Small-sided by default (2v2 up to 6v6).
 - No real player names, no crests, no photos, no live data. Players are labels and numbers.
 - Footer and README state: unofficial fan project, not affiliated with any club, league or competition.
 - Name: Half-Space. Tagline: Beyond the Beautiful Game. Half-spaces are the vertical channels between the wide area and the centre of the pitch.
@@ -97,7 +97,7 @@ A pure TypeScript module with no React.
 - Fonts (self-hosted, each with `OFL.txt` and real copyright line, credited in the README): Big Shoulders Display and Manrope only.
 - Radii 2 px controls, 6 px panels, 1 px strokes, control borders at 3:1 or better, focus ring 2 px red offset (or off-white if red fails contrast), UI motion 150 to 250 ms ease-out, reduced motion respected.
 - Nav: small-caps labels, red underline on the active page, full-screen mobile menu. Footer: thin red rule, three columns (project, pages, licence and repository), version from package.json, the unofficial fan project line. Only true content.
-- Home hero: the tilted pitch loops the built-in explainer scenario (a pressing trap in four steps) with captions, tag, rings and a dashed line. One primary action "Open the Board". Below: Board, Set pieces, Analyser ("In development"). Reduced motion: paused on the first frame with a play button.
+- Home hero: the Board in read-only mode loops the built-in explainer scenario with captions, tag, sound word and a Pause button. Medium markers. Prefers-reduced-motion pauses on the first frame with a Play button. IntersectionObserver and visibilitychange pause when off-screen or tab-hidden. One primary action "Open the Board". Below: Board only.
 
 ## 8b. Backdrop and goals
 
@@ -119,17 +119,10 @@ A pure TypeScript module with no React.
 
 Each step is one branch, reviewed in the browser, then merged locally and pushed by the owner.
 
-1. Cleanup from `main`: report first, then remove Dream XI, Universe, club and player data, `scripts/build-clubs.ts`, and the Wikipedia and Wikidata attribution. Keep the Pitch, formations (reduced to formations only), AI Coach, fonts and licence. Fix every `tsc` error.
+1. Cleanup from `main`: report first, then remove Dream XI, Universe, club and player data, `scripts/build-clubs.ts`, Tactical Lab, AI Coach, old Pitch component, formations, and the Wikipedia and Wikidata attribution. Keep the Board, fonts and licence. Fix every `tsc` error.
 2. Spec update (this document).
-3. Format v2 and engine, with tests.
-4. Board 2D renderer, playback, speed warnings, accessibility.
-5. Small-sided mode: counters, pitch presets, layout generator, 2v2 example with trail.
-6. Drag and colours.
-7. Explainer mode.
-8. Set pieces.
-9. Redesign (section 8).
-10. Editor (section 6).
-11. Analyser and later features (section 12).
+3. Board 2D renderer, playback, speed, accessibility.
+4. Read-only Board for home hero.
 
 ## 11. Known pitfalls
 

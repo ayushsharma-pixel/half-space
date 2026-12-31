@@ -25,13 +25,14 @@ describe("HeroReplay reduced motion", () => {
 
   it("shows the first frame paused with a visible play button", () => {
     render(<HeroReplay />);
-    const button = screen.getByRole("button", { name: /play/i });
+    const button = screen.getByRole("button", { name: "Play" });
     expect(button).toBeTruthy();
     expect(button.getAttribute("aria-pressed")).toBe("false");
   });
 
   it("renders the built-in example caption and tag", () => {
     render(<HeroReplay />);
-    expect(screen.getByText(/Trap zone/i)).toBeTruthy();
+    expect(screen.getByText(/Step 1 — Setup/i)).toBeTruthy();
+    expect(screen.getByText(/A builds from the back/i)).toBeTruthy();
   });
 });

@@ -4,7 +4,6 @@ import { version } from "../../package.json";
 const pageLinks = [
   { to: "/", label: "Home" },
   { to: "/board", label: "Board" },
-  { to: "/tactical-lab", label: "Tactical Lab" },
 ] as const;
 
 export function Footer() {

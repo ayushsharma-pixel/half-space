@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BoardRouteImport } from './routes/board'
-import { Route as TacticalLabRouteImport } from './routes/tactical-lab'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +22,31 @@ const BoardRoute = BoardRouteImport.update({
   path: '/board',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TacticalLabRoute = TacticalLabRouteImport.update({
-  id: '/tactical-lab',
-  path: '/tactical-lab',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/board': typeof BoardRoute
-  '/tactical-lab': typeof TacticalLabRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/board': typeof BoardRoute
-  '/tactical-lab': typeof TacticalLabRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/board': typeof BoardRoute
-  '/tactical-lab': typeof TacticalLabRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/board' | '/tactical-lab'
+  fullPaths: '/' | '/board'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/board' | '/tactical-lab'
-  id: '__root__' | '/' | '/board' | '/tactical-lab'
+  to: '/' | '/board'
+  id: '__root__' | '/' | '/board'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BoardRoute: typeof BoardRoute
-  TacticalLabRoute: typeof TacticalLabRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,20 +65,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BoardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tactical-lab': {
-      id: '/tactical-lab'
-      path: '/tactical-lab'
-      fullPath: '/tactical-lab'
-      preLoaderRoute: typeof TacticalLabRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BoardRoute: BoardRoute,
-  TacticalLabRoute: TacticalLabRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
